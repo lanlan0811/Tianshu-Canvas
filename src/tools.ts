@@ -16,6 +16,7 @@ import type { AdapterId } from './adapters/types.js'
 import { auditPage, formatA11yReport } from './audit/a11y.js'
 import { auditQuality, formatQualityReport } from './audit/quality.js'
 import { auditStates, formatStatesReport } from './audit/states.js'
+import { auditSlop, formatSlopReport } from './audit/slop.js'
 import { computeContract, formatContractReport } from './audit/contract.js'
 import { launchBrowser, resolveBrowser } from './export.js'
 import {
@@ -1644,6 +1645,44 @@ async function canvasAudit(call: ToolCall): Promise<ToolResult> {
       }
     }
 
+    if (action === 'slop') {
+      const { pages, error } = auditPages(call)
+      if (error) return { content: error, isError: true }
+      const { url } = await ensureServer(call.cwd)
+      const exe = resolveBrowser()
+      if (!exe) return { content: '未找到 Chrome/Edge，无法渲染页面做反 slop 检查。可用 TIANSHU_CANVAS_BROWSER 指定路径。', isError: true }
+      const modeOverride = str(call.args.surface_mode)
+      const modeProvided = modeOverride !== undefined && modeOverride !== ''
+      const overrideMode = modeProvided ? normalizeSurfaceMode(modeOverride) : null
+      if (modeProvided && !overrideMode) {
+        return { content: `非法 surface_mode：${modeOverride}；可选：${surfaceModeChoices()}`, isError: true }
+      }
+      const { browser, dispose } = await launchBrowser(exe)
+      try {
+        const authPage = await browser.newPage()
+        await authPage.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 })
+        await authPage.waitForFunction('!location.hash', { timeout: 15000 })
+        await authPage.close()
+        const project = readProject(call.cwd)
+        const parts: string[] = []
+        let fails = 0
+        let warns = 0
+        for (const page of pages) {
+          const pageUrl = new URL(url)
+          pageUrl.pathname = `${pageUrl.pathname}page/${encodeURIComponent(page.id)}`
+          pageUrl.hash = ''
+          const nodeMode = project.nodes.find((n) => n.id === page.id)?.mode ?? null
+          const report = await auditSlop(browser, pageUrl.toString(), { mode: overrideMode ?? nodeMode })
+          fails += report.counts.fail
+          warns += report.counts.warn
+          parts.push(formatSlopReport(report, `页面「${page.title}」(id=${page.id})`))
+        }
+        return { content: `${parts.join('\n\n')}\n\n合计 fail ${fails} / warn ${warns} 处。${fails > 0 ? '硬禁令命中需要修复后才能交付。' : ''}` }
+      } finally {
+        await dispose()
+      }
+    }
+
     if (action === 'ux') {
       const phase = str(call.args.phase) ?? 'a'
       if (phase !== 'a' && phase !== 'b' && phase !== 'synthesize') {
@@ -1795,7 +1834,7 @@ async function canvasAudit(call: ToolCall): Promise<ToolResult> {
       return { content: formatVisualReport(result, false) }
     }
 
-    return { content: `未知的 action：${action}。可选：contract / a11y / quality / states / ux / motion / visual / baseline / drift / review。`, isError: true }
+    return { content: `未知的 action：${action}。可选：contract / a11y / quality / states / slop / ux / motion / visual / baseline / drift / review / gate。`, isError: true }
   } catch (err) {
     return { content: reportError(err), isError: true }
   }
@@ -2196,20 +2235,22 @@ export const tools: TpiTool[] = [
   {
     definition: {
       name: 'canvas_audit',
-      description: '设计 CI 审计：契约、可访问性（含移动触控）、工艺质量、状态完整性、UX 评审（三段隔离）、动效抓帧、视觉回归与漂移；截图与指标是证据，审美判断需读图和用户评审；渲染类 action 需本机 Chrome/Edge（TIANSHU_CANVAS_BROWSER 可指定路径）',
+      description: '设计 CI 审计与交付闸门：契约、可访问性（含移动触控）、工艺质量、状态完整性、UX 评审（三段隔离）、动效抓帧、视觉回归与漂移、渲染级反 slop、gate 交付硬门禁（全过才签发回执）；截图与指标是证据，审美判断需读图和用户评审；渲染类 action 需本机 Chrome/Edge（TIANSHU_CANVAS_BROWSER 可指定路径）',
       input_schema: {
         type: 'object',
         properties: {
           action: {
             type: 'string',
-            enum: ['contract', 'a11y', 'quality', 'states', 'ux', 'motion', 'visual', 'baseline', 'drift', 'review'],
+            enum: ['contract', 'a11y', 'quality', 'states', 'ux', 'motion', 'visual', 'baseline', 'drift', 'review', 'slop', 'gate'],
             description:
               'contract=源码级设计契约（确定性，无需浏览器）；a11y=渲染后可访问性审计：桌面 1440 全量 + 移动 375 的 44px 触控地板（需要 Chrome/Edge）；' +
               'quality=渲染工艺审计：字号、行高、字距、行宽、全大写、字号层级、标题节奏（需要 Chrome/Edge）；' +
               'states=状态完整性审计：空状态、加载播报、大数据集分页、防重复提交（需要 Chrome/Edge）；' +
+              'slop=渲染级反 slop：标题上方 eyebrow 硬禁令、零偏移彩色光晕、大面积装饰渐变、同质卡片墙、药丸标签堆砌、卡中卡（需要 Chrome/Edge）；' +
               'ux=三段式 UX 评审：phase=a 出截图与量表模板（不含检测结论）→ 回填 a_assessment → phase=b 跑确定性检测 → phase=synthesize 算分；' +
               'motion=动效抓帧审计：点击 motion_selector 后按固定采样点抓帧，出 filmstrip 与相对指标（需 Chrome/Edge）；' +
-              'baseline=写入视觉基线（覆盖式）；visual=与基线逐像素比较；drift=与上次设计快照比较；review=指定 page_id 的多尺寸截图与客观报告，不自动评审审美',
+              'baseline=写入视觉基线（覆盖式）；visual=与基线逐像素比较；drift=与上次设计快照比较；review=指定 page_id 的多尺寸截图与客观报告，不自动评审审美；' +
+              'gate=交付闸门：对指定 page_id 跑全部确定性检查并签发合格回执，不通过时返回可修复的失败清单（这是唯一会因页面质量返回 isError 的 action，且只接受 page_id / require_baseline / motion_selector / motion_frames / motion_window_ms / motion_region）',
           },
           page_id: { type: 'string', description: '只审计指定页面；省略则审计全部页面' },
           style_id: { type: 'string', description: '覆盖当前锁定的风格；free 表示不做风格相关检查' },
@@ -2229,7 +2270,7 @@ export const tools: TpiTool[] = [
           surface_mode: {
             type: 'string',
             enum: ['persuade', 'operate', 'read', 'experience'],
-            description: 'quality：按此模式评估（覆盖页面自带模式）；省略则用页面模式',
+            description: 'quality / slop：按此模式评估（覆盖页面自带模式）；省略则用页面模式',
           },
           min_body_px: { type: 'number', description: 'quality：正文最小字号（px，默认 12）' },
           min_ui_px: { type: 'number', description: 'quality：功能性 UI 文字最小字号（px，默认 11）' },

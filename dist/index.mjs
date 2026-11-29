@@ -65775,6 +65775,292 @@ function formatStatesReport(report, label) {
   return lines.join("\n");
 }
 
+// src/audit/slop.ts
+var MAX_ELEMENTS = 1500;
+var MAX_SURFACES = 800;
+var COLLECT_SCRIPT4 = `(() => {
+  const out = { elements: 0, items: [], surfaces: [], headings: [], skipped: [] }
+  const css = (el, prop) => getComputedStyle(el).getPropertyValue(prop).trim()
+  const hidden = (el) => {
+    let n = el
+    while (n && n.nodeType === 1) {
+      const s = getComputedStyle(n)
+      if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return true
+      n = n.parentElement
+    }
+    return false
+  }
+  const path = (el) => {
+    const parts = []
+    let n = el
+    while (n && n.nodeType === 1 && parts.length < 5) {
+      let s = n.tagName.toLowerCase()
+      if (n.id) { s += '#' + n.id; parts.unshift(s); break }
+      const cls = (n.getAttribute('class') || '').split(/\\s+/).filter(Boolean).slice(0, 2).join('.')
+      if (cls) s += '.' + cls
+      parts.unshift(s)
+      n = n.parentElement
+    }
+    return parts.join(' > ')
+  }
+  const ownText = (el) => {
+    let t = ''
+    for (const n of el.childNodes) if (n.nodeType === 3) t += n.nodeValue || ''
+    return t.replace(/\\s+/g, ' ').trim()
+  }
+  const rectOf = (el) => {
+    const r = el.getBoundingClientRect()
+    return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }
+  }
+  const num = (value) => parseFloat(value) || 0
+  /** border-radius \u7684\u6700\u5927 px \u5206\u91CF\uFF0850% \u4E4B\u7C7B\u6309\u5143\u7D20\u77ED\u8FB9\u6298\u7B97\uFF09\u3002 */
+  const radiusOf = (el) => {
+    const raw = css(el, 'border-top-left-radius') || css(el, 'border-radius')
+    const parts = raw.split(/\\s+/).filter(Boolean)
+    let max = 0
+    for (const part of parts) {
+      if (part.endsWith('%')) {
+        const r = el.getBoundingClientRect()
+        max = Math.max(max, (num(part) / 100) * Math.min(r.width, r.height))
+      } else max = Math.max(max, num(part))
+    }
+    return Math.round(max)
+  }
+  const MAX = ${MAX_ELEMENTS}
+  const body = document.body
+  if (!body) return out
+  const all = body.querySelectorAll('*')
+  for (const el of all) {
+    if (out.items.length >= MAX) { out.skipped.push('\u5143\u7D20\u8D85\u8FC7 ' + MAX + ' \u4E2A\uFF0C\u53EA\u68C0\u67E5\u4E86\u524D ' + MAX + ' \u4E2A'); break }
+    const tag = el.tagName.toLowerCase()
+    if (['script', 'style', 'svg', 'path', 'head', 'meta', 'link', 'title', 'br', 'hr'].includes(tag)) continue
+    if (hidden(el)) continue
+    const rect = rectOf(el)
+    if (rect.w <= 0 || rect.h <= 0) continue
+    out.elements++
+    const own = ownText(el)
+    const headingMatch = /^h([1-6])$/.exec(tag)
+    const item = {
+      tag,
+      selector: path(el),
+      snippet: (el.outerHTML || '').slice(0, 140),
+      text: own.slice(0, 80),
+      textChars: own.length,
+      rect,
+      fontSize: num(css(el, 'font-size')),
+      fontWeight: Number(css(el, 'font-weight')) || 400,
+      letterSpacing: css(el, 'letter-spacing') === 'normal' ? 0 : num(css(el, 'letter-spacing')),
+      textTransform: css(el, 'text-transform'),
+      backgroundColor: css(el, 'background-color'),
+      backgroundImage: css(el, 'background-image'),
+      boxShadow: css(el, 'box-shadow'),
+      radius: radiusOf(el),
+      isHeading: !!headingMatch,
+      headingLevel: headingMatch ? Number(headingMatch[1]) : 0,
+      insideNav: !!el.closest('nav, header, [role="navigation"], [role="banner"]'),
+      insideLabel: !!el.closest('label, legend, caption, figcaption'),
+      childElementCount: el.childElementCount,
+      parentSelector: el.parentElement ? path(el.parentElement) : '',
+      textAlign: css(el, 'text-align'),
+    }
+    out.items.push(item)
+    if (item.isHeading && own) out.headings.push({ level: item.headingLevel, rect, selector: item.selector, fontSize: item.fontSize })
+    /* \u5927\u9762\u79EF\u5757\uFF1A\u7528\u4E8E\u5361\u7247 / \u6E10\u53D8\u9762\u5224\u5B9A\u3002 */
+    const area = rect.w * rect.h
+    if (area > 4000 && out.surfaces.length < ${MAX_SURFACES}) {
+      out.surfaces.push({
+        selector: item.selector,
+        rect,
+        area,
+        backgroundColor: item.backgroundColor,
+        backgroundImage: item.backgroundImage,
+        boxShadow: item.boxShadow,
+        radius: item.radius,
+        textChars: item.textChars,
+        tag,
+      })
+    }
+  }
+  out.viewport = { width: window.innerWidth, height: window.innerHeight }
+  return out
+})()`;
+var NONE_VALUES = /* @__PURE__ */ new Set(["", "none", "normal", "auto", "transparent", "rgba(0, 0, 0, 0)"]);
+function parseColor2(value) {
+  const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)$/i.exec(value.trim());
+  if (!m) return null;
+  return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] === void 0 ? 1 : Number(m[4]) };
+}
+function isNeutral(color) {
+  return Math.max(color.r, color.g, color.b) - Math.min(color.r, color.g, color.b) < 12;
+}
+function parseShadow(value) {
+  if (!value || NONE_VALUES.has(value.trim())) return null;
+  const first2 = value.split(/,(?![^(]*\))/)[0]?.trim();
+  if (!first2) return null;
+  const colorMatch = /(rgba?\([^)]*\))/i.exec(first2);
+  const color = colorMatch ? parseColor2(colorMatch[1]) : null;
+  const nums = (first2.replace(/rgba?\([^)]*\)/gi, " ").match(/-?[\d.]+px/g) ?? []).map((n) => parseFloat(n));
+  if (nums.length < 2) return null;
+  return { offsetX: nums[0] ?? 0, offsetY: nums[1] ?? 0, blur: nums[2] ?? 0, color };
+}
+function xOverlapRatio(a2, b2) {
+  const left2 = Math.max(a2.x, b2.x);
+  const right2 = Math.min(a2.x + a2.w, b2.x + b2.w);
+  const overlap = Math.max(0, right2 - left2);
+  return overlap / Math.max(1, Math.min(a2.w, b2.w));
+}
+function analyzeSlop(raw, options = {}) {
+  const mode = options.mode ?? null;
+  const issues = [];
+  const skipped = [...raw.skipped ?? []];
+  const push = (rule, severity, item, message, fix) => {
+    issues.push({ rule, severity, selector: item.selector, snippet: item.snippet ?? "", message, fix });
+  };
+  for (const item of raw.items) {
+    if (item.isHeading || item.textChars === 0 || item.textChars > 40) continue;
+    if (item.insideNav || item.insideLabel) continue;
+    if (item.childElementCount > 0) continue;
+    const below = raw.headings.filter((h) => h.level <= 3 && h.rect.y >= item.rect.y);
+    const heading = below.sort((a2, b2) => a2.rect.y - b2.rect.y)[0];
+    if (!heading) continue;
+    const gap = heading.rect.y - (item.rect.y + item.rect.h);
+    if (gap < 0 || gap > 24) continue;
+    if (xOverlapRatio(item.rect, heading.rect) < 0.5) continue;
+    const tracking = item.fontSize > 0 ? item.letterSpacing / item.fontSize : 0;
+    const small = heading.fontSize > 0 && item.fontSize < heading.fontSize * 0.8;
+    const caps = item.textTransform === "uppercase";
+    if (tracking >= 0.05 || caps || small) {
+      push(
+        "eyebrow-above-heading",
+        "fail",
+        item,
+        `\u6807\u9898\u4E0A\u65B9\u51FA\u73B0\u4E86 eyebrow / kicker \u5C0F\u6807\u7B7E\u300C${item.text.slice(0, 20)}\u300D\uFF1B\u91CF\u8868\u91CC\u8FD9\u662F\u552F\u4E00\u786C\u7981\u4EE4\uFF0C\u4EFB\u4F55\u7B80\u62A5\u90FD\u6362\u4E0D\u56DE\u6765\u3002`,
+        "\u5220\u6389\u8FD9\u4E2A\u5C0F\u6807\u7B7E\uFF0C\u8BA9\u6807\u9898\u81EA\u5DF1\u627F\u62C5\u5C42\u7EA7\uFF1B\u82E5\u786E\u6709\u5206\u7C7B\u4FE1\u606F\uFF0C\u6539\u7528\u9762\u5305\u5C51\u6216\u6807\u9898\u5185\u7684\u4ECE\u53E5"
+      );
+    }
+  }
+  for (const item of raw.items) {
+    const shadow = parseShadow(item.boxShadow);
+    if (!shadow || !shadow.color) continue;
+    if (shadow.offsetX !== 0 || shadow.offsetY !== 0) continue;
+    if (shadow.blur < 20) continue;
+    if (shadow.color.a < 0.25) continue;
+    if (isNeutral(shadow.color)) continue;
+    push(
+      "colored-glow",
+      "warn",
+      item,
+      `\u96F6\u504F\u79FB\u7684\u5F69\u8272\u5149\u6655\uFF08blur ${shadow.blur}px\uFF0Calpha ${shadow.color.a}\uFF09\uFF1B\u8FD9\u662F\u88C5\u9970\uFF0C\u4E0D\u662F\u5C42\u7EA7\u3002`,
+      "\u6362\u6210\u5E26\u504F\u79FB\u4E0E\u67D4\u548C\u6A21\u7CCA\u7684\u4E2D\u6027\u9634\u5F71\uFF0C\u6216\u76F4\u63A5\u53BB\u6389"
+    );
+  }
+  const viewportArea = raw.viewport ? raw.viewport.width * raw.viewport.height : 1440 * 900;
+  for (const surface of raw.surfaces) {
+    if (!/gradient\(/i.test(surface.backgroundImage)) continue;
+    if (surface.textChars > 0) continue;
+    if (surface.area < viewportArea * 0.15) continue;
+    push(
+      "large-gradient-surface",
+      "warn",
+      surface,
+      "\u5927\u9762\u79EF\u7EAF\u88C5\u9970\u6E10\u53D8\uFF08\u5360\u89C6\u53E3 15% \u4EE5\u4E0A\u4E14\u6CA1\u6709\u6587\u5B57\uFF09\uFF1B\u6E10\u53D8\u5728\u627F\u62C5\u89C6\u89C9\u91CD\u91CF\u5374\u6CA1\u6709\u4FE1\u606F\u3002",
+      "\u8BA9\u6E10\u53D8\u627F\u8F7D\u5185\u5BB9\uFF08\u56FE\u8868\u3001\u56FE\u50CF\uFF09\uFF0C\u6216\u6539\u6210\u7EAF\u8272\u5E76\u9760\u6392\u7248\u5EFA\u7ACB\u5C42\u7EA7"
+    );
+  }
+  const cards = raw.surfaces.filter((s) => s.area > 8e3 && s.radius >= 8 && !NONE_VALUES.has(s.boxShadow.trim()) && s.backgroundColor);
+  const cardKey = (s) => `${s.radius}|${s.boxShadow}|${s.backgroundColor}`;
+  const cardTally = /* @__PURE__ */ new Map();
+  for (const card of cards) {
+    const key = cardKey(card);
+    const list = cardTally.get(key);
+    if (list) list.push(card);
+    else cardTally.set(key, [card]);
+  }
+  for (const [, list] of cardTally) {
+    if (list.length < 6) continue;
+    push(
+      "uniform-card-chrome",
+      "warn",
+      list[0],
+      `${list.length} \u4E2A\u5361\u7247\u5171\u7528\u540C\u4E00\u5957\u5706\u89D2 ${list[0].radius}px\u3001\u9634\u5F71\u4E0E\u5E95\u8272\uFF1B\u540C\u5C3A\u5BF8\u5361\u7247\u7F51\u683C\u662F\u6700\u5178\u578B\u7684\u6A21\u677F\u9AA8\u67B6\u3002`,
+      "\u6309\u4FE1\u606F\u91CD\u8981\u6027\u533A\u5206\u5361\u7247\uFF08\u53BB\u6389\u90E8\u5206\u5BB9\u5668\u3001\u6539\u53D8\u5206\u7EC4\u6216\u5BC6\u5EA6\uFF09\uFF0C\u800C\u4E0D\u662F\u6240\u6709\u5185\u5BB9\u90FD\u88C5\u8FDB\u540C\u4E00\u4E2A\u76D2\u5B50"
+    );
+    break;
+  }
+  const pillsByParent = /* @__PURE__ */ new Map();
+  for (const item of raw.items) {
+    if (item.radius < 999) continue;
+    if (item.textChars === 0 || item.textChars > 12) continue;
+    const list = pillsByParent.get(item.parentSelector);
+    if (list) list.push(item);
+    else pillsByParent.set(item.parentSelector, [item]);
+  }
+  for (const [, list] of pillsByParent) {
+    if (list.length < 4) continue;
+    push(
+      "pill-spam",
+      "warn",
+      list[0],
+      `\u540C\u4E00\u5BB9\u5668\u91CC\u5806\u4E86 ${list.length} \u4E2A\u5168\u5706\u89D2\u77ED\u6807\u7B7E\uFF1B\u836F\u4E38\u6807\u7B7E\u88AB\u5F53\u6210\u901A\u7528\u88C5\u9970\u3002`,
+      "\u53EA\u4FDD\u7559\u771F\u6B63\u9700\u8981\u300C\u72EC\u7ACB\u53EF\u79FB\u9664\u300D\u7684\u6807\u7B7E\uFF0C\u5176\u4F59\u6539\u6210\u666E\u901A\u6587\u672C\u6216\u5206\u9694\u7B26"
+    );
+    break;
+  }
+  const bigRadiusSurfaces = raw.surfaces.filter((s) => s.radius >= 12 && s.area > 2e3);
+  for (const inner of bigRadiusSurfaces) {
+    const outer = bigRadiusSurfaces.find(
+      (s) => s !== inner && s.area > inner.area && s.selector !== inner.selector && inner.rect.x >= s.rect.x - 2 && inner.rect.y >= s.rect.y - 2 && inner.rect.x + inner.rect.w <= s.rect.x + s.rect.w + 2 && inner.rect.y + inner.rect.h <= s.rect.y + s.rect.h + 2
+    );
+    if (!outer) continue;
+    push(
+      "nested-card-radius",
+      "warn",
+      inner,
+      `\u5361\u7247\u5957\u5361\u7247\uFF0C\u4E24\u5C42\u5706\u89D2\u90FD \u226512px\uFF08\u5185 ${inner.radius}px / \u5916 ${outer.radius}px\uFF09\uFF1B\u5D4C\u5957\u5706\u89D2\u5728\u89C6\u89C9\u4E0A\u4F1A\u4E92\u76F8\u6253\u67B6\u3002`,
+      "\u53BB\u6389\u5185\u5C42\u5BB9\u5668\uFF0C\u6216\u8BA9\u5185\u5C42\u7528\u76F4\u89D2/\u66F4\u5C0F\u5706\u89D2\u4E0E\u5916\u5C42\u7684\u66F2\u7387\u540C\u5FC3"
+    );
+    break;
+  }
+  if (raw.elements === 0) skipped.push("\u9875\u9762\u6CA1\u6709\u53EF\u6E32\u67D3\u5143\u7D20\uFF0C\u6E32\u67D3\u7EA7 slop \u89C4\u5219\u672A\u5224\u5B9A");
+  const downgrade = /* @__PURE__ */ new Set(["large-gradient-surface", "uniform-card-chrome", "pill-spam", "nested-card-radius", "colored-glow"]);
+  const finalIssues = mode === "read" || mode === "operate" ? issues.map((issue) => downgrade.has(issue.rule) ? { ...issue, severity: "warn" } : issue) : issues;
+  const counts = { fail: 0, warn: 0 };
+  const byRule = {};
+  for (const issue of finalIssues) {
+    counts[issue.severity]++;
+    byRule[issue.rule] = (byRule[issue.rule] ?? 0) + 1;
+  }
+  return { elements: raw.elements, issues: finalIssues, counts, byRule, skipped: [...new Set(skipped)] };
+}
+async function auditSlop(browser, url, options = {}) {
+  const page = await browser.newPage();
+  try {
+    await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 3e4 });
+    await page.waitForSelector("body", { timeout: 1e4 });
+    await new Promise((r) => setTimeout(r, 200));
+    const raw = await page.evaluate(COLLECT_SCRIPT4);
+    return analyzeSlop(raw, options);
+  } finally {
+    await page.close().catch(() => {
+    });
+  }
+}
+function formatSlopReport(report, label) {
+  const lines = [
+    `\u6E32\u67D3\u7EA7\u53CD slop \u68C0\u67E5\uFF1A${label}`,
+    `\u626B\u63CF ${report.elements} \u4E2A\u5143\u7D20 \xB7 fail ${report.counts.fail} / warn ${report.counts.warn}`
+  ];
+  if (report.issues.length === 0) lines.push(report.elements === 0 ? "\u7A7A\u626B\u63CF\uFF1A0 \u4E2A\u53EF\u6E32\u67D3\u5143\u7D20\uFF0C\u4E0D\u80FD\u89C6\u4E3A\u901A\u8FC7\u3002" : "\u672A\u53D1\u73B0\u6E32\u67D3\u7EA7 slop \u6A21\u5F0F\u3002");
+  for (const issue of report.issues) {
+    lines.push(`- [${issue.severity}] ${issue.rule} \xB7 ${issue.message}`);
+    lines.push(`    \u9009\u62E9\u5668\uFF1A${issue.selector}`);
+    lines.push(`    \u4FEE\u590D\uFF1A${issue.fix}`);
+  }
+  if (report.skipped.length) lines.push(`\u672A\u5224\u5B9A ${report.skipped.length} \u9879\uFF08\u4E0D\u5F97\u5F53\u6210\u901A\u8FC7\uFF09\uFF1A${report.skipped.join("\uFF1B")}`);
+  return lines.join("\n");
+}
+
 // src/resources.ts
 var TAG_RESOURCE = /<(?:script|img|link|iframe|video|audio|source|embed|object)\b[^>]*?\b(?:src|href|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 var CSS_RESOURCE = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]+))\s*\)|@import\s+(?:"([^"]*)"|'([^']*)')/gi;
@@ -66622,7 +66908,7 @@ function parseOklchFunction(value) {
     a: Number.isFinite(alpha) ? clamp012(alpha) : 1
   };
 }
-function parseColor2(value) {
+function parseColor3(value) {
   const v2 = value.trim();
   if (!v2 || v2.includes("var(") || v2.includes("currentColor") || v2.includes("color-mix")) return null;
   const named = {
@@ -66709,7 +66995,7 @@ function colorsIn(value) {
     if (c) out.push({ at: m.index ?? 0, rgba: c });
   }
   for (const m of value.matchAll(/\b(?:rgba?|hsla?|oklch)\([^)]*\)/gi)) {
-    const c = parseColor2(m[0]);
+    const c = parseColor3(m[0]);
     if (c) out.push({ at: m.index ?? 0, rgba: c });
   }
   for (const m of value.matchAll(/\btransparent\b/gi)) {
@@ -66728,7 +67014,7 @@ function styleBrandIsTell(ctx) {
   if (!ctx.manifest) return false;
   const entry = ctx.manifest.resolvedSemantic?.["color.action.primary"];
   if (!entry?.value) return false;
-  const c = parseColor2(entry.value);
+  const c = parseColor3(entry.value);
   if (!c) return false;
   const hex = [c.r, c.g, c.b].map((v2) => v2.toString(16).padStart(2, "0")).join("");
   if (PURPLE_TELL_HEXES.has(hex)) return true;
@@ -66739,7 +67025,7 @@ function styleCanvasIsCream(ctx) {
   if (!ctx.manifest) return false;
   const entry = ctx.manifest.resolvedSemantic?.["color.bg.canvas"];
   if (!entry?.value) return false;
-  const c = parseColor2(entry.value);
+  const c = parseColor3(entry.value);
   return c ? isCreamColor(c) : false;
 }
 function isTellColor(c) {
@@ -66798,7 +67084,7 @@ function checkCreamPalette(ctx) {
     for (const prop of ["background", "background-color"]) {
       const decl = declarationOf(block.decls, prop);
       if (!decl) continue;
-      const c = parseColor2(decl.value.split(/\s+/)[0] ?? "");
+      const c = parseColor3(decl.value.split(/\s+/)[0] ?? "");
       if (!c) continue;
       if (isCreamColor(c)) {
         return [
@@ -66820,8 +67106,8 @@ function checkGrayOnColor(ctx) {
     const bgDecl = declarationOf(block.decls, "background-color") ?? declarationOf(block.decls, "background");
     const fgDecl = declarationOf(block.decls, "color");
     if (!bgDecl || !fgDecl) continue;
-    const bg = parseColor2(bgDecl.value.split(/\s+/)[0] ?? "");
-    const fg = parseColor2(fgDecl.value.split(/\s+/)[0] ?? "");
+    const bg = parseColor3(bgDecl.value.split(/\s+/)[0] ?? "");
+    const fg = parseColor3(fgDecl.value.split(/\s+/)[0] ?? "");
     if (!bg || !fg) continue;
     if (bg.a < 0.5) continue;
     if (channelSpread(bg) < 12) continue;
@@ -66897,7 +67183,7 @@ function pageIsDark(ctx) {
     if (!/(?:^|,)\s*(?:html|body|:root)\b/i.test(block.selector)) continue;
     const decl = declarationOf(block.decls, "background-color") ?? declarationOf(block.decls, "background");
     if (!decl) continue;
-    const c = parseColor2(decl.value.split(/\s+/)[0] ?? "");
+    const c = parseColor3(decl.value.split(/\s+/)[0] ?? "");
     if (c && c.a > 0.5) return relativeLuminance(c) < 0.1;
   }
   return false;
@@ -72192,7 +72478,7 @@ function toHex2({ r, g, b: b2 }) {
   const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
   return `#${h(r)}${h(g)}${h(b2)}`;
 }
-function parseColor3(value) {
+function parseColor4(value) {
   const text3 = value.trim();
   const hex = parseHex(text3);
   if (hex) return { r: hex[0], g: hex[1], b: hex[2] };
@@ -72251,7 +72537,7 @@ function luminanceOf2(hex) {
 function ensureContrast(fgHex, bgHex, min) {
   const bgLum = luminanceOf2(bgHex);
   const darken2 = bgLum > 0.5;
-  let current = parseColor3(fgHex);
+  let current = parseColor4(fgHex);
   if (!current) return fgHex;
   for (let i = 0; i < 200; i++) {
     if (contrast(toHex2(current), bgHex) >= min) break;
@@ -72263,8 +72549,8 @@ function ensureContrast(fgHex, bgHex, min) {
   return toHex2(current);
 }
 function mix2(aHex, bHex, t) {
-  const a2 = parseColor3(aHex);
-  const b2 = parseColor3(bHex);
+  const a2 = parseColor4(aHex);
+  const b2 = parseColor4(bHex);
   return toHex2({ r: a2.r + (b2.r - a2.r) * t, g: a2.g + (b2.g - a2.g) * t, b: a2.b + (b2.b - a2.b) * t });
 }
 function darken(hex, amount) {
@@ -72283,7 +72569,7 @@ function collectFromCss(css, into, weightBoost = 1) {
       const prop = decl.prop;
       if (COLOR_HINT.test(prop) || COLOR_FN_TEST.test(decl.raw)) {
         for (const match of decl.raw.matchAll(COLOR_FN)) {
-          const rgb = parseColor3(match[0]);
+          const rgb = parseColor4(match[0]);
           if (rgb) into.colors.push({ hex: toHex2(rgb), weight: boost });
         }
       }
@@ -72368,7 +72654,7 @@ async function gather(input2, warnings) {
 function neutralRamp(colors) {
   const observed = /* @__PURE__ */ new Map();
   for (const c of colors) {
-    const hsl = rgbToHsl(parseColor3(c.hex));
+    const hsl = rgbToHsl(parseColor4(c.hex));
     if (hsl.s < 0.12) observed.set(c.hex, (observed.get(c.hex) ?? 0) + c.weight);
   }
   const unique = [...observed.keys()].sort((a2, b2) => luminanceOf2(b2) - luminanceOf2(a2));
@@ -72399,7 +72685,7 @@ function pickStatus(colors) {
   for (const group of STATUS_GROUPS) {
     const [lo, hi] = bands[group];
     const inBand = colors.filter((c) => {
-      const hsl = rgbToHsl(parseColor3(c.hex));
+      const hsl = rgbToHsl(parseColor4(c.hex));
       if (hsl.s < 0.2 || hsl.l > 0.8 || hsl.l < 0.15) return false;
       const deg = hsl.h * 360;
       return group === "danger" ? deg >= lo || deg <= 20 : deg >= lo && deg <= hi;
@@ -72415,7 +72701,7 @@ function pickStatus(colors) {
 }
 function pickBrand(colors) {
   const colored = colors.filter((c) => {
-    const hsl = rgbToHsl(parseColor3(c.hex));
+    const hsl = rgbToHsl(parseColor4(c.hex));
     return hsl.s >= 0.2 && hsl.l > 0.15 && hsl.l < 0.8;
   });
   if (!colored.length) return { hex: FALLBACK.brand500, observed: false };
@@ -74466,6 +74752,45 @@ ${mobile.issues.map((issue) => `- [${issue.severity}] ${issue.rule} \xB7 ${issue
         await dispose();
       }
     }
+    if (action === "slop") {
+      const { pages, error } = auditPages(call);
+      if (error) return { content: error, isError: true };
+      const { url } = await ensureServer(call.cwd);
+      const exe = resolveBrowser();
+      if (!exe) return { content: "\u672A\u627E\u5230 Chrome/Edge\uFF0C\u65E0\u6CD5\u6E32\u67D3\u9875\u9762\u505A\u53CD slop \u68C0\u67E5\u3002\u53EF\u7528 TIANSHU_CANVAS_BROWSER \u6307\u5B9A\u8DEF\u5F84\u3002", isError: true };
+      const modeOverride = str(call.args.surface_mode);
+      const modeProvided = modeOverride !== void 0 && modeOverride !== "";
+      const overrideMode = modeProvided ? normalizeSurfaceMode(modeOverride) : null;
+      if (modeProvided && !overrideMode) {
+        return { content: `\u975E\u6CD5 surface_mode\uFF1A${modeOverride}\uFF1B\u53EF\u9009\uFF1A${surfaceModeChoices()}`, isError: true };
+      }
+      const { browser, dispose } = await launchBrowser(exe);
+      try {
+        const authPage = await browser.newPage();
+        await authPage.goto(url, { waitUntil: "domcontentloaded", timeout: 3e4 });
+        await authPage.waitForFunction("!location.hash", { timeout: 15e3 });
+        await authPage.close();
+        const project = readProject(call.cwd);
+        const parts = [];
+        let fails = 0;
+        let warns = 0;
+        for (const page of pages) {
+          const pageUrl = new URL(url);
+          pageUrl.pathname = `${pageUrl.pathname}page/${encodeURIComponent(page.id)}`;
+          pageUrl.hash = "";
+          const nodeMode = project.nodes.find((n) => n.id === page.id)?.mode ?? null;
+          const report = await auditSlop(browser, pageUrl.toString(), { mode: overrideMode ?? nodeMode });
+          fails += report.counts.fail;
+          warns += report.counts.warn;
+          parts.push(formatSlopReport(report, `\u9875\u9762\u300C${page.title}\u300D(id=${page.id})`));
+        }
+        return { content: `${parts.join("\n\n")}
+
+\u5408\u8BA1 fail ${fails} / warn ${warns} \u5904\u3002${fails > 0 ? "\u786C\u7981\u4EE4\u547D\u4E2D\u9700\u8981\u4FEE\u590D\u540E\u624D\u80FD\u4EA4\u4ED8\u3002" : ""}` };
+      } finally {
+        await dispose();
+      }
+    }
     if (action === "ux") {
       const phase = str(call.args.phase) ?? "a";
       if (phase !== "a" && phase !== "b" && phase !== "synthesize") {
@@ -74608,7 +74933,7 @@ ${mobile.issues.map((issue) => `- [${issue.severity}] ${issue.rule} \xB7 ${issue
       const result = await compareWithBaselines(call.cwd, styleId ?? "free", dir, { threshold, updateMissing: call.args.update_missing === true });
       return { content: formatVisualReport(result, false) };
     }
-    return { content: `\u672A\u77E5\u7684 action\uFF1A${action}\u3002\u53EF\u9009\uFF1Acontract / a11y / quality / states / ux / motion / visual / baseline / drift / review\u3002`, isError: true };
+    return { content: `\u672A\u77E5\u7684 action\uFF1A${action}\u3002\u53EF\u9009\uFF1Acontract / a11y / quality / states / slop / ux / motion / visual / baseline / drift / review / gate\u3002`, isError: true };
   } catch (err) {
     return { content: reportError(err), isError: true };
   }
@@ -74986,14 +75311,14 @@ var tools = [
   {
     definition: {
       name: "canvas_audit",
-      description: "\u8BBE\u8BA1 CI \u5BA1\u8BA1\uFF1A\u5951\u7EA6\u3001\u53EF\u8BBF\u95EE\u6027\uFF08\u542B\u79FB\u52A8\u89E6\u63A7\uFF09\u3001\u5DE5\u827A\u8D28\u91CF\u3001\u72B6\u6001\u5B8C\u6574\u6027\u3001UX \u8BC4\u5BA1\uFF08\u4E09\u6BB5\u9694\u79BB\uFF09\u3001\u52A8\u6548\u6293\u5E27\u3001\u89C6\u89C9\u56DE\u5F52\u4E0E\u6F02\u79FB\uFF1B\u622A\u56FE\u4E0E\u6307\u6807\u662F\u8BC1\u636E\uFF0C\u5BA1\u7F8E\u5224\u65AD\u9700\u8BFB\u56FE\u548C\u7528\u6237\u8BC4\u5BA1\uFF1B\u6E32\u67D3\u7C7B action \u9700\u672C\u673A Chrome/Edge\uFF08TIANSHU_CANVAS_BROWSER \u53EF\u6307\u5B9A\u8DEF\u5F84\uFF09",
+      description: "\u8BBE\u8BA1 CI \u5BA1\u8BA1\u4E0E\u4EA4\u4ED8\u95F8\u95E8\uFF1A\u5951\u7EA6\u3001\u53EF\u8BBF\u95EE\u6027\uFF08\u542B\u79FB\u52A8\u89E6\u63A7\uFF09\u3001\u5DE5\u827A\u8D28\u91CF\u3001\u72B6\u6001\u5B8C\u6574\u6027\u3001UX \u8BC4\u5BA1\uFF08\u4E09\u6BB5\u9694\u79BB\uFF09\u3001\u52A8\u6548\u6293\u5E27\u3001\u89C6\u89C9\u56DE\u5F52\u4E0E\u6F02\u79FB\u3001\u6E32\u67D3\u7EA7\u53CD slop\u3001gate \u4EA4\u4ED8\u786C\u95E8\u7981\uFF08\u5168\u8FC7\u624D\u7B7E\u53D1\u56DE\u6267\uFF09\uFF1B\u622A\u56FE\u4E0E\u6307\u6807\u662F\u8BC1\u636E\uFF0C\u5BA1\u7F8E\u5224\u65AD\u9700\u8BFB\u56FE\u548C\u7528\u6237\u8BC4\u5BA1\uFF1B\u6E32\u67D3\u7C7B action \u9700\u672C\u673A Chrome/Edge\uFF08TIANSHU_CANVAS_BROWSER \u53EF\u6307\u5B9A\u8DEF\u5F84\uFF09",
       input_schema: {
         type: "object",
         properties: {
           action: {
             type: "string",
-            enum: ["contract", "a11y", "quality", "states", "ux", "motion", "visual", "baseline", "drift", "review"],
-            description: "contract=\u6E90\u7801\u7EA7\u8BBE\u8BA1\u5951\u7EA6\uFF08\u786E\u5B9A\u6027\uFF0C\u65E0\u9700\u6D4F\u89C8\u5668\uFF09\uFF1Ba11y=\u6E32\u67D3\u540E\u53EF\u8BBF\u95EE\u6027\u5BA1\u8BA1\uFF1A\u684C\u9762 1440 \u5168\u91CF + \u79FB\u52A8 375 \u7684 44px \u89E6\u63A7\u5730\u677F\uFF08\u9700\u8981 Chrome/Edge\uFF09\uFF1Bquality=\u6E32\u67D3\u5DE5\u827A\u5BA1\u8BA1\uFF1A\u5B57\u53F7\u3001\u884C\u9AD8\u3001\u5B57\u8DDD\u3001\u884C\u5BBD\u3001\u5168\u5927\u5199\u3001\u5B57\u53F7\u5C42\u7EA7\u3001\u6807\u9898\u8282\u594F\uFF08\u9700\u8981 Chrome/Edge\uFF09\uFF1Bstates=\u72B6\u6001\u5B8C\u6574\u6027\u5BA1\u8BA1\uFF1A\u7A7A\u72B6\u6001\u3001\u52A0\u8F7D\u64AD\u62A5\u3001\u5927\u6570\u636E\u96C6\u5206\u9875\u3001\u9632\u91CD\u590D\u63D0\u4EA4\uFF08\u9700\u8981 Chrome/Edge\uFF09\uFF1Bux=\u4E09\u6BB5\u5F0F UX \u8BC4\u5BA1\uFF1Aphase=a \u51FA\u622A\u56FE\u4E0E\u91CF\u8868\u6A21\u677F\uFF08\u4E0D\u542B\u68C0\u6D4B\u7ED3\u8BBA\uFF09\u2192 \u56DE\u586B a_assessment \u2192 phase=b \u8DD1\u786E\u5B9A\u6027\u68C0\u6D4B \u2192 phase=synthesize \u7B97\u5206\uFF1Bmotion=\u52A8\u6548\u6293\u5E27\u5BA1\u8BA1\uFF1A\u70B9\u51FB motion_selector \u540E\u6309\u56FA\u5B9A\u91C7\u6837\u70B9\u6293\u5E27\uFF0C\u51FA filmstrip \u4E0E\u76F8\u5BF9\u6307\u6807\uFF08\u9700 Chrome/Edge\uFF09\uFF1Bbaseline=\u5199\u5165\u89C6\u89C9\u57FA\u7EBF\uFF08\u8986\u76D6\u5F0F\uFF09\uFF1Bvisual=\u4E0E\u57FA\u7EBF\u9010\u50CF\u7D20\u6BD4\u8F83\uFF1Bdrift=\u4E0E\u4E0A\u6B21\u8BBE\u8BA1\u5FEB\u7167\u6BD4\u8F83\uFF1Breview=\u6307\u5B9A page_id \u7684\u591A\u5C3A\u5BF8\u622A\u56FE\u4E0E\u5BA2\u89C2\u62A5\u544A\uFF0C\u4E0D\u81EA\u52A8\u8BC4\u5BA1\u5BA1\u7F8E"
+            enum: ["contract", "a11y", "quality", "states", "ux", "motion", "visual", "baseline", "drift", "review", "slop", "gate"],
+            description: "contract=\u6E90\u7801\u7EA7\u8BBE\u8BA1\u5951\u7EA6\uFF08\u786E\u5B9A\u6027\uFF0C\u65E0\u9700\u6D4F\u89C8\u5668\uFF09\uFF1Ba11y=\u6E32\u67D3\u540E\u53EF\u8BBF\u95EE\u6027\u5BA1\u8BA1\uFF1A\u684C\u9762 1440 \u5168\u91CF + \u79FB\u52A8 375 \u7684 44px \u89E6\u63A7\u5730\u677F\uFF08\u9700\u8981 Chrome/Edge\uFF09\uFF1Bquality=\u6E32\u67D3\u5DE5\u827A\u5BA1\u8BA1\uFF1A\u5B57\u53F7\u3001\u884C\u9AD8\u3001\u5B57\u8DDD\u3001\u884C\u5BBD\u3001\u5168\u5927\u5199\u3001\u5B57\u53F7\u5C42\u7EA7\u3001\u6807\u9898\u8282\u594F\uFF08\u9700\u8981 Chrome/Edge\uFF09\uFF1Bstates=\u72B6\u6001\u5B8C\u6574\u6027\u5BA1\u8BA1\uFF1A\u7A7A\u72B6\u6001\u3001\u52A0\u8F7D\u64AD\u62A5\u3001\u5927\u6570\u636E\u96C6\u5206\u9875\u3001\u9632\u91CD\u590D\u63D0\u4EA4\uFF08\u9700\u8981 Chrome/Edge\uFF09\uFF1Bslop=\u6E32\u67D3\u7EA7\u53CD slop\uFF1A\u6807\u9898\u4E0A\u65B9 eyebrow \u786C\u7981\u4EE4\u3001\u96F6\u504F\u79FB\u5F69\u8272\u5149\u6655\u3001\u5927\u9762\u79EF\u88C5\u9970\u6E10\u53D8\u3001\u540C\u8D28\u5361\u7247\u5899\u3001\u836F\u4E38\u6807\u7B7E\u5806\u780C\u3001\u5361\u4E2D\u5361\uFF08\u9700\u8981 Chrome/Edge\uFF09\uFF1Bux=\u4E09\u6BB5\u5F0F UX \u8BC4\u5BA1\uFF1Aphase=a \u51FA\u622A\u56FE\u4E0E\u91CF\u8868\u6A21\u677F\uFF08\u4E0D\u542B\u68C0\u6D4B\u7ED3\u8BBA\uFF09\u2192 \u56DE\u586B a_assessment \u2192 phase=b \u8DD1\u786E\u5B9A\u6027\u68C0\u6D4B \u2192 phase=synthesize \u7B97\u5206\uFF1Bmotion=\u52A8\u6548\u6293\u5E27\u5BA1\u8BA1\uFF1A\u70B9\u51FB motion_selector \u540E\u6309\u56FA\u5B9A\u91C7\u6837\u70B9\u6293\u5E27\uFF0C\u51FA filmstrip \u4E0E\u76F8\u5BF9\u6307\u6807\uFF08\u9700 Chrome/Edge\uFF09\uFF1Bbaseline=\u5199\u5165\u89C6\u89C9\u57FA\u7EBF\uFF08\u8986\u76D6\u5F0F\uFF09\uFF1Bvisual=\u4E0E\u57FA\u7EBF\u9010\u50CF\u7D20\u6BD4\u8F83\uFF1Bdrift=\u4E0E\u4E0A\u6B21\u8BBE\u8BA1\u5FEB\u7167\u6BD4\u8F83\uFF1Breview=\u6307\u5B9A page_id \u7684\u591A\u5C3A\u5BF8\u622A\u56FE\u4E0E\u5BA2\u89C2\u62A5\u544A\uFF0C\u4E0D\u81EA\u52A8\u8BC4\u5BA1\u5BA1\u7F8E\uFF1Bgate=\u4EA4\u4ED8\u95F8\u95E8\uFF1A\u5BF9\u6307\u5B9A page_id \u8DD1\u5168\u90E8\u786E\u5B9A\u6027\u68C0\u67E5\u5E76\u7B7E\u53D1\u5408\u683C\u56DE\u6267\uFF0C\u4E0D\u901A\u8FC7\u65F6\u8FD4\u56DE\u53EF\u4FEE\u590D\u7684\u5931\u8D25\u6E05\u5355\uFF08\u8FD9\u662F\u552F\u4E00\u4F1A\u56E0\u9875\u9762\u8D28\u91CF\u8FD4\u56DE isError \u7684 action\uFF0C\u4E14\u53EA\u63A5\u53D7 page_id / require_baseline / motion_selector / motion_frames / motion_window_ms / motion_region\uFF09"
           },
           page_id: { type: "string", description: "\u53EA\u5BA1\u8BA1\u6307\u5B9A\u9875\u9762\uFF1B\u7701\u7565\u5219\u5BA1\u8BA1\u5168\u90E8\u9875\u9762" },
           style_id: { type: "string", description: "\u8986\u76D6\u5F53\u524D\u9501\u5B9A\u7684\u98CE\u683C\uFF1Bfree \u8868\u793A\u4E0D\u505A\u98CE\u683C\u76F8\u5173\u68C0\u67E5" },
@@ -75013,7 +75338,7 @@ var tools = [
           surface_mode: {
             type: "string",
             enum: ["persuade", "operate", "read", "experience"],
-            description: "quality\uFF1A\u6309\u6B64\u6A21\u5F0F\u8BC4\u4F30\uFF08\u8986\u76D6\u9875\u9762\u81EA\u5E26\u6A21\u5F0F\uFF09\uFF1B\u7701\u7565\u5219\u7528\u9875\u9762\u6A21\u5F0F"
+            description: "quality / slop\uFF1A\u6309\u6B64\u6A21\u5F0F\u8BC4\u4F30\uFF08\u8986\u76D6\u9875\u9762\u81EA\u5E26\u6A21\u5F0F\uFF09\uFF1B\u7701\u7565\u5219\u7528\u9875\u9762\u6A21\u5F0F"
           },
           min_body_px: { type: "number", description: "quality\uFF1A\u6B63\u6587\u6700\u5C0F\u5B57\u53F7\uFF08px\uFF0C\u9ED8\u8BA4 12\uFF09" },
           min_ui_px: { type: "number", description: "quality\uFF1A\u529F\u80FD\u6027 UI \u6587\u5B57\u6700\u5C0F\u5B57\u53F7\uFF08px\uFF0C\u9ED8\u8BA4 11\uFF09" },
