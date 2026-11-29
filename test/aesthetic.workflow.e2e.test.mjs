@@ -227,8 +227,9 @@ for (const locked of [false, true]) {
       const unchangedFrame = await pageFrame(page, ids[1])
       assert.equal(await unchangedFrame.$('.workflow-details'), null)
       const state = await call(cwd, 'canvas_get_state')
-      assert.ok(state.includes(`用户已确认 ${directions[0]}`) && state.includes(reason) && state.includes(String(confirmed.confirmedAt)))
-      assert.ok(state.includes(`未确认草稿 ${directions[1]}`))
+      /* 工具路径写入的确认来源是 agent，状态里必须如实标注为「模型自述确认」。 */
+      assert.ok(state.includes(`模型自述确认（不可作为用户证据`) && state.includes(directions[0]) && state.includes(reason) && state.includes(String(confirmed.confirmedAt)), state)
+      assert.ok(state.includes(`未确认草稿 ${directions[1]}`), state)
 
       // Real preview UI exercises the completed page at the production 375px preset.
       await page.click(`.react-flow__node[data-id="${ids[0]}"] .page-node__header`, { button: 'right' })
