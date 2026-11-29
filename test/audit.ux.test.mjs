@@ -5,6 +5,7 @@
  * 模板不含检测结论、B 阶段门禁、报告骨架的结构完整性。
  */
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -30,6 +31,54 @@ const m = await import(pathToFileURL(join(apiDir, 'ux.mjs')).href)
 test.after(() => rmSync(apiDir, { recursive: true, force: true }))
 
 const rubric = m.loadRubric()
+
+const sha256 = (value) => createHash('sha256').update(value).digest('hex')
+
+/**
+ * 造一套 schema 2 的三段证据：页面 HTML、session.json、a.json、b.json 的哈希互相对得上。
+ * 任何一项被改写都会让 uxSynthesize 拒绝（这是被测行为本身）。
+ */
+function writeEvidence(cwd, { reviewId = 'p1-1700000000000-abcdef', mode = 'operate', title = '页', a = assessment(), b = {} } = {}) {
+  const dir = join(cwd, '.tianshu-canvas', 'audit', 'ux', reviewId)
+  mkdirSync(dir, { recursive: true })
+  const pages = join(cwd, '.tianshu-canvas', 'pages')
+  mkdirSync(pages, { recursive: true })
+  const html = '<!doctype html><html><body><h1>页面</h1></body></html>'
+  writeFileSync(join(pages, 'p1.html'), html)
+  const sourceSha256 = sha256(html)
+  const session = {
+    schema: 2,
+    reviewId,
+    pageId: 'p1',
+    title,
+    mode,
+    outputDir: dir,
+    shots: [{ width: 1440, height: 1000, path: join(dir, 'shot.png'), bytes: 1 }],
+    facts: { viewport: '1440×1000', content: '1440×2000', elements: 10, headings: 2, controls: 3, fontStatus: 'ready', reducedMotion: true, internalScrollRegions: 0 },
+    sourceSha256,
+    styleId: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  }
+  writeFileSync(join(dir, 'session.json'), JSON.stringify(session))
+  const aJson = { ...a, sessionSha256: sha256(JSON.stringify(session)), sourceSha256, recordedAt: '2026-01-01T00:01:00.000Z' }
+  writeFileSync(join(dir, 'a.json'), JSON.stringify(aJson))
+  const aBytes = readFileSync(join(dir, 'a.json'))
+  const bJson = {
+    contract: { score: 0.95, total: 2, byRule: { color: 2 }, unknownVars: [], unknownClasses: [], missingInteractionRuntime: false },
+    a11y: { counts: { error: 1, warning: 2, info: 0 }, byRule: { contrast: 1 }, skipped: [] },
+    quality: { counts: { warning: 1, advisory: 0 }, byRule: { 'tiny-text': 1 }, skipped: [] },
+    review: { issues: [{ rule: 'horizontal-overflow', severity: 'error', message: '横向溢出', width: 1440 }], limitations: ['客观几何不判断审美。'] },
+    ranAt: '2026-01-01T00:02:00.000Z',
+    pageSha256: sourceSha256,
+    aSha256: sha256(aBytes),
+    aSessionSha256: aJson.sessionSha256,
+    sessionSha256: sha256(JSON.stringify(session)),
+    styleId: null,
+    ...b,
+  }
+  writeFileSync(join(dir, 'b.json'), JSON.stringify(bJson))
+  return { dir, session, aJson, bJson, reviewId, sourceSha256 }
+}
 
 /** 造一份合规的 A 结论，允许局部覆盖。 */
 function assessment(over = {}) {
@@ -114,6 +163,45 @@ test('priorityIssues 少于 3 条必须报错', () => {
   assert.ok(m.validateAssessment(bad, rubric).some((e) => e.includes('priorityIssues 必须 3–5 条')))
 })
 
+test('不得代填用户结论：strengths 里写「用户已确认」必须报错', () => {
+  const bad = assessment({ strengths: ['用户已确认这套视觉方向'] })
+  assert.ok(m.validateAssessment(bad, rubric).some((e) => e.includes('不得代填用户结论')))
+})
+
+test('设计特异性判词不能是空话（少于 4 字必须报错）', () => {
+  const bad = assessment({ specificity: { verdict: '好', evidence: ['x'] } })
+  assert.ok(m.validateAssessment(bad, rubric).some((e) => e.includes('不能是空话')))
+})
+
+test('P0 封顶：全 4 分但存在 P0 时档位只能是「严重」', () => {
+  const all4 = assessment({
+    heuristics: rubric.heuristics.map((h) => ({ id: h.id, score: 4, keyIssue: '无' })),
+    priorityIssues: [
+      { severity: 'P0', what: '提交按钮无效', why: '任务无法完成', fix: '修复事件绑定' },
+      { severity: 'P3', what: '图标略小', why: '观感', fix: '调大 2px' },
+      { severity: 'P3', what: '文案可更短', why: '观感', fix: '精简' },
+    ],
+  })
+  const score = m.scoreAssessment(all4, rubric)
+  assert.equal(score.percent, 100)
+  assert.equal(score.band, '严重')
+  assert.equal(score.p0, 1)
+})
+
+test('P1 封顶：存在 P1 时档位不得高于「可接受」', () => {
+  const all4 = assessment({
+    heuristics: rubric.heuristics.map((h) => ({ id: h.id, score: 4, keyIssue: '无' })),
+    priorityIssues: [
+      { severity: 'P1', what: '保存无反馈', why: '用户不知道是否成功', fix: '加行内确认' },
+      { severity: 'P3', what: '图标略小', why: '观感', fix: '调大 2px' },
+      { severity: 'P3', what: '文案可更短', why: '观感', fix: '精简' },
+    ],
+  })
+  const score = m.scoreAssessment(all4, rubric)
+  assert.equal(score.percent, 100)
+  assert.equal(score.band, '可接受')
+})
+
 test('未知 persona / 认知负荷项 / 严重度必须报错', () => {
   const bad = assessment({
     personas: [
@@ -139,7 +227,8 @@ test('算分：9 项计分 + 1 项 n/a → 分母 36 而不是 40', () => {
   assert.equal(score.max, 36)
   assert.equal(score.total, 27)
   assert.equal(score.percent, 75)
-  assert.equal(score.band, '良好')
+  /* 默认 assessment 里有一条 P1：百分比 75 本应是「良好」，但 P1 封顶到「可接受」。 */
+  assert.equal(score.band, '可接受')
   assert.deepEqual(score.naHeuristics, [rubric.heuristics[9].id])
   assert.equal(score.p1, 1)
   assert.equal(score.p2, 1)
@@ -149,6 +238,12 @@ test('算分：9 项计分 + 1 项 n/a → 分母 36 而不是 40', () => {
 test('算分：全 4 分 → 100% 优秀', () => {
   const all4 = assessment({
     heuristics: rubric.heuristics.map((h) => ({ id: h.id, score: 4, keyIssue: '无' })),
+    /* 纯档位算术用例：不含 P0/P1，避免被严重度封顶（封顶另有专门用例）。 */
+    priorityIssues: [
+      { severity: 'P2', what: 'a', why: 'b', fix: 'c' },
+      { severity: 'P3', what: 'a', why: 'b', fix: 'c' },
+      { severity: 'P3', what: 'a', why: 'b', fix: 'c' },
+    ],
   })
   const score = m.scoreAssessment(all4, rubric)
   assert.equal(score.total, 40)
@@ -167,7 +262,16 @@ test('算分：档位边界（90 / 70 / 50 / 30）', () => {
       score: index < Math.floor(per) ? 4 : index === Math.floor(per) && per % 4 ? Math.round(per % 4) : 0,
       keyIssue: '—',
     }))
-    return m.scoreAssessment(assessment({ heuristics }), rubric)
+    /* 纯百分比档位：不含 P0/P1（封顶另有专门用例），否则高档位会被封顶。 */
+    const onlyLow = assessment({
+      heuristics,
+      priorityIssues: [
+        { severity: 'P2', what: 'a', why: 'b', fix: 'c' },
+        { severity: 'P3', what: 'a', why: 'b', fix: 'c' },
+        { severity: 'P3', what: 'a', why: 'b', fix: 'c' },
+      ],
+    })
+    return m.scoreAssessment(onlyLow, rubric)
   }
   assert.equal(withPercent(100).band, '优秀')
   assert.equal(withPercent(80).band, '良好')
@@ -179,14 +283,25 @@ test('算分：档位边界（90 / 70 / 50 / 30）', () => {
 test('B 阶段门禁：没有 a.json 时 readAssessment 必须报错并给出下一步', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'tsc-ux-gate-'))
   try {
+    const { reviewId } = writeEvidence(cwd)
+    rmSync(join(cwd, '.tianshu-canvas', 'audit', 'ux', reviewId, 'a.json'))
+    assert.throws(() => m.readAssessment(cwd, reviewId), /必须先完成 A/)
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})
+
+test('旧版 session（schema 1）必须被拒绝，不能当成交付证据', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tsc-ux-legacy-'))
+  try {
     const reviewId = 'p1-1700000000000-abcdef'
-    mkdirSync(join(cwd, '.tianshu-canvas', 'audit', 'ux', reviewId), { recursive: true })
-    // session.json 存在（readSession 通过），但没有 a.json
+    const dir = join(cwd, '.tianshu-canvas', 'audit', 'ux', reviewId)
+    mkdirSync(dir, { recursive: true })
     writeFileSync(
-      join(cwd, '.tianshu-canvas', 'audit', 'ux', reviewId, 'session.json'),
+      join(dir, 'session.json'),
       JSON.stringify({ schema: 1, reviewId, pageId: 'p1', title: '页', mode: null, outputDir: '', shots: [], facts: {}, createdAt: '2026-01-01T00:00:00.000Z' }),
     )
-    assert.throws(() => m.readAssessment(cwd, reviewId), /必须先完成 A/)
+    assert.throws(() => m.readSession(cwd, reviewId), /旧版格式/)
   } finally {
     rmSync(cwd, { recursive: true, force: true })
   }
@@ -195,11 +310,8 @@ test('B 阶段门禁：没有 a.json 时 readAssessment 必须报错并给出下
 test('synthesize 门禁：缺 b.json 时报错', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'tsc-ux-synth-'))
   try {
-    const reviewId = 'p1-1700000000000-abcdef'
-    const dir = join(cwd, '.tianshu-canvas', 'audit', 'ux', reviewId)
-    mkdirSync(dir, { recursive: true })
-    writeFileSync(join(dir, 'session.json'), JSON.stringify({ schema: 1, reviewId, pageId: 'p1', title: '页', mode: 'operate', outputDir: dir, shots: [{ width: 1440, height: 1000, path: join(dir, 'shot.png'), bytes: 1 }], facts: { viewport: '1440×1000', content: '1440×2000', elements: 10, headings: 2, controls: 3, fontStatus: 'ready', reducedMotion: true, internalScrollRegions: 0 }, createdAt: '2026-01-01T00:00:00.000Z' }))
-    writeFileSync(join(dir, 'a.json'), JSON.stringify({ ...assessment(), recordedAt: '2026-01-01T00:01:00.000Z' }))
+    const { reviewId, dir } = writeEvidence(cwd)
+    rmSync(join(dir, 'b.json'))
     assert.throws(() => m.uxSynthesize(cwd, reviewId), /缺少 b\.json/)
   } finally {
     rmSync(cwd, { recursive: true, force: true })
@@ -209,40 +321,15 @@ test('synthesize 门禁：缺 b.json 时报错', () => {
 test('synthesize：生成报告骨架并落盘 ux.json', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'tsc-ux-ok-'))
   try {
-    const reviewId = 'p1-1700000000000-abcdef'
-    const dir = join(cwd, '.tianshu-canvas', 'audit', 'ux', reviewId)
-    mkdirSync(dir, { recursive: true })
-    writeFileSync(
-      join(dir, 'session.json'),
-      JSON.stringify({
-        schema: 1,
-        reviewId,
-        pageId: 'p1',
-        title: '订单页',
-        mode: 'operate',
-        outputDir: dir,
-        shots: [{ width: 1440, height: 1000, path: join(dir, 'shot.png'), bytes: 1 }],
-        facts: { viewport: '1440×1000', content: '1440×2000', elements: 10, headings: 2, controls: 3, fontStatus: 'ready', reducedMotion: true, internalScrollRegions: 0 },
-        createdAt: '2026-01-01T00:00:00.000Z',
-      }),
-    )
-    writeFileSync(join(dir, 'a.json'), JSON.stringify({ ...assessment(), recordedAt: '2026-01-01T00:01:00.000Z' }))
-    writeFileSync(
-      join(dir, 'b.json'),
-      JSON.stringify({
-        contract: { score: 0.95, total: 2, byRule: { color: 2 }, unknownVars: [], unknownClasses: [], missingInteractionRuntime: false },
-        a11y: { counts: { error: 1, warning: 2, info: 0 }, byRule: { contrast: 1 }, skipped: [] },
-        quality: { counts: { warning: 1, advisory: 0 }, byRule: { 'tiny-text': 1 }, skipped: ['没有可测的文字元素'] },
-        review: { issues: [{ rule: 'horizontal-overflow', severity: 'error', message: '横向溢出', width: 1440 }], limitations: ['客观几何不判断审美。'] },
-        ranAt: '2026-01-01T00:02:00.000Z',
-      }),
-    )
+    const { reviewId } = writeEvidence(cwd, { title: '订单页' })
     const result = m.uxSynthesize(cwd, reviewId)
     assert.equal(result.score.max, 36)
     assert.equal(existsSync(result.file), true)
     const payload = JSON.parse(readFileSync(result.file, 'utf8'))
-    assert.equal(payload.schema, 1)
-    assert.equal(payload.score.band, '良好')
+    assert.equal(payload.schema, 2)
+    assert.equal(payload.score.band, '可接受')
+    assert.equal(payload.source, 'model')
+    assert.ok(payload.inputs.pageSha256)
     assert.ok(payload.limitations.some((l) => l.includes('不能替代项目所有者')))
     // 报告骨架必须包含关键小节，且不写审美判语
     for (const heading of ['方法：三段式隔离', '设计健康度', '设计特异性', 'A 与 B 的交叉核对', '确定性检测', '优先级问题', 'persona 红旗', '未测项与限制']) {
@@ -251,6 +338,7 @@ test('synthesize：生成报告骨架并落盘 ux.json', () => {
     assert.ok(result.report.includes('36'), '合计必须写出实际分母')
     assert.ok(!result.report.includes('/40'), '有 n/a 时不得写 /40')
     assert.ok(result.report.includes('评分来自代理的设计判断'))
+    assert.ok(result.warnings.some((w) => w.includes('P1')), 'P1 必须触发档位封顶警告')
   } finally {
     rmSync(cwd, { recursive: true, force: true })
   }
@@ -259,10 +347,6 @@ test('synthesize：生成报告骨架并落盘 ux.json', () => {
 test('n/a 过多时 synthesize 给出警告', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'tsc-ux-na-'))
   try {
-    const reviewId = 'p1-1700000000000-abcdef'
-    const dir = join(cwd, '.tianshu-canvas', 'audit', 'ux', reviewId)
-    mkdirSync(dir, { recursive: true })
-    writeFileSync(join(dir, 'session.json'), JSON.stringify({ schema: 1, reviewId, pageId: 'p1', title: '页', mode: null, outputDir: dir, shots: [], facts: {}, createdAt: '2026-01-01T00:00:00.000Z' }))
     // 只给 5 项计分 → 分母 20，应触发代表性不足警告
     const sparse = assessment({
       heuristics: rubric.heuristics.map((h, index) => ({
@@ -272,11 +356,47 @@ test('n/a 过多时 synthesize 给出警告', () => {
         keyIssue: '—',
       })),
     })
-    writeFileSync(join(dir, 'a.json'), JSON.stringify({ ...sparse, recordedAt: '2026-01-01T00:01:00.000Z' }))
-    writeFileSync(join(dir, 'b.json'), JSON.stringify({ contract: { score: 1, total: 0, byRule: {}, unknownVars: [], unknownClasses: [], missingInteractionRuntime: false }, a11y: { counts: { error: 0, warning: 0, info: 0 }, byRule: {}, skipped: [] }, quality: { counts: { warning: 0, advisory: 0 }, byRule: {}, skipped: [] }, review: { issues: [], limitations: [] }, ranAt: '2026-01-01T00:02:00.000Z' }))
+    const { reviewId } = writeEvidence(cwd, { a: sparse })
     const result = m.uxSynthesize(cwd, reviewId)
     assert.ok(result.warnings.some((w) => w.includes('代表性不足')), result.warnings.join('|'))
     assert.ok(result.report.startsWith('⚠️'), '警告必须出现在报告首行之前')
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})
+
+test('防篡改：B 之后改写 a.json 再 synthesize 必须被拒绝', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tsc-ux-tamper-a-'))
+  try {
+    const { reviewId, dir } = writeEvidence(cwd)
+    // 模拟 B 之后把 A 的分数全部改成 4
+    const all4 = assessment({ heuristics: rubric.heuristics.map((h) => ({ id: h.id, score: 4, keyIssue: '无' })) })
+    const original = JSON.parse(readFileSync(join(dir, 'a.json'), 'utf8'))
+    writeFileSync(join(dir, 'a.json'), JSON.stringify({ ...all4, sessionSha256: original.sessionSha256, sourceSha256: original.sourceSha256, recordedAt: original.recordedAt }))
+    assert.throws(() => m.uxSynthesize(cwd, reviewId), /a\.json 在 B 阶段之后被改写/)
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})
+
+test('防篡改：截图之后改页面再 synthesize 必须被拒绝', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tsc-ux-tamper-page-'))
+  try {
+    const { reviewId } = writeEvidence(cwd)
+    writeFileSync(join(cwd, '.tianshu-canvas', 'pages', 'p1.html'), '<!doctype html><html><body><h1>改过的页面</h1></body></html>')
+    assert.throws(() => m.uxSynthesize(cwd, reviewId), /页面在评审之后被修改/)
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})
+
+test('防篡改：b.json 与 session 不是同一次评审时必须拒绝', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tsc-ux-tamper-b-'))
+  try {
+    const { reviewId, dir } = writeEvidence(cwd)
+    const b = JSON.parse(readFileSync(join(dir, 'b.json'), 'utf8'))
+    writeFileSync(join(dir, 'b.json'), JSON.stringify({ ...b, sessionSha256: 'deadbeef' }))
+    assert.throws(() => m.uxSynthesize(cwd, reviewId), /b\.json 与当前会话不是同一次评审/)
   } finally {
     rmSync(cwd, { recursive: true, force: true })
   }

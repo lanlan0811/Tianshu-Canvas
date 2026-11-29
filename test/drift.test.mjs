@@ -148,3 +148,16 @@ test('快照写盘确定性：同输入两次字节相同', () => {
     rmSync(cwd, { recursive: true, force: true })
   }
 })
+
+test('损坏的快照：读取时报错，不能静默当成首次运行（否则漂移永远不报）', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tsc-drift-corrupt-'))
+  try {
+    const file = join(cwd, 'snapshot.json')
+    writeFileSync(file, '{ 这不是 JSON')
+    assert.throws(() => readSnapshot(cwd, file), /设计快照损坏/)
+    // 文件不存在仍返回 null（首次运行是合法的）。
+    assert.equal(readSnapshot(cwd, join(cwd, 'missing.json')), null)
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})

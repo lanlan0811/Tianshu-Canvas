@@ -82,29 +82,39 @@ export function computeContract(html: string, styleId: string | null, cwd: strin
   for (const issue of report.findings) byRule[issue.rule] = (byRule[issue.rule] ?? 0) + 1
   const penalty = report.total + usage.unknownVars.length + usage.unknownClasses.length + (usage.missingInteractionRuntime ? 1 : 0)
   const score = penalty === 0 ? 1 : Number(Math.max(0, 1 - penalty / Math.max(10, report.total + penalty)).toFixed(4))
-  return { styleId, total: report.total, byRule, usage, score, testFile: renderTestFile({ styleId, usage }) }
+  return { styleId, total: report.total, byRule, usage, score, testFile: renderTestFile({ styleId, usage, manifest }) }
 }
 
 /**
  * 生成自包含的契约测试文件：只依赖 node:test 与 node:fs，不依赖本插件。
  * 团队可以把它放进自己的仓库，在 CI 里对导出的页面跑。
+ *
+ * 期望集合必须来自**风格 manifest**，而不是页面自身——否则测试用页面自己的
+ * 变量表校验页面，永远通过（自证）。未锁定风格时无法独立验证变量/类，测试显式 skip。
  */
-export function renderTestFile(input: { styleId: string | null; usage: ContractUsage }): string {
-  const vars = JSON.stringify(input.usage.vars, null, 2)
-  const classes = JSON.stringify(input.usage.classes, null, 2)
+export function renderTestFile(input: { styleId: string | null; usage: ContractUsage; manifest: DesignManifest | null }): string {
+  const manifest = input.manifest
+  const styleLabel = input.styleId ?? 'free'
+  const vars = JSON.stringify(manifest ? [...manifest.vars].sort() : [], null, 2)
+  const classes = JSON.stringify(manifest ? [...new Set([...manifest.componentClasses, ...(manifest.interactionClasses ?? [])])].sort() : [], null, 2)
+  const locked = manifest !== null
   return `// 由 Tianshu-Canvas 生成的设计契约测试。直接改下面的常量即可维护。
 // 运行：node --test design.audit.test.mjs
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import test from 'node:test'
 
 const PAGE = process.argv[2] ?? ${JSON.stringify('page.html')}
-const STYLE = ${JSON.stringify(input.styleId)}
+const STYLE = ${JSON.stringify(styleLabel)}
+const MANIFEST_STYLE = ${locked ? JSON.stringify(styleLabel) : 'null'}
+// 期望集合来自风格 manifest（独立于页面），不是从页面自身抄来的。
 const EXPECTED_VARS = ${vars}
 const EXPECTED_CLASSES = ${classes}
 
 const html = readFileSync(PAGE, 'utf8')
+const requiresStyle = MANIFEST_STYLE === null ? '未锁定风格：无法独立验证变量与组件类契约，请先锁定风格再生成' : false
 
-test('只使用设计系统中的变量', () => {
+test('只使用设计系统中的变量', { skip: requiresStyle }, () => {
   const used = [...html.matchAll(/var\\(\\s*(--ts-[A-Za-z0-9-]+)/g)].map((m) => m[1])
   const unknown = used.filter((v) => !EXPECTED_VARS.includes(v))
   assert.deepEqual(unknown, [], '出现了契约外的变量：' + unknown.join(', '))
@@ -115,8 +125,8 @@ test('不硬编码颜色', () => {
   assert.deepEqual(hex, [], '出现了裸色值：' + hex.join(', '))
 })
 
-test('只使用共享组件类', () => {
-  const used = new Set<string>()
+test('只使用共享组件类', { skip: requiresStyle }, () => {
+  const used = new Set()
   for (const m of html.matchAll(/class\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g)) {
     for (const token of (m[1] || m[2] || '').split(/\\s+/)) if (token.startsWith('ts-')) used.add(token)
   }
@@ -124,8 +134,8 @@ test('只使用共享组件类', () => {
   assert.deepEqual(unknown, [], '出现了契约外的类：' + unknown.join(', '))
 })
 
-test('风格标识一致', () => {
-  assert.equal(STYLE, STYLE, '风格：' + String(STYLE))
+test('风格标识一致', { skip: requiresStyle }, () => {
+  assert.equal(STYLE, MANIFEST_STYLE, '页面风格 ' + STYLE + ' 与期望 ' + MANIFEST_STYLE + ' 不一致')
 })
 
 test('用到交互时必须带运行时', () => {

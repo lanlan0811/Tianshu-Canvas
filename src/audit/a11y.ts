@@ -34,6 +34,8 @@ export interface A11yReport {
   byRule: Record<string, number>
   /** 跳过的检查（例如背景是渐变）。 */
   skipped: string[]
+  /** 空扫描：0 个可测元素。报告里不能写成「未发现问题」。 */
+  empty: boolean
 }
 
 export interface A11yOptions {
@@ -435,7 +437,7 @@ export function analyze(raw: RawScan, options: A11yOptions = {}): A11yReport {
     counts[issue.severity]++
     byRule[issue.rule] = (byRule[issue.rule] ?? 0) + 1
   }
-  return { elements: raw.elements, textElements: raw.textElements ?? 0, issues, counts, byRule, skipped: [...new Set(skipped)] }
+  return { elements: raw.elements, textElements: raw.textElements ?? 0, issues, counts, byRule, skipped: [...new Set(skipped)], empty: raw.elements === 0 }
 }
 
 /** 在真实页面上跑审计（puppeteer 注入，绕过 iframe CSP）。 */
@@ -460,7 +462,8 @@ export function formatA11yReport(report: A11yReport, label: string): string {
     `可访问性审计：${label}`,
     `扫描 ${report.elements} 个元素 + ${report.textElements} 个文字元素 · error ${report.counts.error} / warning ${report.counts.warning} / info ${report.counts.info}`,
   ]
-  if (report.issues.length === 0) lines.push('未发现问题。')
+  if (report.empty) lines.push('空扫描：0 个可测元素，规则未跑，不能视为通过。')
+  else if (report.issues.length === 0) lines.push('未发现问题。')
   for (const issue of report.issues) {
     lines.push(`- [${issue.severity}] ${issue.rule} · ${issue.message}`)
     lines.push(`    选择器：${issue.selector}`)

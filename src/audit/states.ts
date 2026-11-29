@@ -166,8 +166,16 @@ const COLLECT_SCRIPT = `(() => {
   }
 
   /* 表单：只关心有没有提交按钮，以及**该表单自己**有没有防重复提交痕迹。
-     判定必须限定在表单内，页面别处的 aria-busy（例如骨架屏）不算这个表单的防护。 */
-  const pageDisabledInScript = Array.from(document.querySelectorAll('script:not([src])')).some((s) => /disabled/.test(s.textContent || ''))
+     判定必须限定在表单内，页面别处的 aria-busy（例如骨架屏）不算这个表单的防护。
+     页脚里随便一句 disabled 也不算：脚本防护必须是「提交处理 + preventDefault 后禁用控件」的模式。 */
+  const scripts = Array.from(document.querySelectorAll('script:not([src])')).map((s) => s.textContent || '')
+  const guardedFormPattern = /submit|form/i
+  const pageSubmitGuard = scripts.some((text) => {
+    if (!guardedFormPattern.test(text)) return false
+    const at = text.indexOf('preventDefault')
+    if (at < 0) return false
+    return /disabled\s*=\s*(?:true|['"]true['"])/.test(text.slice(at, at + 400))
+  })
   for (const el of document.querySelectorAll('form')) {
     if (!visible(el)) continue
     const submit = el.querySelector('button[type="submit"], input[type="submit"], button:not([type])')
@@ -176,7 +184,7 @@ const COLLECT_SCRIPT = `(() => {
       !!el.querySelector('[aria-busy="true"]') ||
       submit.hasAttribute('aria-busy') ||
       submit.hasAttribute('aria-disabled') ||
-      pageDisabledInScript
+      pageSubmitGuard
     out.containers.push({
       kind: 'form',
       selector: path(el),

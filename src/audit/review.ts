@@ -132,6 +132,7 @@ async function reviewOnce(cwd: string, pageId: string, options: PageReviewOption
         const evidence = await collectEvidence(frame)
         if (!evidence.metrics.isolatedOrigin) throw new Error('审阅 iframe 未隔离来源，已停止截图。')
         const issues: ReviewIssue[] = evidence.issues
+        if (evidence.metrics.elements < 3) issues.push({ rule: 'empty-render', severity: 'error', message: `页面只渲染出 ${evidence.metrics.elements} 个可测元素；空页或渲染失败不能视为通过。` })
         if (evidence.metrics.contentHeight > MAX_HEIGHT) issues.push({ rule: 'capture-limit', severity: 'warning', message: '页面超过 16000px，截图仅覆盖前 16000px；不能据此认定整页已审阅。' })
         const shot = await captureScroll(page, frame, viewport.width, viewport.height, Math.min(MAX_HEIGHT, Math.max(viewport.height, evidence.metrics.contentHeight)))
         errors.push(...await frame.evaluate(() => {

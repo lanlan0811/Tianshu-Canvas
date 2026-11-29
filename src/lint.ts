@@ -62,6 +62,11 @@ export interface LintOptions {
   ignore?: string[]
   /** 页面模式；未提供时按无模式处理。 */
   mode?: SurfaceMode | null
+  /**
+   * 是否采信页面里的 `<!-- tianshu-lint-disable ... -->` 指令；默认 true。
+   * 交付闸门传 false：豁免仍然计数（`suppressed`），但不会让发现消失。
+   */
+  respectIgnores?: boolean
 }
 
 export interface LintReport {
@@ -72,6 +77,8 @@ export interface LintReport {
   counts: Record<string, number>
   truncated: boolean
   total: number
+  /** 页面指令挡下的发现数量（respectIgnores=false 时这些发现仍被报告）。 */
+  suppressed: number
 }
 
 const MAX_FINDINGS = 40
@@ -117,6 +124,7 @@ export function lintHtml(html: string, styleId: string | null, cwd?: string, opt
   const counts: Record<string, number> = Object.fromEntries(RULES.map((r) => [r, 0]))
   const findings: LintFinding[] = []
   const index = lineIndex(html)
+  let suppressed = 0
 
   const add = (
     rule: string,
@@ -152,12 +160,13 @@ export function lintHtml(html: string, styleId: string | null, cwd?: string, opt
       counts,
       truncated: total > MAX_FINDINGS,
       total,
+      suppressed,
     }
   }
 
   if (!style || !runStyle) {
     // 风格不可用时只查了资源与工艺规则，报告里不能显示成按某个风格检查过。
-    runDetector(html, index, style, options, add)
+    suppressed += runDetector(html, index, style, options, add)
     return finalize(null, style?.summary.name)
   }
 
@@ -266,20 +275,24 @@ export function lintHtml(html: string, styleId: string | null, cwd?: string, opt
   }
 
   // 7) 工艺规则（AI 套路 / 通用质量问题）。契约审计显式关闭。
-  runDetector(html, index, style, options, add)
+  suppressed += runDetector(html, index, style, options, add)
 
   return finalize(styleId, style.summary.name)
 }
 
-/** 工艺规则的接入点；规则实现见 rules/engine。 */
+/**
+ * 工艺规则的接入点；规则实现见 rules/engine。
+ * 返回被页面指令挡下的发现数（respectIgnores=false 时不挡，全部如实报告）。
+ */
 function runDetector(
   html: string,
   index: number[],
   style: { manifest: DesignManifest } | null,
   options: LintOptions,
   add: (rule: string, offset: number, message: string, severity?: 'warning' | 'advisory', tier?: 'immediate' | 'deferred') => void,
-): void {
-  if (options.detector === false) return
+): number {
+  if (options.detector === false) return 0
+  const respectIgnores = options.respectIgnores !== false
   const ignores = parseIgnores(html)
   const findings = runSourceRules(html, {
     manifest: style?.manifest ?? null,
@@ -287,17 +300,23 @@ function runDetector(
     only: options.rules && options.rules.length > 0 ? new Set(options.rules) : null,
     ignore: new Set(options.ignore ?? []),
   })
+  let suppressed = 0
   for (const finding of findings) {
     const line = lineOf(index, finding.offset)
-    if (isIgnored(ignores, finding.rule, line)) continue
+    if (isIgnored(ignores, finding.rule, line)) {
+      suppressed++
+      if (respectIgnores) continue
+    }
     /* 工艺规则的 tier 来自注册表（唯一真源），不在 lint 层二次猜测。 */
     add(finding.rule, finding.offset, finding.message, finding.severity, getRule(finding.rule)?.tier)
   }
+  if (!respectIgnores) return suppressed
   // 未匹配到任何发现的豁免：点名，避免豁免长期腐烂。
   for (const directive of ignores.directives) {
     if (directiveUsed(ignores, directive, findings.map((f) => ({ rule: f.rule, line: lineOf(index, f.offset) })))) continue
     add('unused-ignore', 0, `第 ${directive.line} 行的忽略没有匹配到任何发现：${directive.rules.join(', ')}`, 'advisory')
   }
+  return suppressed
 }
 
 /** 原始 HTML 里是否存在注入的交互运行时（style/script）。 */
@@ -339,6 +358,7 @@ export function formatLintReport(report: LintReport, label: string): string {
     .join('、')
   const unused = report.counts['unused-ignore'] ?? 0
   const unusedNote = unused > 0 ? `\n未生效的忽略：${unused} 条（已无对应发现，请删除或修正规则名）。` : ''
+  const suppressedNote = report.suppressed > 0 ? `\n页面指令豁免的 ${report.suppressed} 条已计入（交付闸门不采信豁免）。` : ''
   const tail = report.truncated ? `\n…另有 ${report.total - report.findings.length} 处未显示。` : ''
-  return `${head}\n发现 ${report.total} 处（仅报告，未修改文件）：\n${lines.join('\n')}\n汇总：${summary}${tail}${unusedNote}`
+  return `${head}\n发现 ${report.total} 处（仅报告，未修改文件）：\n${lines.join('\n')}\n汇总：${summary}${tail}${unusedNote}${suppressedNote}`
 }

@@ -14,8 +14,8 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { randomBytes } from 'node:crypto'
-import { designDir } from '../design.js'
+import { createHash, randomBytes } from 'node:crypto'
+import { designDir, resolveDesignStyle } from '../design.js'
 import { assertSafeId, InvalidInputError } from '../ids.js'
 import { assertInsideWorkspace, writeFileInWorkspace } from '../paths.js'
 import { projectDir, readPageHtml, readProject } from '../project.js'
@@ -24,6 +24,8 @@ import { computeContract } from './contract.js'
 import { auditQuality } from './quality.js'
 import { formatReviewReport, reviewPage, type PageReviewResult } from './review.js'
 import type { Browser } from 'puppeteer-core'
+
+const sha256 = (value: string | Buffer): string => createHash('sha256').update(value).digest('hex')
 
 // ---------------------------------------------------------------------------
 // 量表
@@ -132,7 +134,7 @@ export interface UxShot {
 }
 
 export interface UxSession {
-  schema: 1
+  schema: 2
   reviewId: string
   pageId: string
   title: string
@@ -140,6 +142,10 @@ export interface UxSession {
   outputDir: string
   shots: UxShot[]
   facts: UxFacts
+  /** 截图时页面 HTML 的 sha256；后续阶段必须与当前页一致。 */
+  sourceSha256: string
+  /** 截图时的项目锁定风格 id（null 表示未锁定）。 */
+  styleId: string | null
   createdAt: string
 }
 
@@ -195,12 +201,16 @@ function evidenceFile(cwd: string, reviewId: string): string {
   return join(sessionDir(cwd, reviewId), 'evidence.json')
 }
 
-/** 读 session；不存在或损坏时报可执行的错误。 */
+/** 读 session；不存在、损坏或旧版（schema<2）时报可执行的错误。 */
 export function readSession(cwd: string, reviewId: string): UxSession {
   assertSafeId(reviewId)
   const file = sessionFile(cwd, reviewId)
   if (!existsSync(file)) throw new InvalidInputError(`评审会话不存在：${reviewId}。先用 canvas_audit（action=ux, phase=a, page_id=<id>）开始一轮评审。`)
-  return JSON.parse(readFileSync(file, 'utf8')) as UxSession
+  const parsed = JSON.parse(readFileSync(file, 'utf8')) as UxSession
+  if (parsed.schema !== 2) {
+    throw new InvalidInputError(`评审会话 ${reviewId} 是旧版格式（schema=${String(parsed.schema)}），没有页面版本绑定，不能用作交付证据。请重新 phase=a 开始一轮评审。`)
+  }
+  return parsed
 }
 
 // ---------------------------------------------------------------------------
@@ -322,7 +332,7 @@ export async function uxStart(cwd: string, pageId: string, options: { outputDir?
   const result = await reviewPage(cwd, pageId, { outputDir: base })
   const dir = sessionDir(cwd, reviewId)
   const session: UxSession = {
-    schema: 1,
+    schema: 2,
     reviewId,
     pageId,
     title: node.title,
@@ -330,6 +340,8 @@ export async function uxStart(cwd: string, pageId: string, options: { outputDir?
     outputDir: dir,
     shots: result.captures.map((c) => ({ width: c.width, height: c.height, path: c.path, bytes: c.bytes })),
     facts: factsOf(result),
+    sourceSha256: result.sourceSha256,
+    styleId: readProject(cwd).design?.styleId ?? null,
     createdAt: new Date().toISOString(),
   }
   writeFileInWorkspace(cwd, sessionFile(cwd, reviewId), JSON.stringify(session, null, 2) + '\n')
@@ -379,6 +391,15 @@ export function validateAssessment(assessment: UxAssessment, rubric: Rubric): st
   if (!Array.isArray(assessment.specificity?.evidence) || assessment.specificity.evidence.length === 0) {
     errors.push('设计特异性必须有至少一条证据（specificity.evidence）')
   }
+  if (typeof assessment.specificity?.verdict === 'string' && assessment.specificity.verdict.trim().length < 4) {
+    errors.push('设计特异性判词不能是空话（至少 4 个字，写清这个页面凭什么不像通用模板）')
+  }
+  /* 用户评审不能由代理代填：模型可以在 strengths 里写自己的判断，但不能替用户表态。 */
+  for (const item of assessment.strengths ?? []) {
+    if (typeof item === 'string' && /用户(已)?(确认|认可|批准|通过)/.test(item)) {
+      errors.push('不得代填用户结论（strengths 里出现了「用户已确认/认可」）；用户的审美评审只能由用户给出')
+    }
+  }
 
   const loadIds = new Set(rubric.cognitiveLoad.items.map((i) => i.id))
   for (const id of assessment.cognitiveLoad?.failed ?? []) {
@@ -407,27 +428,36 @@ export function validateAssessment(assessment: UxAssessment, rubric: Rubric): st
   return errors
 }
 
-/** A 阶段第二步：把结论落盘。必须先有 session。 */
+/** A 阶段第二步：把结论落盘。必须先有 session；同一会话只能记录一次（防止 B 之后回头改分）。 */
 export function uxRecordA(cwd: string, reviewId: string, assessment: UxAssessment): { file: string; naCount: number } {
   const session = readSession(cwd, reviewId)
   const rubric = loadRubric()
   const errors = validateAssessment(assessment, rubric)
   if (errors.length) throw new InvalidInputError(`A 阶段结论不合格：\n- ${errors.join('\n- ')}`)
   const file = assessmentFile(cwd, reviewId)
-  writeFileInWorkspace(cwd, file, JSON.stringify({ ...assessment, recordedAt: new Date().toISOString() }, null, 2) + '\n')
+  if (existsSync(file)) {
+    throw new InvalidInputError(
+      `A 阶段结论已记录且不可覆盖：${reviewId}。若页面已改动或需要重新评审，请重新 phase=a 开新一轮（新的 review_id）。`,
+    )
+  }
+  writeFileInWorkspace(
+    cwd,
+    file,
+    JSON.stringify({ ...assessment, sessionSha256: sha256(JSON.stringify(session)), sourceSha256: session.sourceSha256, recordedAt: new Date().toISOString() }, null, 2) + '\n',
+  )
   const naCount = assessment.heuristics.filter((h) => h.score === 'n/a').length
   return { file, naCount }
 }
 
 /** 读 A 的结论；不存在时报错（B 的门禁）。 */
-export function readAssessment(cwd: string, reviewId: string): UxAssessment & { recordedAt?: string } {
+export function readAssessment(cwd: string, reviewId: string): UxAssessment & { recordedAt?: string; sessionSha256?: string; sourceSha256?: string } {
   const file = assessmentFile(cwd, reviewId)
   if (!existsSync(file)) {
     throw new InvalidInputError(
       `进行 B 阶段之前必须先完成 A：${reviewId} 还没有 a.json。先 phase=a 拿模板与截图，读图后再用 phase=a 回填 a_assessment。`,
     )
   }
-  return JSON.parse(readFileSync(file, 'utf8')) as UxAssessment & { recordedAt?: string }
+  return JSON.parse(readFileSync(file, 'utf8')) as UxAssessment & { recordedAt?: string; sessionSha256?: string; sourceSha256?: string }
 }
 
 // ---------------------------------------------------------------------------
@@ -444,9 +474,20 @@ export async function uxRunB(
   readAssessment(cwd, reviewId) // 门禁：没有 A 就在这里抛错
   const html = readPageHtml(cwd, session.pageId)
   if (html === null) throw new InvalidInputError(`页面 HTML 不存在：${session.pageId}`)
+  const htmlSha = sha256(html)
+  if (htmlSha !== session.sourceSha256) {
+    throw new InvalidInputError(
+      `页面在 A 阶段截图之后已被修改（当前 ${htmlSha.slice(0, 12)}，会话 ${session.sourceSha256.slice(0, 12)}）。B 阶段不能拿旧截图当证据；请重新 phase=a 开始新一轮评审。`,
+    )
+  }
   const styleId = readProject(cwd).design?.styleId ?? null
-
-  const contract = computeContract(html, styleId, cwd, null)
+  if (styleId !== session.styleId) {
+    throw new InvalidInputError(
+      `项目风格在 A 阶段之后发生了变化（会话 ${session.styleId ?? '未锁定'} → 当前 ${styleId ?? '未锁定'}）。请重新 phase=a 开始新一轮评审。`,
+    )
+  }
+  const manifest = styleId ? resolveDesignStyle(cwd, styleId)?.manifest ?? null : null
+  const contract = computeContract(html, styleId, cwd, manifest)
   const url = deps.urlFor(session.pageId)
   const [a11y, quality] = await Promise.all([
     auditPage(deps.browser, url, {}),
@@ -471,7 +512,19 @@ export async function uxRunB(
     review: { issues: evidence.issues, limitations: evidence.limitations },
     ranAt: new Date().toISOString(),
   }
-  writeFileInWorkspace(cwd, findingsFile(cwd, reviewId), JSON.stringify(findings, null, 2) + '\n')
+  const aBytes = readFileSync(assessmentFile(cwd, reviewId))
+  writeFileInWorkspace(
+    cwd,
+    findingsFile(cwd, reviewId),
+    JSON.stringify({
+      ...findings,
+      pageSha256: htmlSha,
+      aSha256: sha256(aBytes),
+      aSessionSha256: (readAssessment(cwd, reviewId).sessionSha256 ?? null),
+      sessionSha256: sha256(JSON.stringify(session)),
+      styleId,
+    }, null, 2) + '\n',
+  )
   return findings
 }
 
@@ -493,8 +546,15 @@ export function scoreAssessment(assessment: UxAssessment, rubric: Rubric): UxSco
   }
   const max = scored * 4
   const percent = max > 0 ? Math.round((total / max) * 1000) / 10 : 0
-  const band = rubric.bands.find((b) => percent >= b.min) ?? rubric.bands[rubric.bands.length - 1]!
   const count = (id: SeverityId): number => assessment.priorityIssues.filter((i) => i.severity === id).length
+  const p0 = count('P0')
+  const p1 = count('P1')
+  /* 档位封顶：存在阻塞级问题时，分数不能把它「平均掉」。 */
+  const byPercent = rubric.bands.find((b) => percent >= b.min) ?? rubric.bands[rubric.bands.length - 1]!
+  const cap = p0 > 0 ? '严重' : p1 > 0 ? '可接受' : null
+  const capIndex = cap === null ? -1 : rubric.bands.findIndex((b) => b.label === cap)
+  const percentIndex = rubric.bands.findIndex((b) => b.label === byPercent.label)
+  const band = capIndex >= 0 && percentIndex >= 0 && percentIndex < capIndex ? rubric.bands[capIndex]! : byPercent
   return {
     total,
     max,
@@ -503,8 +563,8 @@ export function scoreAssessment(assessment: UxAssessment, rubric: Rubric): UxSco
     bandMeaning: band.meaning,
     naHeuristics,
     scored,
-    p0: count('P0'),
-    p1: count('P1'),
+    p0,
+    p1,
     p2: count('P2'),
     p3: count('P3'),
   }
@@ -522,11 +582,28 @@ export function uxSynthesize(cwd: string, reviewId: string): { score: UxScore; r
   const assessment = readAssessment(cwd, reviewId)
   const bFile = findingsFile(cwd, reviewId)
   if (!existsSync(bFile)) throw new InvalidInputError(`缺少 b.json：先运行 phase=b（${reviewId}）。`)
-  const findings = JSON.parse(readFileSync(bFile, 'utf8')) as UxFindings
+  const findings = JSON.parse(readFileSync(bFile, 'utf8')) as UxFindings & { pageSha256?: string; aSha256?: string; aSessionSha256?: string; sessionSha256?: string; styleId?: string | null }
+  /* 三阶段证据必须指向同一个页面版本；任何一环被改写都拒绝算分。 */
+  const html = readPageHtml(cwd, session.pageId)
+  if (html === null) throw new InvalidInputError(`页面 HTML 不存在：${session.pageId}`)
+  const currentSha = sha256(html)
+  const aSha = sha256(readFileSync(assessmentFile(cwd, reviewId)))
+  const sessionSha = sha256(JSON.stringify(session))
+  if (currentSha !== session.sourceSha256) {
+    throw new InvalidInputError(`页面在评审之后被修改（当前 ${currentSha.slice(0, 12)}，会话 ${session.sourceSha256.slice(0, 12)}）。请重新 phase=a 开新一轮评审，不要用旧评审交差。`)
+  }
+  if (findings.pageSha256 !== session.sourceSha256 || findings.sessionSha256 !== sessionSha) {
+    throw new InvalidInputError('b.json 与当前会话不是同一次评审（页面或会话证据已被替换）。请重跑 phase=b。')
+  }
+  if (findings.aSha256 !== aSha || findings.aSessionSha256 !== assessment.sessionSha256) {
+    throw new InvalidInputError('a.json 在 B 阶段之后被改写，A/B 证据链已断开；A 阶段结论不可覆盖，请重新 phase=a 开新一轮。')
+  }
   const score = scoreAssessment(assessment, rubric)
   const warnings: string[] = []
   if (score.max < 24) warnings.push(`有效分母只有 ${score.max} 分（n/a 过多），评分代表性不足，请在报告中说明为什么这些项不适用。`)
   if (score.naHeuristics.length > 0) warnings.push(`标记 n/a 的启发式：${score.naHeuristics.join('、')}；分母按实际计分项计算。`)
+  if (score.p0 > 0) warnings.push(`存在 ${score.p0} 条 P0 阻塞问题：档位不高于「严重」，不能按百分比当成合格。`)
+  else if (score.p1 > 0) warnings.push(`存在 ${score.p1} 条 P1 重大问题：档位不高于「可接受」。`)
 
   const lines: string[] = []
   lines.push(`方法：三段式隔离（A 设计评审先行完成，${assessment.recordedAt ?? '时间未知'}；B 确定性检测 ${findings.ranAt}）`)
@@ -610,14 +687,23 @@ export function uxSynthesize(cwd: string, reviewId: string): { score: UxScore; r
 
   const file = join(sessionDir(cwd, reviewId), 'ux.json')
   const payload = {
-    schema: 1,
+    schema: 2,
     reviewId,
     pageId: session.pageId,
     mode: session.mode,
+    inputs: {
+      pageSha256: currentSha,
+      aSha256: aSha,
+      sessionSha256: sessionSha,
+      styleId: session.styleId,
+      aRecordedAt: assessment.recordedAt ?? null,
+      bRanAt: findings.ranAt,
+    },
     a: assessment,
     b: findings,
     score,
     warnings,
+    source: 'model',
     limitations: [
       '评分来自代理判断，工具只做算术与结构校验。',
       'A/B 隔离只保证调用时序，不保证代理未私自运行检测器。',

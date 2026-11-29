@@ -196,10 +196,18 @@ test('字号层级：正文或标题不足时跳过并写明原因', () => {
 test('空页面：不报问题，但明确写出未判定', () => {
   const report = m.analyzeQuality(scan([]))
   assert.deepEqual(report.issues, [])
+  assert.equal(report.empty, true, '空扫描必须由 empty 字段显式标记')
   assert.ok(
     report.skipped.some((s) => s.includes('没有可测的文字元素')),
     report.skipped.join('|'),
   )
+})
+
+test('模式画像：read / operate 把装饰类规则降级为建议', () => {
+  const raw = scan([item({ textTransform: 'uppercase', textChars: 120, fontSize: 16, lines: 3 })])
+  const ruleOf = (report) => report.issues.find((i) => i.rule === 'all-caps-body')
+  assert.equal(ruleOf(m.analyzeQuality(raw, { mode: 'persuade' }))?.severity, 'warning')
+  assert.equal(ruleOf(m.analyzeQuality(raw, { mode: 'operate' }))?.severity, 'advisory')
 })
 
 test('ignore 选择器：命中的元素被跳过', () => {

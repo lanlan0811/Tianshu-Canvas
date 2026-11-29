@@ -33,7 +33,12 @@ export interface QualityReport {
   byRule: Record<string, number>
   /** 跳过的检查与原因（不能把「没检查」说成「通过」）。 */
   skipped: string[]
+  /** 空扫描：0 个可测文字元素，全部排版规则未判定。 */
+  empty: boolean
 }
+
+/** read / operate 页面下降级为建议的装饰类规则。 */
+const DECORATIVE_QUALITY_RULES = new Set(['all-caps-body', 'wide-tracking'])
 
 export interface QualityOptions {
   /** 正文最小字号（px），默认 12。 */
@@ -236,13 +241,18 @@ export function analyzeQuality(raw: RawQualityScan, options: QualityOptions = {}
   const minBodyPx = options.minBodyPx ?? 12
   const minUiPx = options.minUiPx ?? 11
   const lineMax = options.lineMax ?? 80
+  const mode = options.mode ?? null
   const ignore = (options.ignore ?? []).map((s) => s.trim()).filter(Boolean)
   const issues: QualityIssue[] = []
   const skipped: string[] = [...(raw.skipped ?? [])]
 
+  /** read / operate 页面把装饰类规则降级为建议（与 rules/profiles 的语义一致）。 */
+  const decorativeDowngrade = mode === 'read' || mode === 'operate'
+
   const push = (rule: string, severity: QualitySeverity, item: RawQualityItem, message: string): void => {
     if (ignore.some((sel) => item.selector.includes(sel))) return
-    issues.push({ rule, severity, selector: item.selector, snippet: item.snippet, message })
+    const resolved: QualitySeverity = decorativeDowngrade && DECORATIVE_QUALITY_RULES.has(rule) ? 'advisory' : severity
+    issues.push({ rule, severity: resolved, selector: item.selector, snippet: item.snippet, message })
   }
 
   if (raw.elements === 0) {
@@ -328,7 +338,7 @@ export function analyzeQuality(raw: RawQualityScan, options: QualityOptions = {}
     counts[issue.severity]++
     byRule[issue.rule] = (byRule[issue.rule] ?? 0) + 1
   }
-  return { elements: raw.elements, multiLine: raw.multiLine, issues, counts, byRule, skipped: [...new Set(skipped)] }
+  return { elements: raw.elements, multiLine: raw.multiLine, issues, counts, byRule, skipped: [...new Set(skipped)], empty: raw.elements === 0 }
 }
 
 type HierarchyResult =

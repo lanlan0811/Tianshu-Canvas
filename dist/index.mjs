@@ -46359,7 +46359,7 @@ var require_websocket = __commonJS({
     var http4 = __require("http");
     var net = __require("net");
     var tls = __require("tls");
-    var { randomBytes: randomBytes7, createHash: createHash6 } = __require("crypto");
+    var { randomBytes: randomBytes7, createHash: createHash7 } = __require("crypto");
     var { Duplex, Readable: Readable2 } = __require("stream");
     var { URL: URL3 } = __require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -47045,7 +47045,7 @@ var require_websocket = __commonJS({
           abortHandshake(websocket, socket, "Invalid Upgrade header");
           return;
         }
-        const digest = createHash6("sha1").update(key + GUID).digest("base64");
+        const digest = createHash7("sha1").update(key + GUID).digest("base64");
         if (res.headers["sec-websocket-accept"] !== digest) {
           abortHandshake(websocket, socket, "Invalid Sec-WebSocket-Accept header");
           return;
@@ -47414,7 +47414,7 @@ var require_websocket_server = __commonJS({
     var EventEmitter5 = __require("events");
     var http4 = __require("http");
     var { Duplex } = __require("stream");
-    var { createHash: createHash6 } = __require("crypto");
+    var { createHash: createHash7 } = __require("crypto");
     var extension2 = require_extension();
     var PerMessageDeflate2 = require_permessage_deflate();
     var subprotocol2 = require_subprotocol();
@@ -47721,7 +47721,7 @@ var require_websocket_server = __commonJS({
           );
         }
         if (this._state > RUNNING) return abortHandshake(socket, 503);
-        const digest = createHash6("sha1").update(key + GUID).digest("base64");
+        const digest = createHash7("sha1").update(key + GUID).digest("base64");
         const headers = [
           "HTTP/1.1 101 Switching Protocols",
           "Upgrade: websocket",
@@ -65201,7 +65201,7 @@ function analyze(raw, options = {}) {
     counts[issue.severity]++;
     byRule[issue.rule] = (byRule[issue.rule] ?? 0) + 1;
   }
-  return { elements: raw.elements, textElements: raw.textElements ?? 0, issues, counts, byRule, skipped: [...new Set(skipped)] };
+  return { elements: raw.elements, textElements: raw.textElements ?? 0, issues, counts, byRule, skipped: [...new Set(skipped)], empty: raw.elements === 0 };
 }
 async function auditPage(browser, url, options = {}) {
   const page = await browser.newPage();
@@ -65223,7 +65223,8 @@ function formatA11yReport(report, label) {
     `\u53EF\u8BBF\u95EE\u6027\u5BA1\u8BA1\uFF1A${label}`,
     `\u626B\u63CF ${report.elements} \u4E2A\u5143\u7D20 + ${report.textElements} \u4E2A\u6587\u5B57\u5143\u7D20 \xB7 error ${report.counts.error} / warning ${report.counts.warning} / info ${report.counts.info}`
   ];
-  if (report.issues.length === 0) lines.push("\u672A\u53D1\u73B0\u95EE\u9898\u3002");
+  if (report.empty) lines.push("\u7A7A\u626B\u63CF\uFF1A0 \u4E2A\u53EF\u6D4B\u5143\u7D20\uFF0C\u89C4\u5219\u672A\u8DD1\uFF0C\u4E0D\u80FD\u89C6\u4E3A\u901A\u8FC7\u3002");
+  else if (report.issues.length === 0) lines.push("\u672A\u53D1\u73B0\u95EE\u9898\u3002");
   for (const issue of report.issues) {
     lines.push(`- [${issue.severity}] ${issue.rule} \xB7 ${issue.message}`);
     lines.push(`    \u9009\u62E9\u5668\uFF1A${issue.selector}`);
@@ -65236,6 +65237,7 @@ function formatA11yReport(report, label) {
 }
 
 // src/audit/quality.ts
+var DECORATIVE_QUALITY_RULES = /* @__PURE__ */ new Set(["all-caps-body", "wide-tracking"]);
 var COLLECT_SCRIPT2 = `(() => {
   const out = { elements: 0, multiLine: 0, items: [], skipped: [], fontStatus: '' }
   const css = (el, prop) => getComputedStyle(el).getPropertyValue(prop).trim()
@@ -65386,12 +65388,15 @@ function analyzeQuality(raw, options = {}) {
   const minBodyPx = options.minBodyPx ?? 12;
   const minUiPx = options.minUiPx ?? 11;
   const lineMax = options.lineMax ?? 80;
+  const mode = options.mode ?? null;
   const ignore = (options.ignore ?? []).map((s) => s.trim()).filter(Boolean);
   const issues = [];
   const skipped = [...raw.skipped ?? []];
+  const decorativeDowngrade = mode === "read" || mode === "operate";
   const push = (rule, severity, item, message) => {
     if (ignore.some((sel) => item.selector.includes(sel))) return;
-    issues.push({ rule, severity, selector: item.selector, snippet: item.snippet, message });
+    const resolved = decorativeDowngrade && DECORATIVE_QUALITY_RULES.has(rule) ? "advisory" : severity;
+    issues.push({ rule, severity: resolved, selector: item.selector, snippet: item.snippet, message });
   };
   if (raw.elements === 0) {
     skipped.push("\u9875\u9762\u6CA1\u6709\u53EF\u6D4B\u7684\u6587\u5B57\u5143\u7D20\uFF0C\u6240\u6709\u6392\u7248\u89C4\u5219\u672A\u5224\u5B9A");
@@ -65448,7 +65453,7 @@ function analyzeQuality(raw, options = {}) {
     counts[issue.severity]++;
     byRule[issue.rule] = (byRule[issue.rule] ?? 0) + 1;
   }
-  return { elements: raw.elements, multiLine: raw.multiLine, issues, counts, byRule, skipped: [...new Set(skipped)] };
+  return { elements: raw.elements, multiLine: raw.multiLine, issues, counts, byRule, skipped: [...new Set(skipped)], empty: raw.elements === 0 };
 }
 function analyzeHierarchy(items) {
   const body = items.filter((i) => !i.isHeading && i.textChars >= 20 && i.lines > 0);
@@ -65613,8 +65618,16 @@ var COLLECT_SCRIPT3 = `(() => {
   }
 
   /* \u8868\u5355\uFF1A\u53EA\u5173\u5FC3\u6709\u6CA1\u6709\u63D0\u4EA4\u6309\u94AE\uFF0C\u4EE5\u53CA**\u8BE5\u8868\u5355\u81EA\u5DF1**\u6709\u6CA1\u6709\u9632\u91CD\u590D\u63D0\u4EA4\u75D5\u8FF9\u3002
-     \u5224\u5B9A\u5FC5\u987B\u9650\u5B9A\u5728\u8868\u5355\u5185\uFF0C\u9875\u9762\u522B\u5904\u7684 aria-busy\uFF08\u4F8B\u5982\u9AA8\u67B6\u5C4F\uFF09\u4E0D\u7B97\u8FD9\u4E2A\u8868\u5355\u7684\u9632\u62A4\u3002 */
-  const pageDisabledInScript = Array.from(document.querySelectorAll('script:not([src])')).some((s) => /disabled/.test(s.textContent || ''))
+     \u5224\u5B9A\u5FC5\u987B\u9650\u5B9A\u5728\u8868\u5355\u5185\uFF0C\u9875\u9762\u522B\u5904\u7684 aria-busy\uFF08\u4F8B\u5982\u9AA8\u67B6\u5C4F\uFF09\u4E0D\u7B97\u8FD9\u4E2A\u8868\u5355\u7684\u9632\u62A4\u3002
+     \u9875\u811A\u91CC\u968F\u4FBF\u4E00\u53E5 disabled \u4E5F\u4E0D\u7B97\uFF1A\u811A\u672C\u9632\u62A4\u5FC5\u987B\u662F\u300C\u63D0\u4EA4\u5904\u7406 + preventDefault \u540E\u7981\u7528\u63A7\u4EF6\u300D\u7684\u6A21\u5F0F\u3002 */
+  const scripts = Array.from(document.querySelectorAll('script:not([src])')).map((s) => s.textContent || '')
+  const guardedFormPattern = /submit|form/i
+  const pageSubmitGuard = scripts.some((text) => {
+    if (!guardedFormPattern.test(text)) return false
+    const at = text.indexOf('preventDefault')
+    if (at < 0) return false
+    return /disableds*=s*(?:true|['"]true['"])/.test(text.slice(at, at + 400))
+  })
   for (const el of document.querySelectorAll('form')) {
     if (!visible(el)) continue
     const submit = el.querySelector('button[type="submit"], input[type="submit"], button:not([type])')
@@ -65623,7 +65636,7 @@ var COLLECT_SCRIPT3 = `(() => {
       !!el.querySelector('[aria-busy="true"]') ||
       submit.hasAttribute('aria-busy') ||
       submit.hasAttribute('aria-disabled') ||
-      pageDisabledInScript
+      pageSubmitGuard
     out.containers.push({
       kind: 'form',
       selector: path(el),
@@ -67699,6 +67712,7 @@ function lintHtml(html, styleId, cwd, options = {}) {
   const counts = Object.fromEntries(RULES2.map((r) => [r, 0]));
   const findings = [];
   const index = lineIndex(html);
+  let suppressed = 0;
   const add = (rule, offset, message, severity, tier) => {
     counts[rule] = (counts[rule] ?? 0) + 1;
     if (findings.length < MAX_FINDINGS) {
@@ -67722,11 +67736,12 @@ function lintHtml(html, styleId, cwd, options = {}) {
       findings,
       counts,
       truncated: total > MAX_FINDINGS,
-      total
+      total,
+      suppressed
     };
   };
   if (!style || !runStyle) {
-    runDetector(html, index, style, options, add);
+    suppressed += runDetector(html, index, style, options, add);
     return finalize(null, style?.summary.name);
   }
   const manifest = style.manifest;
@@ -67811,11 +67826,12 @@ function lintHtml(html, styleId, cwd, options = {}) {
       add("interaction", 0, `\u7528\u5230\u4EA4\u4E92\uFF08${used.slice(0, 6).join("\u3001")}${used.length > 6 ? " \u7B49" : ""}\uFF09\u4F46\u7F3A\u5C11\u4EA4\u4E92\u8FD0\u884C\u65F6\uFF1B\u8BF7\u7528 canvas_upsert_page \u91CD\u65B0\u5199\u5165\u4EE5\u81EA\u52A8\u6CE8\u5165`);
     }
   }
-  runDetector(html, index, style, options, add);
+  suppressed += runDetector(html, index, style, options, add);
   return finalize(styleId, style.summary.name);
 }
 function runDetector(html, index, style, options, add) {
-  if (options.detector === false) return;
+  if (options.detector === false) return 0;
+  const respectIgnores = options.respectIgnores !== false;
   const ignores = parseIgnores(html);
   const findings = runSourceRules(html, {
     manifest: style?.manifest ?? null,
@@ -67823,15 +67839,21 @@ function runDetector(html, index, style, options, add) {
     only: options.rules && options.rules.length > 0 ? new Set(options.rules) : null,
     ignore: new Set(options.ignore ?? [])
   });
+  let suppressed = 0;
   for (const finding of findings) {
     const line = lineOf(index, finding.offset);
-    if (isIgnored(ignores, finding.rule, line)) continue;
+    if (isIgnored(ignores, finding.rule, line)) {
+      suppressed++;
+      if (respectIgnores) continue;
+    }
     add(finding.rule, finding.offset, finding.message, finding.severity, getRule(finding.rule)?.tier);
   }
+  if (!respectIgnores) return suppressed;
   for (const directive of ignores.directives) {
     if (directiveUsed(ignores, directive, findings.map((f) => ({ rule: f.rule, line: lineOf(index, f.offset) })))) continue;
     add("unused-ignore", 0, `\u7B2C ${directive.line} \u884C\u7684\u5FFD\u7565\u6CA1\u6709\u5339\u914D\u5230\u4EFB\u4F55\u53D1\u73B0\uFF1A${directive.rules.join(", ")}`, "advisory");
   }
+  return suppressed;
 }
 function hasRuntimeInjection(html) {
   return /id="tianshu-interactions"/.test(html);
@@ -67863,12 +67885,14 @@ function formatLintReport(report, label) {
   const unused = report.counts["unused-ignore"] ?? 0;
   const unusedNote = unused > 0 ? `
 \u672A\u751F\u6548\u7684\u5FFD\u7565\uFF1A${unused} \u6761\uFF08\u5DF2\u65E0\u5BF9\u5E94\u53D1\u73B0\uFF0C\u8BF7\u5220\u9664\u6216\u4FEE\u6B63\u89C4\u5219\u540D\uFF09\u3002` : "";
+  const suppressedNote = report.suppressed > 0 ? `
+\u9875\u9762\u6307\u4EE4\u8C41\u514D\u7684 ${report.suppressed} \u6761\u5DF2\u8BA1\u5165\uFF08\u4EA4\u4ED8\u95F8\u95E8\u4E0D\u91C7\u4FE1\u8C41\u514D\uFF09\u3002` : "";
   const tail = report.truncated ? `
 \u2026\u53E6\u6709 ${report.total - report.findings.length} \u5904\u672A\u663E\u793A\u3002` : "";
   return `${head}
 \u53D1\u73B0 ${report.total} \u5904\uFF08\u4EC5\u62A5\u544A\uFF0C\u672A\u4FEE\u6539\u6587\u4EF6\uFF09\uFF1A
 ${lines.join("\n")}
-\u6C47\u603B\uFF1A${summary}${tail}${unusedNote}`;
+\u6C47\u603B\uFF1A${summary}${tail}${unusedNote}${suppressedNote}`;
 }
 
 // src/audit/contract.ts
@@ -67909,24 +67933,31 @@ function computeContract(html, styleId, cwd, manifest) {
   for (const issue of report.findings) byRule[issue.rule] = (byRule[issue.rule] ?? 0) + 1;
   const penalty = report.total + usage2.unknownVars.length + usage2.unknownClasses.length + (usage2.missingInteractionRuntime ? 1 : 0);
   const score = penalty === 0 ? 1 : Number(Math.max(0, 1 - penalty / Math.max(10, report.total + penalty)).toFixed(4));
-  return { styleId, total: report.total, byRule, usage: usage2, score, testFile: renderTestFile({ styleId, usage: usage2 }) };
+  return { styleId, total: report.total, byRule, usage: usage2, score, testFile: renderTestFile({ styleId, usage: usage2, manifest }) };
 }
 function renderTestFile(input2) {
-  const vars = JSON.stringify(input2.usage.vars, null, 2);
-  const classes = JSON.stringify(input2.usage.classes, null, 2);
+  const manifest = input2.manifest;
+  const styleLabel = input2.styleId ?? "free";
+  const vars = JSON.stringify(manifest ? [...manifest.vars].sort() : [], null, 2);
+  const classes = JSON.stringify(manifest ? [.../* @__PURE__ */ new Set([...manifest.componentClasses, ...manifest.interactionClasses ?? []])].sort() : [], null, 2);
+  const locked = manifest !== null;
   return `// \u7531 Tianshu-Canvas \u751F\u6210\u7684\u8BBE\u8BA1\u5951\u7EA6\u6D4B\u8BD5\u3002\u76F4\u63A5\u6539\u4E0B\u9762\u7684\u5E38\u91CF\u5373\u53EF\u7EF4\u62A4\u3002
 // \u8FD0\u884C\uFF1Anode --test design.audit.test.mjs
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import test from 'node:test'
 
 const PAGE = process.argv[2] ?? ${JSON.stringify("page.html")}
-const STYLE = ${JSON.stringify(input2.styleId)}
+const STYLE = ${JSON.stringify(styleLabel)}
+const MANIFEST_STYLE = ${locked ? JSON.stringify(styleLabel) : "null"}
+// \u671F\u671B\u96C6\u5408\u6765\u81EA\u98CE\u683C manifest\uFF08\u72EC\u7ACB\u4E8E\u9875\u9762\uFF09\uFF0C\u4E0D\u662F\u4ECE\u9875\u9762\u81EA\u8EAB\u6284\u6765\u7684\u3002
 const EXPECTED_VARS = ${vars}
 const EXPECTED_CLASSES = ${classes}
 
 const html = readFileSync(PAGE, 'utf8')
+const requiresStyle = MANIFEST_STYLE === null ? '\u672A\u9501\u5B9A\u98CE\u683C\uFF1A\u65E0\u6CD5\u72EC\u7ACB\u9A8C\u8BC1\u53D8\u91CF\u4E0E\u7EC4\u4EF6\u7C7B\u5951\u7EA6\uFF0C\u8BF7\u5148\u9501\u5B9A\u98CE\u683C\u518D\u751F\u6210' : false
 
-test('\u53EA\u4F7F\u7528\u8BBE\u8BA1\u7CFB\u7EDF\u4E2D\u7684\u53D8\u91CF', () => {
+test('\u53EA\u4F7F\u7528\u8BBE\u8BA1\u7CFB\u7EDF\u4E2D\u7684\u53D8\u91CF', { skip: requiresStyle }, () => {
   const used = [...html.matchAll(/var\\(\\s*(--ts-[A-Za-z0-9-]+)/g)].map((m) => m[1])
   const unknown = used.filter((v) => !EXPECTED_VARS.includes(v))
   assert.deepEqual(unknown, [], '\u51FA\u73B0\u4E86\u5951\u7EA6\u5916\u7684\u53D8\u91CF\uFF1A' + unknown.join(', '))
@@ -67937,8 +67968,8 @@ test('\u4E0D\u786C\u7F16\u7801\u989C\u8272', () => {
   assert.deepEqual(hex, [], '\u51FA\u73B0\u4E86\u88F8\u8272\u503C\uFF1A' + hex.join(', '))
 })
 
-test('\u53EA\u4F7F\u7528\u5171\u4EAB\u7EC4\u4EF6\u7C7B', () => {
-  const used = new Set<string>()
+test('\u53EA\u4F7F\u7528\u5171\u4EAB\u7EC4\u4EF6\u7C7B', { skip: requiresStyle }, () => {
+  const used = new Set()
   for (const m of html.matchAll(/class\\s*=\\s*(?:"([^"]*)"|'([^']*)')/g)) {
     for (const token of (m[1] || m[2] || '').split(/\\s+/)) if (token.startsWith('ts-')) used.add(token)
   }
@@ -67946,8 +67977,8 @@ test('\u53EA\u4F7F\u7528\u5171\u4EAB\u7EC4\u4EF6\u7C7B', () => {
   assert.deepEqual(unknown, [], '\u51FA\u73B0\u4E86\u5951\u7EA6\u5916\u7684\u7C7B\uFF1A' + unknown.join(', '))
 })
 
-test('\u98CE\u683C\u6807\u8BC6\u4E00\u81F4', () => {
-  assert.equal(STYLE, STYLE, '\u98CE\u683C\uFF1A' + String(STYLE))
+test('\u98CE\u683C\u6807\u8BC6\u4E00\u81F4', { skip: requiresStyle }, () => {
+  assert.equal(STYLE, MANIFEST_STYLE, '\u9875\u9762\u98CE\u683C ' + STYLE + ' \u4E0E\u671F\u671B ' + MANIFEST_STYLE + ' \u4E0D\u4E00\u81F4')
 })
 
 test('\u7528\u5230\u4EA4\u4E92\u65F6\u5FC5\u987B\u5E26\u8FD0\u884C\u65F6', () => {
@@ -70184,28 +70215,29 @@ function diffSnapshots(before, after) {
 }
 function readSnapshot(cwd, file) {
   if (!existsSync13(file)) return null;
+  let parsed;
   try {
-    const parsed = JSON.parse(readTextInWorkspace(cwd, file, "\u8BBE\u8BA1\u5FEB\u7167"));
-    const isV1 = parsed.schemaVersion === 1;
-    return {
-      schemaVersion: 2,
-      styleId: parsed.styleId ?? null,
-      vars: parsed.vars ?? [],
-      declaredClasses: parsed.declaredClasses ?? [],
-      usedVars: parsed.usedVars ?? [],
-      classes: parsed.classes ?? [],
-      icons: parsed.icons ?? [],
-      modes: parsed.modes ?? [],
-      usedStates: parsed.usedStates ?? [],
-      browserSurfaces: parsed.browserSurfaces ?? [],
-      pageStates: parsed.pageStates ?? [],
-      hashes: parsed.hashes ?? { tokens: "", components: "" },
-      // 旧快照标记放在快照对象之外会丢失，这里用只读附加字段随对象带出。
-      ...isV1 ? { upgradedFromV1: true } : {}
-    };
-  } catch {
-    return null;
+    parsed = JSON.parse(readTextInWorkspace(cwd, file, "\u8BBE\u8BA1\u5FEB\u7167"));
+  } catch (err) {
+    throw new InvalidInputError(`\u8BBE\u8BA1\u5FEB\u7167\u635F\u574F\uFF0C\u65E0\u6CD5\u6BD4\u8F83\u6F02\u79FB\uFF1A${file}\uFF08${err.message}\uFF09\u3002\u5220\u9664\u8BE5\u6587\u4EF6\u53EF\u91CD\u65B0\u5EFA\u7ACB\u57FA\u7EBF\uFF0C\u4F46\u4F1A\u4E22\u5931\u4E0A\u4E00\u6B21\u7684\u6F02\u79FB\u57FA\u7EBF\u3002`);
   }
+  const isV1 = parsed.schemaVersion === 1;
+  return {
+    schemaVersion: 2,
+    styleId: parsed.styleId ?? null,
+    vars: parsed.vars ?? [],
+    declaredClasses: parsed.declaredClasses ?? [],
+    usedVars: parsed.usedVars ?? [],
+    classes: parsed.classes ?? [],
+    icons: parsed.icons ?? [],
+    modes: parsed.modes ?? [],
+    usedStates: parsed.usedStates ?? [],
+    browserSurfaces: parsed.browserSurfaces ?? [],
+    pageStates: parsed.pageStates ?? [],
+    hashes: parsed.hashes ?? { tokens: "", components: "" },
+    // 旧快照标记放在快照对象之外会丢失，这里用只读附加字段随对象带出。
+    ...isV1 ? { upgradedFromV1: true } : {}
+  };
 }
 function writeSnapshot(cwd, file, snapshot) {
   writeFileInWorkspace(cwd, file, JSON.stringify(snapshot, null, 2).replace(/\r\n/g, "\n") + "\n", "\u8BBE\u8BA1\u5FEB\u7167");
@@ -70691,6 +70723,7 @@ async function reviewOnce(cwd, pageId, options) {
         const evidence = await collectEvidence(frame);
         if (!evidence.metrics.isolatedOrigin) throw new Error("\u5BA1\u9605 iframe \u672A\u9694\u79BB\u6765\u6E90\uFF0C\u5DF2\u505C\u6B62\u622A\u56FE\u3002");
         const issues = evidence.issues;
+        if (evidence.metrics.elements < 3) issues.push({ rule: "empty-render", severity: "error", message: `\u9875\u9762\u53EA\u6E32\u67D3\u51FA ${evidence.metrics.elements} \u4E2A\u53EF\u6D4B\u5143\u7D20\uFF1B\u7A7A\u9875\u6216\u6E32\u67D3\u5931\u8D25\u4E0D\u80FD\u89C6\u4E3A\u901A\u8FC7\u3002` });
         if (evidence.metrics.contentHeight > MAX_HEIGHT) issues.push({ rule: "capture-limit", severity: "warning", message: "\u9875\u9762\u8D85\u8FC7 16000px\uFF0C\u622A\u56FE\u4EC5\u8986\u76D6\u524D 16000px\uFF1B\u4E0D\u80FD\u636E\u6B64\u8BA4\u5B9A\u6574\u9875\u5DF2\u5BA1\u9605\u3002" });
         const shot = await captureScroll(page, frame, viewport.width, viewport.height, Math.min(MAX_HEIGHT, Math.max(viewport.height, evidence.metrics.contentHeight)));
         errors.push(...await frame.evaluate(() => {
@@ -70936,7 +70969,8 @@ function formatReviewReport(result) {
 // src/audit/ux.ts
 import { existsSync as existsSync15, readFileSync as readFileSync17 } from "node:fs";
 import { join as join22, resolve as resolve12 } from "node:path";
-import { randomBytes as randomBytes5 } from "node:crypto";
+import { createHash as createHash6, randomBytes as randomBytes5 } from "node:crypto";
+var sha256 = (value) => createHash6("sha256").update(value).digest("hex");
 var cachedRubric = null;
 function loadRubric() {
   if (cachedRubric) return cachedRubric;
@@ -70971,7 +71005,11 @@ function readSession(cwd, reviewId) {
   assertSafeId(reviewId);
   const file = sessionFile(cwd, reviewId);
   if (!existsSync15(file)) throw new InvalidInputError(`\u8BC4\u5BA1\u4F1A\u8BDD\u4E0D\u5B58\u5728\uFF1A${reviewId}\u3002\u5148\u7528 canvas_audit\uFF08action=ux, phase=a, page_id=<id>\uFF09\u5F00\u59CB\u4E00\u8F6E\u8BC4\u5BA1\u3002`);
-  return JSON.parse(readFileSync17(file, "utf8"));
+  const parsed = JSON.parse(readFileSync17(file, "utf8"));
+  if (parsed.schema !== 2) {
+    throw new InvalidInputError(`\u8BC4\u5BA1\u4F1A\u8BDD ${reviewId} \u662F\u65E7\u7248\u683C\u5F0F\uFF08schema=${String(parsed.schema)}\uFF09\uFF0C\u6CA1\u6709\u9875\u9762\u7248\u672C\u7ED1\u5B9A\uFF0C\u4E0D\u80FD\u7528\u4F5C\u4EA4\u4ED8\u8BC1\u636E\u3002\u8BF7\u91CD\u65B0 phase=a \u5F00\u59CB\u4E00\u8F6E\u8BC4\u5BA1\u3002`);
+  }
+  return parsed;
 }
 function factsOf(result) {
   const first2 = result.captures[0];
@@ -71078,7 +71116,7 @@ async function uxStart(cwd, pageId, options = {}) {
   const result = await reviewPage(cwd, pageId, { outputDir: base });
   const dir = sessionDir(cwd, reviewId);
   const session = {
-    schema: 1,
+    schema: 2,
     reviewId,
     pageId,
     title: node.title,
@@ -71086,6 +71124,8 @@ async function uxStart(cwd, pageId, options = {}) {
     outputDir: dir,
     shots: result.captures.map((c) => ({ width: c.width, height: c.height, path: c.path, bytes: c.bytes })),
     facts: factsOf(result),
+    sourceSha256: result.sourceSha256,
+    styleId: readProject(cwd).design?.styleId ?? null,
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   };
   writeFileInWorkspace(cwd, sessionFile(cwd, reviewId), JSON.stringify(session, null, 2) + "\n");
@@ -71130,6 +71170,14 @@ function validateAssessment(assessment, rubric) {
   if (!Array.isArray(assessment.specificity?.evidence) || assessment.specificity.evidence.length === 0) {
     errors.push("\u8BBE\u8BA1\u7279\u5F02\u6027\u5FC5\u987B\u6709\u81F3\u5C11\u4E00\u6761\u8BC1\u636E\uFF08specificity.evidence\uFF09");
   }
+  if (typeof assessment.specificity?.verdict === "string" && assessment.specificity.verdict.trim().length < 4) {
+    errors.push("\u8BBE\u8BA1\u7279\u5F02\u6027\u5224\u8BCD\u4E0D\u80FD\u662F\u7A7A\u8BDD\uFF08\u81F3\u5C11 4 \u4E2A\u5B57\uFF0C\u5199\u6E05\u8FD9\u4E2A\u9875\u9762\u51ED\u4EC0\u4E48\u4E0D\u50CF\u901A\u7528\u6A21\u677F\uFF09");
+  }
+  for (const item of assessment.strengths ?? []) {
+    if (typeof item === "string" && /用户(已)?(确认|认可|批准|通过)/.test(item)) {
+      errors.push("\u4E0D\u5F97\u4EE3\u586B\u7528\u6237\u7ED3\u8BBA\uFF08strengths \u91CC\u51FA\u73B0\u4E86\u300C\u7528\u6237\u5DF2\u786E\u8BA4/\u8BA4\u53EF\u300D\uFF09\uFF1B\u7528\u6237\u7684\u5BA1\u7F8E\u8BC4\u5BA1\u53EA\u80FD\u7531\u7528\u6237\u7ED9\u51FA");
+    }
+  }
   const loadIds = new Set(rubric.cognitiveLoad.items.map((i) => i.id));
   for (const id of assessment.cognitiveLoad?.failed ?? []) {
     if (!loadIds.has(id)) errors.push(`\u672A\u77E5\u8BA4\u77E5\u8D1F\u8377\u9879\uFF1A${id}\uFF1B\u53EF\u9009\uFF1A${[...loadIds].join("\u3001")}`);
@@ -71160,7 +71208,16 @@ function uxRecordA(cwd, reviewId, assessment) {
   if (errors.length) throw new InvalidInputError(`A \u9636\u6BB5\u7ED3\u8BBA\u4E0D\u5408\u683C\uFF1A
 - ${errors.join("\n- ")}`);
   const file = assessmentFile(cwd, reviewId);
-  writeFileInWorkspace(cwd, file, JSON.stringify({ ...assessment, recordedAt: (/* @__PURE__ */ new Date()).toISOString() }, null, 2) + "\n");
+  if (existsSync15(file)) {
+    throw new InvalidInputError(
+      `A \u9636\u6BB5\u7ED3\u8BBA\u5DF2\u8BB0\u5F55\u4E14\u4E0D\u53EF\u8986\u76D6\uFF1A${reviewId}\u3002\u82E5\u9875\u9762\u5DF2\u6539\u52A8\u6216\u9700\u8981\u91CD\u65B0\u8BC4\u5BA1\uFF0C\u8BF7\u91CD\u65B0 phase=a \u5F00\u65B0\u4E00\u8F6E\uFF08\u65B0\u7684 review_id\uFF09\u3002`
+    );
+  }
+  writeFileInWorkspace(
+    cwd,
+    file,
+    JSON.stringify({ ...assessment, sessionSha256: sha256(JSON.stringify(session)), sourceSha256: session.sourceSha256, recordedAt: (/* @__PURE__ */ new Date()).toISOString() }, null, 2) + "\n"
+  );
   const naCount = assessment.heuristics.filter((h) => h.score === "n/a").length;
   return { file, naCount };
 }
@@ -71178,8 +71235,20 @@ async function uxRunB(cwd, reviewId, deps) {
   readAssessment(cwd, reviewId);
   const html = readPageHtml(cwd, session.pageId);
   if (html === null) throw new InvalidInputError(`\u9875\u9762 HTML \u4E0D\u5B58\u5728\uFF1A${session.pageId}`);
+  const htmlSha = sha256(html);
+  if (htmlSha !== session.sourceSha256) {
+    throw new InvalidInputError(
+      `\u9875\u9762\u5728 A \u9636\u6BB5\u622A\u56FE\u4E4B\u540E\u5DF2\u88AB\u4FEE\u6539\uFF08\u5F53\u524D ${htmlSha.slice(0, 12)}\uFF0C\u4F1A\u8BDD ${session.sourceSha256.slice(0, 12)}\uFF09\u3002B \u9636\u6BB5\u4E0D\u80FD\u62FF\u65E7\u622A\u56FE\u5F53\u8BC1\u636E\uFF1B\u8BF7\u91CD\u65B0 phase=a \u5F00\u59CB\u65B0\u4E00\u8F6E\u8BC4\u5BA1\u3002`
+    );
+  }
   const styleId = readProject(cwd).design?.styleId ?? null;
-  const contract = computeContract(html, styleId, cwd, null);
+  if (styleId !== session.styleId) {
+    throw new InvalidInputError(
+      `\u9879\u76EE\u98CE\u683C\u5728 A \u9636\u6BB5\u4E4B\u540E\u53D1\u751F\u4E86\u53D8\u5316\uFF08\u4F1A\u8BDD ${session.styleId ?? "\u672A\u9501\u5B9A"} \u2192 \u5F53\u524D ${styleId ?? "\u672A\u9501\u5B9A"}\uFF09\u3002\u8BF7\u91CD\u65B0 phase=a \u5F00\u59CB\u65B0\u4E00\u8F6E\u8BC4\u5BA1\u3002`
+    );
+  }
+  const manifest = styleId ? resolveDesignStyle(cwd, styleId)?.manifest ?? null : null;
+  const contract = computeContract(html, styleId, cwd, manifest);
   const url = deps.urlFor(session.pageId);
   const [a11y, quality] = await Promise.all([
     auditPage(deps.browser, url, {}),
@@ -71201,7 +71270,19 @@ async function uxRunB(cwd, reviewId, deps) {
     review: { issues: evidence.issues, limitations: evidence.limitations },
     ranAt: (/* @__PURE__ */ new Date()).toISOString()
   };
-  writeFileInWorkspace(cwd, findingsFile(cwd, reviewId), JSON.stringify(findings, null, 2) + "\n");
+  const aBytes = readFileSync17(assessmentFile(cwd, reviewId));
+  writeFileInWorkspace(
+    cwd,
+    findingsFile(cwd, reviewId),
+    JSON.stringify({
+      ...findings,
+      pageSha256: htmlSha,
+      aSha256: sha256(aBytes),
+      aSessionSha256: readAssessment(cwd, reviewId).sessionSha256 ?? null,
+      sessionSha256: sha256(JSON.stringify(session)),
+      styleId
+    }, null, 2) + "\n"
+  );
   return findings;
 }
 function scoreAssessment(assessment, rubric) {
@@ -71217,8 +71298,14 @@ function scoreAssessment(assessment, rubric) {
   }
   const max = scored * 4;
   const percent = max > 0 ? Math.round(total / max * 1e3) / 10 : 0;
-  const band = rubric.bands.find((b2) => percent >= b2.min) ?? rubric.bands[rubric.bands.length - 1];
   const count = (id) => assessment.priorityIssues.filter((i) => i.severity === id).length;
+  const p0 = count("P0");
+  const p1 = count("P1");
+  const byPercent = rubric.bands.find((b2) => percent >= b2.min) ?? rubric.bands[rubric.bands.length - 1];
+  const cap = p0 > 0 ? "\u4E25\u91CD" : p1 > 0 ? "\u53EF\u63A5\u53D7" : null;
+  const capIndex = cap === null ? -1 : rubric.bands.findIndex((b2) => b2.label === cap);
+  const percentIndex = rubric.bands.findIndex((b2) => b2.label === byPercent.label);
+  const band = capIndex >= 0 && percentIndex >= 0 && percentIndex < capIndex ? rubric.bands[capIndex] : byPercent;
   return {
     total,
     max,
@@ -71227,8 +71314,8 @@ function scoreAssessment(assessment, rubric) {
     bandMeaning: band.meaning,
     naHeuristics,
     scored,
-    p0: count("P0"),
-    p1: count("P1"),
+    p0,
+    p1,
     p2: count("P2"),
     p3: count("P3")
   };
@@ -71244,10 +71331,26 @@ function uxSynthesize(cwd, reviewId) {
   const bFile = findingsFile(cwd, reviewId);
   if (!existsSync15(bFile)) throw new InvalidInputError(`\u7F3A\u5C11 b.json\uFF1A\u5148\u8FD0\u884C phase=b\uFF08${reviewId}\uFF09\u3002`);
   const findings = JSON.parse(readFileSync17(bFile, "utf8"));
+  const html = readPageHtml(cwd, session.pageId);
+  if (html === null) throw new InvalidInputError(`\u9875\u9762 HTML \u4E0D\u5B58\u5728\uFF1A${session.pageId}`);
+  const currentSha = sha256(html);
+  const aSha = sha256(readFileSync17(assessmentFile(cwd, reviewId)));
+  const sessionSha = sha256(JSON.stringify(session));
+  if (currentSha !== session.sourceSha256) {
+    throw new InvalidInputError(`\u9875\u9762\u5728\u8BC4\u5BA1\u4E4B\u540E\u88AB\u4FEE\u6539\uFF08\u5F53\u524D ${currentSha.slice(0, 12)}\uFF0C\u4F1A\u8BDD ${session.sourceSha256.slice(0, 12)}\uFF09\u3002\u8BF7\u91CD\u65B0 phase=a \u5F00\u65B0\u4E00\u8F6E\u8BC4\u5BA1\uFF0C\u4E0D\u8981\u7528\u65E7\u8BC4\u5BA1\u4EA4\u5DEE\u3002`);
+  }
+  if (findings.pageSha256 !== session.sourceSha256 || findings.sessionSha256 !== sessionSha) {
+    throw new InvalidInputError("b.json \u4E0E\u5F53\u524D\u4F1A\u8BDD\u4E0D\u662F\u540C\u4E00\u6B21\u8BC4\u5BA1\uFF08\u9875\u9762\u6216\u4F1A\u8BDD\u8BC1\u636E\u5DF2\u88AB\u66FF\u6362\uFF09\u3002\u8BF7\u91CD\u8DD1 phase=b\u3002");
+  }
+  if (findings.aSha256 !== aSha || findings.aSessionSha256 !== assessment.sessionSha256) {
+    throw new InvalidInputError("a.json \u5728 B \u9636\u6BB5\u4E4B\u540E\u88AB\u6539\u5199\uFF0CA/B \u8BC1\u636E\u94FE\u5DF2\u65AD\u5F00\uFF1BA \u9636\u6BB5\u7ED3\u8BBA\u4E0D\u53EF\u8986\u76D6\uFF0C\u8BF7\u91CD\u65B0 phase=a \u5F00\u65B0\u4E00\u8F6E\u3002");
+  }
   const score = scoreAssessment(assessment, rubric);
   const warnings = [];
   if (score.max < 24) warnings.push(`\u6709\u6548\u5206\u6BCD\u53EA\u6709 ${score.max} \u5206\uFF08n/a \u8FC7\u591A\uFF09\uFF0C\u8BC4\u5206\u4EE3\u8868\u6027\u4E0D\u8DB3\uFF0C\u8BF7\u5728\u62A5\u544A\u4E2D\u8BF4\u660E\u4E3A\u4EC0\u4E48\u8FD9\u4E9B\u9879\u4E0D\u9002\u7528\u3002`);
   if (score.naHeuristics.length > 0) warnings.push(`\u6807\u8BB0 n/a \u7684\u542F\u53D1\u5F0F\uFF1A${score.naHeuristics.join("\u3001")}\uFF1B\u5206\u6BCD\u6309\u5B9E\u9645\u8BA1\u5206\u9879\u8BA1\u7B97\u3002`);
+  if (score.p0 > 0) warnings.push(`\u5B58\u5728 ${score.p0} \u6761 P0 \u963B\u585E\u95EE\u9898\uFF1A\u6863\u4F4D\u4E0D\u9AD8\u4E8E\u300C\u4E25\u91CD\u300D\uFF0C\u4E0D\u80FD\u6309\u767E\u5206\u6BD4\u5F53\u6210\u5408\u683C\u3002`);
+  else if (score.p1 > 0) warnings.push(`\u5B58\u5728 ${score.p1} \u6761 P1 \u91CD\u5927\u95EE\u9898\uFF1A\u6863\u4F4D\u4E0D\u9AD8\u4E8E\u300C\u53EF\u63A5\u53D7\u300D\u3002`);
   const lines = [];
   lines.push(`\u65B9\u6CD5\uFF1A\u4E09\u6BB5\u5F0F\u9694\u79BB\uFF08A \u8BBE\u8BA1\u8BC4\u5BA1\u5148\u884C\u5B8C\u6210\uFF0C${assessment.recordedAt ?? "\u65F6\u95F4\u672A\u77E5"}\uFF1BB \u786E\u5B9A\u6027\u68C0\u6D4B ${findings.ranAt}\uFF09`);
   lines.push(`UX \u8BC4\u5BA1\uFF1A\u9875\u9762\u300C${session.title}\u300D\uFF08${session.pageId}\uFF09\xB7 \u8BC4\u5BA1 ID ${reviewId}`);
@@ -71329,14 +71432,23 @@ function uxSynthesize(cwd, reviewId) {
   const report = lines.join("\n");
   const file = join22(sessionDir(cwd, reviewId), "ux.json");
   const payload = {
-    schema: 1,
+    schema: 2,
     reviewId,
     pageId: session.pageId,
     mode: session.mode,
+    inputs: {
+      pageSha256: currentSha,
+      aSha256: aSha,
+      sessionSha256: sessionSha,
+      styleId: session.styleId,
+      aRecordedAt: assessment.recordedAt ?? null,
+      bRanAt: findings.ranAt
+    },
     a: assessment,
     b: findings,
     score,
     warnings,
+    source: "model",
     limitations: [
       "\u8BC4\u5206\u6765\u81EA\u4EE3\u7406\u5224\u65AD\uFF0C\u5DE5\u5177\u53EA\u505A\u7B97\u672F\u4E0E\u7ED3\u6784\u6821\u9A8C\u3002",
       "A/B \u9694\u79BB\u53EA\u4FDD\u8BC1\u8C03\u7528\u65F6\u5E8F\uFF0C\u4E0D\u4FDD\u8BC1\u4EE3\u7406\u672A\u79C1\u81EA\u8FD0\u884C\u68C0\u6D4B\u5668\u3002",

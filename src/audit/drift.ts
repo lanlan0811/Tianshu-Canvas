@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { readTextInWorkspace, writeFileInWorkspace } from '../paths.js'
+import { InvalidInputError } from '../ids.js'
 import type { DesignManifest } from '../design.js'
 import { loadComponentContract } from '../design/components.js'
 import { STATE_MARKERS, selectorTexts } from '../../scripts/design/design-validate.mjs'
@@ -230,42 +231,43 @@ export function diffSnapshots(before: DesignSnapshot, after: DesignSnapshot): Dr
 /** 读快照文件；不存在返回 null。旧版（schemaVersion 1）补齐新字段并标记，供报告注明。 */
 export function readSnapshot(cwd: string, file: string): DesignSnapshot | null {
   if (!existsSync(file)) return null
-  try {
-    /* 旧快照（schemaVersion 1）没有新字段：补齐并标记，报告里必须注明基线来自旧版。 */
-    const parsed = JSON.parse(readTextInWorkspace(cwd, file, '设计快照')) as {
-      schemaVersion?: number
-      styleId?: string | null
-      vars?: string[]
-      declaredClasses?: string[]
-      usedVars?: string[]
-      classes?: string[]
-      icons?: string[]
-      modes?: (string | null)[]
-      usedStates?: { component: string; states: string[] }[]
-      browserSurfaces?: string[]
-      pageStates?: string[]
-      hashes?: { tokens: string; components: string }
-    }
-    const isV1 = parsed.schemaVersion === 1
-    return {
-      schemaVersion: 2,
-      styleId: parsed.styleId ?? null,
-      vars: parsed.vars ?? [],
-      declaredClasses: parsed.declaredClasses ?? [],
-      usedVars: parsed.usedVars ?? [],
-      classes: parsed.classes ?? [],
-      icons: parsed.icons ?? [],
-      modes: parsed.modes ?? [],
-      usedStates: parsed.usedStates ?? [],
-      browserSurfaces: parsed.browserSurfaces ?? [],
-      pageStates: parsed.pageStates ?? [],
-      hashes: parsed.hashes ?? { tokens: '', components: '' },
-      // 旧快照标记放在快照对象之外会丢失，这里用只读附加字段随对象带出。
-      ...(isV1 ? { upgradedFromV1: true } : {}),
-    } as DesignSnapshot
-  } catch {
-    return null
+  let parsed: {
+    schemaVersion?: number
+    styleId?: string | null
+    vars?: string[]
+    declaredClasses?: string[]
+    usedVars?: string[]
+    classes?: string[]
+    icons?: string[]
+    modes?: (string | null)[]
+    usedStates?: { component: string; states: string[] }[]
+    browserSurfaces?: string[]
+    pageStates?: string[]
+    hashes?: { tokens: string; components: string }
   }
+  try {
+    parsed = JSON.parse(readTextInWorkspace(cwd, file, '设计快照'))
+  } catch (err) {
+    /* 快照存在但读不出来时不能静默当成「首次运行」——那会让漂移永远不报。 */
+    throw new InvalidInputError(`设计快照损坏，无法比较漂移：${file}（${(err as Error).message}）。删除该文件可重新建立基线，但会丢失上一次的漂移基线。`)
+  }
+  const isV1 = parsed.schemaVersion === 1
+  return {
+    schemaVersion: 2,
+    styleId: parsed.styleId ?? null,
+    vars: parsed.vars ?? [],
+    declaredClasses: parsed.declaredClasses ?? [],
+    usedVars: parsed.usedVars ?? [],
+    classes: parsed.classes ?? [],
+    icons: parsed.icons ?? [],
+    modes: parsed.modes ?? [],
+    usedStates: parsed.usedStates ?? [],
+    browserSurfaces: parsed.browserSurfaces ?? [],
+    pageStates: parsed.pageStates ?? [],
+    hashes: parsed.hashes ?? { tokens: '', components: '' },
+    // 旧快照标记放在快照对象之外会丢失，这里用只读附加字段随对象带出。
+    ...(isV1 ? { upgradedFromV1: true } : {}),
+  } as DesignSnapshot
 }
 
 /** 原子写快照（走统一边界 + 独占随机临时文件）。 */
