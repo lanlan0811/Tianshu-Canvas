@@ -46359,7 +46359,7 @@ var require_websocket = __commonJS({
     var http4 = __require("http");
     var net = __require("net");
     var tls = __require("tls");
-    var { randomBytes: randomBytes7, createHash: createHash7 } = __require("crypto");
+    var { randomBytes: randomBytes7, createHash: createHash8 } = __require("crypto");
     var { Duplex, Readable: Readable2 } = __require("stream");
     var { URL: URL3 } = __require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -47045,7 +47045,7 @@ var require_websocket = __commonJS({
           abortHandshake(websocket, socket, "Invalid Upgrade header");
           return;
         }
-        const digest = createHash7("sha1").update(key + GUID).digest("base64");
+        const digest = createHash8("sha1").update(key + GUID).digest("base64");
         if (res.headers["sec-websocket-accept"] !== digest) {
           abortHandshake(websocket, socket, "Invalid Sec-WebSocket-Accept header");
           return;
@@ -47414,7 +47414,7 @@ var require_websocket_server = __commonJS({
     var EventEmitter5 = __require("events");
     var http4 = __require("http");
     var { Duplex } = __require("stream");
-    var { createHash: createHash7 } = __require("crypto");
+    var { createHash: createHash8 } = __require("crypto");
     var extension2 = require_extension();
     var PerMessageDeflate2 = require_permessage_deflate();
     var subprotocol2 = require_subprotocol();
@@ -47721,7 +47721,7 @@ var require_websocket_server = __commonJS({
           );
         }
         if (this._state > RUNNING) return abortHandshake(socket, 503);
-        const digest = createHash7("sha1").update(key + GUID).digest("base64");
+        const digest = createHash8("sha1").update(key + GUID).digest("base64");
         const headers = [
           "HTTP/1.1 101 Switching Protocols",
           "Upgrade: websocket",
@@ -58508,9 +58508,9 @@ async function getConnectionTransport(options) {
       throw new Error("Could not detect required browser platform");
     }
     const { convertPuppeteerChannelToBrowsersChannel: convertPuppeteerChannelToBrowsersChannel2 } = await Promise.resolve().then(() => (init_LaunchOptions(), LaunchOptions_exports));
-    const { join: join26 } = await import("node:path");
+    const { join: join27 } = await import("node:path");
     const userDataDir = resolveDefaultUserDataDir3(Browser4.CHROME, platform, convertPuppeteerChannelToBrowsersChannel2(options.channel));
-    const portPath = join26(userDataDir, "DevToolsActivePort");
+    const portPath = join27(userDataDir, "DevToolsActivePort");
     try {
       const fileContent = await environment.value.readFile(portPath, "ascii");
       const [rawPort, rawPath] = fileContent.split("\n").map((line) => {
@@ -60485,9 +60485,9 @@ function warnUser(message) {
 
 // src/tools.ts
 import { spawn as spawn5 } from "node:child_process";
-import { existsSync as existsSync18, mkdirSync as mkdirSync6 } from "node:fs";
+import { existsSync as existsSync19, mkdirSync as mkdirSync7 } from "node:fs";
 import { randomBytes as randomBytes6 } from "node:crypto";
-import { dirname as dirname8, isAbsolute as isAbsolute5, join as join25, resolve as resolve14 } from "node:path";
+import { dirname as dirname8, isAbsolute as isAbsolute5, join as join26, resolve as resolve14 } from "node:path";
 
 // src/design.ts
 import { readFileSync as readFileSync6, existsSync as existsSync6 } from "node:fs";
@@ -61381,10 +61381,11 @@ function normalizeStoredPageBrief(value) {
     const result = { ...content(input2), version: 1, updatedAt: input2.updatedAt };
     if (Object.hasOwn(input2, "confirmedDirection")) {
       const confirmed = record(input2.confirmedDirection, "\u786E\u8BA4\u65B9\u5411");
-      keys(confirmed, ["directionId", "reason", "confirmedAt"], "\u786E\u8BA4\u65B9\u5411");
+      keys(confirmed, ["directionId", "reason", "confirmedAt", "via"], "\u786E\u8BA4\u65B9\u5411");
       const id = direction(confirmed.directionId);
       if (typeof confirmed.confirmedAt !== "number" || !Number.isFinite(confirmed.confirmedAt) || confirmed.confirmedAt < 0 || result.directionId !== id) return null;
-      result.confirmedDirection = { directionId: id, reason: text(confirmed.reason, "\u786E\u8BA4\u7406\u7531", true), confirmedAt: confirmed.confirmedAt };
+      const via = confirmed.via === "canvas-ui" ? "canvas-ui" : "agent";
+      result.confirmedDirection = { directionId: id, reason: text(confirmed.reason, "\u786E\u8BA4\u7406\u7531", true), confirmedAt: confirmed.confirmedAt, via };
     }
     return bounded(result);
   } catch {
@@ -61419,7 +61420,7 @@ function savePageBrief(cwd, pageId, value, tx) {
     const id = direction(selection.directionId);
     if (patch.directionId && patch.directionId !== id) throw new InvalidInputError("\u8349\u7A3F\u65B9\u5411\u4E0E\u672C\u6B21\u786E\u8BA4\u65B9\u5411\u4E0D\u4E00\u81F4\u3002");
     next.directionId = id;
-    next.confirmedDirection = { directionId: id, reason: text(selection.reason, "\u786E\u8BA4\u7406\u7531", true), confirmedAt: now2 };
+    next.confirmedDirection = { directionId: id, reason: text(selection.reason, "\u786E\u8BA4\u7406\u7531", true), confirmedAt: now2, via: "agent" };
   }
   bounded(next);
   project.pageBriefs = { ...project.pageBriefs, [pageId]: next };
@@ -66061,6 +66062,11 @@ function formatSlopReport(report, label) {
   return lines.join("\n");
 }
 
+// src/audit/gate.ts
+import { createHash as createHash5 } from "node:crypto";
+import { existsSync as existsSync13, mkdirSync as mkdirSync5, readdirSync as readdirSync6, readFileSync as readFileSync16 } from "node:fs";
+import { join as join21 } from "node:path";
+
 // src/resources.ts
 var TAG_RESOURCE = /<(?:script|img|link|iframe|video|audio|source|embed|object)\b[^>]*?\b(?:src|href|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 var CSS_RESOURCE = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]+))\s*\)|@import\s+(?:"([^"]*)"|'([^']*)')/gi;
@@ -67904,10 +67910,10 @@ function runSourceRules(html, options) {
   for (const rule of activeRules(options.mode)) {
     if (options.only && !options.only.has(rule.id)) continue;
     if (options.ignore.has(rule.id)) continue;
-    const check = CHECKS[rule.id];
-    if (!check || ran.has(checkKey(check))) continue;
-    ran.add(checkKey(check));
-    for (const finding of check(ctx)) {
+    const check2 = CHECKS[rule.id];
+    if (!check2 || ran.has(checkKey(check2))) continue;
+    ran.add(checkKey(check2));
+    for (const finding of check2(ctx)) {
       const def = getRule(finding.rule);
       if (!def) continue;
       if (options.only && !options.only.has(def.id)) continue;
@@ -67922,11 +67928,11 @@ function runSourceRules(html, options) {
   return out;
 }
 var CHECK_KEYS = /* @__PURE__ */ new Map();
-function checkKey(check) {
-  let key = CHECK_KEYS.get(check);
+function checkKey(check2) {
+  let key = CHECK_KEYS.get(check2);
   if (!key) {
-    key = check.name || String(CHECK_KEYS.size);
-    CHECK_KEYS.set(check, key);
+    key = check2.name || String(CHECK_KEYS.size);
+    CHECK_KEYS.set(check2, key);
   }
   return key;
 }
@@ -68288,6 +68294,11 @@ function formatContractReport(result, label) {
   if (result.score === 1) lines.push("\u7ED3\u8BBA\uFF1A\u5B8C\u5168\u7B26\u5408\u5F53\u524D\u8BBE\u8BA1\u7CFB\u7EDF\u3002");
   return lines.join("\n");
 }
+
+// src/audit/review.ts
+import { createHash as createHash4, randomBytes as randomBytes4 } from "node:crypto";
+import { join as join18, resolve as resolve11 } from "node:path";
+import { deflateSync as deflateSync2 } from "node:zlib";
 
 // src/export.ts
 import { spawn as spawn4 } from "node:child_process";
@@ -70352,220 +70363,6 @@ async function runExport(cwd, kind) {
   return { files, pngError };
 }
 
-// src/audit/drift.ts
-import { createHash as createHash4 } from "node:crypto";
-import { existsSync as existsSync13 } from "node:fs";
-import { join as join19 } from "node:path";
-
-// src/design/components.ts
-import { existsSync as existsSync12, readFileSync as readFileSync15 } from "node:fs";
-import { join as join18 } from "node:path";
-function loadComponentContract() {
-  const file = join18(designDir(), "components", "contract.json");
-  if (!existsSync12(file)) {
-    throw new Error("\u7EC4\u4EF6\u5951\u7EA6\u4EA7\u7269\u7F3A\u5931\uFF08dist/design/components/contract.json\uFF09\uFF0C\u8BF7\u5148\u8FD0\u884C npm run build\u3002");
-  }
-  const parsed = JSON.parse(readFileSync15(file, "utf8"));
-  if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.components)) {
-    throw new Error("\u7EC4\u4EF6\u5951\u7EA6\u4EA7\u7269\u683C\u5F0F\u65E0\u6548\uFF08schemaVersion \u5FC5\u987B\u4E3A 1 \u4E14\u542B components \u6570\u7EC4\uFF09\u3002");
-  }
-  return parsed;
-}
-
-// src/audit/drift.ts
-var BROWSER_SURFACES = [
-  "::selection",
-  "caret-color",
-  "scrollbar-color",
-  "scrollbar-width",
-  "::-webkit-scrollbar-thumb",
-  "text-underline-offset",
-  "tabular-nums"
-];
-function hash(text3) {
-  return createHash4("sha1").update(text3).digest("hex").slice(0, 12);
-}
-function collectUsedStates(componentsCss) {
-  let contract;
-  try {
-    contract = loadComponentContract();
-  } catch {
-    return [];
-  }
-  const selectors = selectorTexts(componentsCss);
-  return contract.components.map((component) => {
-    const owned = component.classes.filter(Boolean);
-    const states = [];
-    for (const state2 of component.states) {
-      if (state2 === "default") continue;
-      const markers = STATE_MARKERS[state2];
-      if (!markers) continue;
-      const found = selectors.some((selector) => {
-        if (!owned.some((c) => selector.includes(`.${c}`))) return false;
-        return markers.some((marker) => selector.includes(marker));
-      });
-      if (found) states.push(state2);
-    }
-    return { component: component.id, states: states.sort() };
-  });
-}
-var PAGE_STATE_MARKERS = [
-  { marker: 'aria-busy="true"', state: "loading" },
-  { marker: 'aria-invalid="true"', state: "error" },
-  { marker: 'aria-disabled="true"', state: "disabled" },
-  { marker: 'aria-checked="true"', state: "checked" },
-  { marker: 'aria-selected="true"', state: "selected" },
-  { marker: 'aria-expanded="true"', state: "expanded" },
-  { marker: "aria-current=", state: "current" },
-  { marker: 'role="alert"', state: "alert" },
-  { marker: 'role="status"', state: "status" },
-  { marker: "--success", state: "success" },
-  { marker: "--danger", state: "danger" }
-];
-function collectPageStates(htmls) {
-  const out = /* @__PURE__ */ new Set();
-  for (const html of htmls) {
-    for (const { marker, state: state2 } of PAGE_STATE_MARKERS) {
-      if (html.includes(marker)) out.add(state2);
-    }
-  }
-  return [...out].sort();
-}
-function collectBrowserSurfaces(componentsCss) {
-  return BROWSER_SURFACES.filter((marker) => componentsCss.includes(marker));
-}
-function snapshotDir(cwd) {
-  return join19(cwd, ".tianshu-canvas", "audit");
-}
-function buildSnapshot(input2) {
-  const vars = /* @__PURE__ */ new Set();
-  const usedVars = /* @__PURE__ */ new Set();
-  const classes = /* @__PURE__ */ new Set();
-  const icons = /* @__PURE__ */ new Set();
-  for (const html of input2.htmls) {
-    const usage2 = collectUsage(html, input2.manifest);
-    usage2.vars.forEach((v2) => vars.add(v2));
-    usage2.vars.forEach((v2) => usedVars.add(v2));
-    usage2.classes.forEach((c) => classes.add(c));
-    for (const m of html.matchAll(/data-icon\s*=\s*"([^"]+)"/g)) icons.add(m[1]);
-  }
-  return {
-    schemaVersion: 2,
-    styleId: input2.styleId,
-    vars: [...input2.manifest?.vars ?? [...vars]].sort(),
-    declaredClasses: [...input2.manifest?.componentClasses ?? [...classes]].sort(),
-    usedVars: [...usedVars].sort(),
-    classes: [...classes].sort(),
-    icons: [...icons].sort(),
-    modes: input2.modes ?? input2.htmls.map(() => null),
-    usedStates: collectUsedStates(input2.componentsCss),
-    browserSurfaces: collectBrowserSurfaces(input2.componentsCss),
-    pageStates: collectPageStates(input2.htmls),
-    hashes: { tokens: hash(input2.tokensCss), components: hash(input2.componentsCss) }
-  };
-}
-function flattenStates(entries) {
-  const out = /* @__PURE__ */ new Set();
-  for (const entry of entries) for (const state2 of entry.states) out.add(`${entry.component}:${state2}`);
-  return out;
-}
-function diffSnapshots(before, after) {
-  const diff = (a2, b2) => {
-    const set = new Set(b2);
-    return a2.filter((x2) => !set.has(x2));
-  };
-  const added = [...diff([...after.vars, ...after.classes, ...after.icons], [...before.vars, ...before.classes, ...before.icons])];
-  const removed = [...diff([...before.vars, ...before.classes, ...before.icons], [...after.vars, ...after.classes, ...after.icons])];
-  const declared = /* @__PURE__ */ new Set([...after.vars, ...after.declaredClasses]);
-  const statesBefore = flattenStates(before.usedStates ?? []);
-  const statesAfter = flattenStates(after.usedStates ?? []);
-  return {
-    styleChanged: before.styleId !== after.styleId,
-    added: added.sort(),
-    removed: removed.sort(),
-    unused: after.vars.filter((v2) => !new Set(after.usedVars).has(v2)),
-    unknown: [.../* @__PURE__ */ new Set([...after.usedVars, ...after.classes])].filter((x2) => !declared.has(x2)).sort(),
-    tokensChanged: before.hashes.tokens !== after.hashes.tokens,
-    componentsChanged: before.hashes.components !== after.hashes.components,
-    modesChanged: JSON.stringify(before.modes ?? []) !== JSON.stringify(after.modes ?? []),
-    modesBefore: before.modes ?? [],
-    modesAfter: after.modes ?? [],
-    statesAdded: [...statesAfter].filter((x2) => !statesBefore.has(x2)).sort(),
-    statesRemoved: [...statesBefore].filter((x2) => !statesAfter.has(x2)).sort(),
-    surfacesAdded: [...after.browserSurfaces ?? []].filter((x2) => !(before.browserSurfaces ?? []).includes(x2)).sort(),
-    surfacesRemoved: [...before.browserSurfaces ?? []].filter((x2) => !(after.browserSurfaces ?? []).includes(x2)).sort(),
-    pageStatesAdded: [...after.pageStates ?? []].filter((x2) => !(before.pageStates ?? []).includes(x2)).sort(),
-    pageStatesRemoved: [...before.pageStates ?? []].filter((x2) => !(after.pageStates ?? []).includes(x2)).sort(),
-    upgradedFromV1: before.upgradedFromV1 === true
-  };
-}
-function readSnapshot(cwd, file) {
-  if (!existsSync13(file)) return null;
-  let parsed;
-  try {
-    parsed = JSON.parse(readTextInWorkspace(cwd, file, "\u8BBE\u8BA1\u5FEB\u7167"));
-  } catch (err) {
-    throw new InvalidInputError(`\u8BBE\u8BA1\u5FEB\u7167\u635F\u574F\uFF0C\u65E0\u6CD5\u6BD4\u8F83\u6F02\u79FB\uFF1A${file}\uFF08${err.message}\uFF09\u3002\u5220\u9664\u8BE5\u6587\u4EF6\u53EF\u91CD\u65B0\u5EFA\u7ACB\u57FA\u7EBF\uFF0C\u4F46\u4F1A\u4E22\u5931\u4E0A\u4E00\u6B21\u7684\u6F02\u79FB\u57FA\u7EBF\u3002`);
-  }
-  const isV1 = parsed.schemaVersion === 1;
-  return {
-    schemaVersion: 2,
-    styleId: parsed.styleId ?? null,
-    vars: parsed.vars ?? [],
-    declaredClasses: parsed.declaredClasses ?? [],
-    usedVars: parsed.usedVars ?? [],
-    classes: parsed.classes ?? [],
-    icons: parsed.icons ?? [],
-    modes: parsed.modes ?? [],
-    usedStates: parsed.usedStates ?? [],
-    browserSurfaces: parsed.browserSurfaces ?? [],
-    pageStates: parsed.pageStates ?? [],
-    hashes: parsed.hashes ?? { tokens: "", components: "" },
-    // 旧快照标记放在快照对象之外会丢失，这里用只读附加字段随对象带出。
-    ...isV1 ? { upgradedFromV1: true } : {}
-  };
-}
-function writeSnapshot(cwd, file, snapshot) {
-  writeFileInWorkspace(cwd, file, JSON.stringify(snapshot, null, 2).replace(/\r\n/g, "\n") + "\n", "\u8BBE\u8BA1\u5FEB\u7167");
-}
-var MAX_LIST = 12;
-var listOf = (items) => items.slice(0, MAX_LIST).join("\u3001") + (items.length > MAX_LIST ? " \u2026" : "");
-function modeLabel(modes) {
-  if (modes.length === 0) return "\u672A\u58F0\u660E";
-  return modes.map((m) => m ?? "\u672A\u58F0\u660E").join(" / ");
-}
-function formatDriftReport(result, before, after) {
-  const lines = [`\u8BBE\u8BA1\u6F02\u79FB\uFF1A${before} \u2192 ${after}`];
-  const head = [
-    `\u98CE\u683C\uFF1A${result.styleChanged ? "\u5DF2\u66F4\u6362" : "\u672A\u53D8"}`,
-    `token\uFF1A${result.tokensChanged ? "\u5DF2\u53D8" : "\u672A\u53D8"}`,
-    `\u7EC4\u4EF6\uFF1A${result.componentsChanged ? "\u5DF2\u53D8" : "\u672A\u53D8"}`
-  ];
-  if (result.modesChanged) head.push(`\u6A21\u5F0F\uFF1A${modeLabel(result.modesBefore)} \u2192 ${modeLabel(result.modesAfter)}`);
-  if (result.surfacesAdded.length || result.surfacesRemoved.length) {
-    head.push(`\u6D4F\u89C8\u5668\u8868\u9762\uFF1A+${result.surfacesAdded.length}/-${result.surfacesRemoved.length}`);
-  }
-  lines.push(head.join(" \xB7 "));
-  if (result.upgradedFromV1) lines.push("\u57FA\u7EBF\u6765\u81EA\u65E7\u7248\u5FEB\u7167\uFF0C\u5DF2\u8865\u9F50\u65B0\u5B57\u6BB5\u540E\u6BD4\u8F83\u3002");
-  if (result.unknown.length) lines.push(`\u8D8A\u754C ${result.unknown.length} \u9879\uFF08\u9875\u9762\u7528\u4E86\u4F46\u672A\u58F0\u660E\uFF09\uFF1A${listOf(result.unknown)}`);
-  if (result.unused.length) lines.push(`\u672A\u4F7F\u7528 ${result.unused.length} \u9879\uFF1A${listOf(result.unused)}`);
-  if (result.removed.length) lines.push(`\u79FB\u9664 ${result.removed.length} \u9879\uFF1A${listOf(result.removed)}`);
-  if (result.added.length) lines.push(`\u65B0\u589E ${result.added.length} \u9879\uFF1A${listOf(result.added)}`);
-  if (result.statesRemoved.length) lines.push(`\u4E22\u5931\u7684\u7EC4\u4EF6\u72B6\u6001 ${result.statesRemoved.length} \u9879\uFF1A${listOf(result.statesRemoved)}`);
-  if (result.statesAdded.length) lines.push(`\u65B0\u589E\u7684\u7EC4\u4EF6\u72B6\u6001 ${result.statesAdded.length} \u9879\uFF1A${listOf(result.statesAdded)}`);
-  if (result.surfacesAdded.length) lines.push(`\u65B0\u589E\u7684\u6D4F\u89C8\u5668\u8868\u9762\uFF1A${listOf(result.surfacesAdded)}`);
-  if (result.surfacesRemoved.length) lines.push(`\u4E22\u5931\u7684\u6D4F\u89C8\u5668\u8868\u9762\uFF1A${listOf(result.surfacesRemoved)}`);
-  if (result.pageStatesAdded.length) lines.push(`\u9875\u9762\u65B0\u589E\u7684\u72B6\u6001\uFF1A${listOf(result.pageStatesAdded)}`);
-  if (result.pageStatesRemoved.length) lines.push(`\u9875\u9762\u4E0D\u518D\u4F7F\u7528\u7684\u72B6\u6001\uFF1A${listOf(result.pageStatesRemoved)}`);
-  const nothing = !result.added.length && !result.removed.length && !result.unknown.length && !result.unused.length && !result.tokensChanged && !result.componentsChanged && !result.styleChanged && !result.modesChanged && !result.statesAdded.length && !result.statesRemoved.length && !result.surfacesAdded.length && !result.surfacesRemoved.length && !result.pageStatesAdded.length && !result.pageStatesRemoved.length;
-  if (nothing) lines.push("\u672A\u68C0\u6D4B\u5230\u6F02\u79FB\u3002");
-  return lines.join("\n");
-}
-
-// src/audit/visual.ts
-import { existsSync as existsSync14, readFileSync as readFileSync16 } from "node:fs";
-import { join as join20 } from "node:path";
-
 // src/audit/png.ts
 import { deflateSync, inflateSync } from "node:zlib";
 var SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -70783,142 +70580,7 @@ function diffPng(a2, b2, options = {}) {
   };
 }
 
-// src/audit/visual.ts
-function defaultBaselineDir(cwd) {
-  return join20(projectDir(cwd), "audit", "baseline");
-}
-function baselineFile(dir, styleId, pageId, device) {
-  return join20(dir, styleId || "free", `${pageId}@${device}@2x.png`);
-}
-async function capturePage(page, canvasUrl, pageId) {
-  const url = new URL(canvasUrl);
-  url.searchParams.set("page", pageId);
-  url.searchParams.set("export", "1");
-  await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 3e4 });
-  await page.waitForSelector(".page-node", { timeout: 15e3 });
-  await page.evaluate(async () => {
-    const doc = globalThis.document;
-    if (doc.fonts?.ready) await doc.fonts.ready;
-    const frames = Array.from(doc.querySelectorAll("iframe"));
-    await Promise.all(
-      frames.map(
-        (f) => new Promise((resolve15) => {
-          if (f.contentDocument?.readyState === "complete") return resolve15();
-          f.addEventListener("load", () => resolve15(), { once: true });
-          setTimeout(resolve15, 5e3);
-        })
-      )
-    );
-  });
-  const clip = await page.evaluate(() => {
-    const doc = globalThis.document;
-    const nodes = Array.from(doc.querySelectorAll(".page-node"));
-    const target = nodes[0];
-    if (!target) return null;
-    const header = target.querySelector(".page-node__header");
-    const rects = [target.getBoundingClientRect(), ...header ? [header.getBoundingClientRect()] : []];
-    const left2 = Math.min(...rects.map((r) => r.left));
-    const top2 = Math.min(...rects.map((r) => r.top));
-    const right2 = Math.max(...rects.map((r) => r.right));
-    const bottom2 = Math.max(...rects.map((r) => r.bottom));
-    return { x: Math.max(0, left2), y: Math.max(0, top2), width: right2 - left2, height: bottom2 - top2 };
-  });
-  const shot = await page.screenshot({ clip: clip ?? void 0 });
-  return Buffer.from(shot);
-}
-var queue = Promise.resolve();
-async function withBrowser(cwd, run) {
-  const exe = resolveBrowser();
-  if (!exe) throw new Error("\u672A\u627E\u5230 Chrome/Edge\uFF0C\u65E0\u6CD5\u622A\u56FE\u3002\u8BF7\u5B89\u88C5 Chrome/Edge\uFF0C\u6216\u7528\u73AF\u5883\u53D8\u91CF TIANSHU_CANVAS_BROWSER \u6307\u5B9A\u8DEF\u5F84\u3002");
-  const { url } = await ensureServer(cwd);
-  const { browser, dispose } = await launchBrowser(exe);
-  const page = await browser.newPage();
-  try {
-    await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 2 });
-    return await run(page, url);
-  } finally {
-    await page.close().catch(() => {
-    });
-    await dispose();
-  }
-}
-function runSerial(fn) {
-  const next = queue.then(fn);
-  queue = next.catch(() => {
-  });
-  return next;
-}
-function writeBaselines(cwd, styleId, dir) {
-  return runSerial(async () => {
-    const project = readProject(cwd);
-    const written = [];
-    await withBrowser(cwd, async (page, url) => {
-      for (const node of project.nodes) {
-        const buf = await capturePage(page, url, node.id);
-        const file = baselineFile(dir, styleId, node.id, node.deviceType);
-        writeFileInWorkspace(cwd, file, buf, "\u89C6\u89C9\u57FA\u7EBF");
-        written.push({ pageId: node.id, title: node.title, file, bytes: buf.length });
-      }
-    });
-    return { baselineDir: dir, written, compared: [], missing: [] };
-  });
-}
-function compareWithBaselines(cwd, styleId, dir, options = {}) {
-  return runSerial(async () => {
-    const project = readProject(cwd);
-    const compared = [];
-    const missing = [];
-    const written = [];
-    await withBrowser(cwd, async (page, url) => {
-      for (const node of project.nodes) {
-        const file = baselineFile(dir, styleId, node.id, node.deviceType);
-        const buf = await capturePage(page, url, node.id);
-        if (!existsSync14(file)) {
-          missing.push(`${node.title}\uFF08${node.id}\uFF09`);
-          if (options.updateMissing) {
-            writeFileInWorkspace(cwd, file, buf, "\u89C6\u89C9\u57FA\u7EBF");
-            written.push({ pageId: node.id, title: node.title, file, bytes: buf.length });
-          }
-          continue;
-        }
-        const plainBaseline = join20(file, "..", `${node.id}@${node.deviceType}@2x.plain.png`);
-        const readBaseline = (p) => {
-          assertInsideWorkspace(cwd, p, "\u89C6\u89C9\u57FA\u7EBF");
-          return readFileSync16(p);
-        };
-        if (existsSync14(plainBaseline)) {
-          const a2 = decodePng(readBaseline(plainBaseline));
-          const b2 = decodePng(buf);
-          compared.push({ pageId: node.id, title: node.title, baseline: plainBaseline, diff: diffPng(a2, b2, { threshold: options.threshold }) });
-        } else {
-          const a2 = decodePng(readBaseline(file));
-          const b2 = decodePng(buf);
-          compared.push({ pageId: node.id, title: node.title, baseline: file, diff: diffPng(a2, b2, { threshold: options.threshold }) });
-        }
-      }
-    });
-    return { baselineDir: dir, written, compared, missing };
-  });
-}
-function formatVisualReport(result, withBaseline) {
-  if (withBaseline) {
-    return `\u5DF2\u5199\u5165 ${result.written.length} \u5F20\u57FA\u7EBF\uFF08${result.baselineDir}\uFF09\uFF1A
-${result.written.map((b2) => `  - ${b2.title} \u2192 ${b2.file}`).join("\n")}`;
-  }
-  const lines = [`\u89C6\u89C9\u56DE\u5F52\uFF08\u57FA\u7EBF ${result.baselineDir}\uFF09`];
-  if (result.missing.length) lines.push(`\u7F3A\u5C11\u57FA\u7EBF ${result.missing.length} \u9875\uFF1A${result.missing.join("\u3001")}\uFF08\u53EF\u7528 action=baseline \u751F\u6210\uFF09`);
-  for (const c of result.compared) {
-    lines.push(`- ${c.title}\uFF1A\u504F\u79BB\u5EA6 ${((1 - c.diff.score) * 100).toFixed(2)}%\uFF08score ${c.diff.score}\uFF0C\u53D8\u5316 ${c.diff.changed}/${c.diff.total} \u50CF\u7D20\uFF09`);
-    if (c.diff.bbox) lines.push(`    \u53D8\u5316\u533A\u57DF x=${c.diff.bbox.x} y=${c.diff.bbox.y} ${c.diff.bbox.width}\xD7${c.diff.bbox.height}`);
-  }
-  if (result.compared.length === 0 && result.missing.length === 0) lines.push("\u6CA1\u6709\u53EF\u6BD4\u8F83\u7684\u9875\u9762\u3002");
-  return lines.join("\n");
-}
-
 // src/audit/review.ts
-import { createHash as createHash5, randomBytes as randomBytes4 } from "node:crypto";
-import { join as join21, resolve as resolve11 } from "node:path";
-import { deflateSync as deflateSync2 } from "node:zlib";
 var VIEWPORTS = [{ width: 1440, height: 1e3 }, { width: 768, height: 1024 }, { width: 390, height: 844 }];
 var MAX_HEIGHT = 16e3;
 var reviewQueue = Promise.resolve();
@@ -70934,13 +70596,13 @@ async function reviewOnce(cwd, pageId, options) {
   if (!node) throw new InvalidInputError("\u9875\u9762\u4E0D\u5B58\u5728\uFF1A" + pageId);
   const originalHtml = readPageHtml(cwd, pageId);
   if (originalHtml === null) throw new InvalidInputError("\u9875\u9762 HTML \u4E0D\u5B58\u5728\uFF1A" + pageId);
-  const sourceSha256 = createHash5("sha256").update(originalHtml).digest("hex");
+  const sourceSha256 = createHash4("sha256").update(originalHtml).digest("hex");
   if (options.outputDir !== void 0 && (typeof options.outputDir !== "string" || !options.outputDir.trim())) {
     throw new InvalidInputError("outputDir \u5FC5\u987B\u662F\u975E\u7A7A\u8DEF\u5F84\u3002");
   }
-  const base = resolve11(cwd, options.outputDir ?? join21(projectDir(cwd), "audit", "review"));
+  const base = resolve11(cwd, options.outputDir ?? join18(projectDir(cwd), "audit", "review"));
   assertInsideWorkspace(cwd, base, "\u5BA1\u9605\u8F93\u51FA\u76EE\u5F55");
-  const outputDir = join21(base, pageId + "-" + Date.now() + "-" + randomBytes4(6).toString("hex"));
+  const outputDir = join18(base, pageId + "-" + Date.now() + "-" + randomBytes4(6).toString("hex"));
   assertInsideWorkspace(cwd, outputDir, "\u5BA1\u9605\u8F93\u51FA\u76EE\u5F55");
   const exe = resolveBrowser();
   if (!exe) throw new Error("\u672A\u627E\u5230 Chrome/Edge\uFF0C\u65E0\u6CD5\u751F\u6210\u5BA1\u9605\u622A\u56FE\uFF1B\u6B63\u5F0F\u9A8C\u6536\u4E0D\u80FD\u8DF3\u8FC7\u6D4F\u89C8\u5668\u3002");
@@ -71019,7 +70681,7 @@ async function reviewOnce(cwd, pageId, options) {
         if (errors.length) issues.push({ rule: "script-error", severity: "error", message: errors.join("\n") });
         if (network.size) issues.push({ rule: "external-resource", severity: "error", message: "\u9875\u9762\u5C1D\u8BD5\u8BBF\u95EE\u5916\u90E8\u8D44\u6E90\uFF0C\u5DF2\u963B\u6B62\uFF1A" + [...network].join("\u3001") });
         if (violations.size) issues.push({ rule: "csp-blocked-resource", severity: "warning", message: [...violations].join("\n") });
-        const file = join21(outputDir, pageId + "-" + viewport.width + ".png");
+        const file = join18(outputDir, pageId + "-" + viewport.width + ".png");
         assertInsideWorkspace(cwd, file, "\u5BA1\u9605\u622A\u56FE");
         writeFileInWorkspace(cwd, file, shot.buffer, "\u5BA1\u9605\u622A\u56FE");
         captures.push({ ...viewport, path: file, bytes: shot.buffer.length, captureMode: shot.height > viewport.height ? "stitched-scroll" : "viewport", capturedHeight: shot.height, metrics: evidence.metrics, issues });
@@ -71033,7 +70695,7 @@ async function reviewOnce(cwd, pageId, options) {
   } finally {
     await dispose();
   }
-  const reportFile = join21(outputDir, "review.json");
+  const reportFile = join18(outputDir, "review.json");
   const result = {
     pageId,
     title: node.title,
@@ -71252,46 +70914,938 @@ function formatReviewReport(result) {
   return lines.join("\n");
 }
 
+// src/audit/visual.ts
+import { existsSync as existsSync12, readFileSync as readFileSync15 } from "node:fs";
+import { join as join19 } from "node:path";
+function defaultBaselineDir(cwd) {
+  return join19(projectDir(cwd), "audit", "baseline");
+}
+function baselineFile(dir, styleId, pageId, device) {
+  return join19(dir, styleId || "free", `${pageId}@${device}@2x.png`);
+}
+async function capturePage(page, canvasUrl, pageId) {
+  const url = new URL(canvasUrl);
+  url.searchParams.set("page", pageId);
+  url.searchParams.set("export", "1");
+  await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 3e4 });
+  await page.waitForSelector(".page-node", { timeout: 15e3 });
+  await page.evaluate(async () => {
+    const doc = globalThis.document;
+    if (doc.fonts?.ready) await doc.fonts.ready;
+    const frames = Array.from(doc.querySelectorAll("iframe"));
+    await Promise.all(
+      frames.map(
+        (f) => new Promise((resolve15) => {
+          if (f.contentDocument?.readyState === "complete") return resolve15();
+          f.addEventListener("load", () => resolve15(), { once: true });
+          setTimeout(resolve15, 5e3);
+        })
+      )
+    );
+  });
+  const clip = await page.evaluate(() => {
+    const doc = globalThis.document;
+    const nodes = Array.from(doc.querySelectorAll(".page-node"));
+    const target = nodes[0];
+    if (!target) return null;
+    const header = target.querySelector(".page-node__header");
+    const rects = [target.getBoundingClientRect(), ...header ? [header.getBoundingClientRect()] : []];
+    const left2 = Math.min(...rects.map((r) => r.left));
+    const top2 = Math.min(...rects.map((r) => r.top));
+    const right2 = Math.max(...rects.map((r) => r.right));
+    const bottom2 = Math.max(...rects.map((r) => r.bottom));
+    return { x: Math.max(0, left2), y: Math.max(0, top2), width: right2 - left2, height: bottom2 - top2 };
+  });
+  const shot = await page.screenshot({ clip: clip ?? void 0 });
+  return Buffer.from(shot);
+}
+var queue = Promise.resolve();
+async function withBrowser(cwd, run) {
+  const exe = resolveBrowser();
+  if (!exe) throw new Error("\u672A\u627E\u5230 Chrome/Edge\uFF0C\u65E0\u6CD5\u622A\u56FE\u3002\u8BF7\u5B89\u88C5 Chrome/Edge\uFF0C\u6216\u7528\u73AF\u5883\u53D8\u91CF TIANSHU_CANVAS_BROWSER \u6307\u5B9A\u8DEF\u5F84\u3002");
+  const { url } = await ensureServer(cwd);
+  const { browser, dispose } = await launchBrowser(exe);
+  const page = await browser.newPage();
+  try {
+    await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 2 });
+    return await run(page, url);
+  } finally {
+    await page.close().catch(() => {
+    });
+    await dispose();
+  }
+}
+function runSerial(fn) {
+  const next = queue.then(fn);
+  queue = next.catch(() => {
+  });
+  return next;
+}
+function writeBaselines(cwd, styleId, dir) {
+  return runSerial(async () => {
+    const project = readProject(cwd);
+    const written = [];
+    await withBrowser(cwd, async (page, url) => {
+      for (const node of project.nodes) {
+        const buf = await capturePage(page, url, node.id);
+        const file = baselineFile(dir, styleId, node.id, node.deviceType);
+        writeFileInWorkspace(cwd, file, buf, "\u89C6\u89C9\u57FA\u7EBF");
+        written.push({ pageId: node.id, title: node.title, file, bytes: buf.length });
+      }
+    });
+    return { baselineDir: dir, written, compared: [], missing: [] };
+  });
+}
+function compareWithBaselines(cwd, styleId, dir, options = {}) {
+  return runSerial(async () => {
+    const project = readProject(cwd);
+    const compared = [];
+    const missing = [];
+    const written = [];
+    await withBrowser(cwd, async (page, url) => {
+      for (const node of project.nodes) {
+        const file = baselineFile(dir, styleId, node.id, node.deviceType);
+        const buf = await capturePage(page, url, node.id);
+        if (!existsSync12(file)) {
+          missing.push(`${node.title}\uFF08${node.id}\uFF09`);
+          if (options.updateMissing) {
+            writeFileInWorkspace(cwd, file, buf, "\u89C6\u89C9\u57FA\u7EBF");
+            written.push({ pageId: node.id, title: node.title, file, bytes: buf.length });
+          }
+          continue;
+        }
+        const plainBaseline = join19(file, "..", `${node.id}@${node.deviceType}@2x.plain.png`);
+        const readBaseline = (p) => {
+          assertInsideWorkspace(cwd, p, "\u89C6\u89C9\u57FA\u7EBF");
+          return readFileSync15(p);
+        };
+        if (existsSync12(plainBaseline)) {
+          const a2 = decodePng(readBaseline(plainBaseline));
+          const b2 = decodePng(buf);
+          compared.push({ pageId: node.id, title: node.title, baseline: plainBaseline, diff: diffPng(a2, b2, { threshold: options.threshold }) });
+        } else {
+          const a2 = decodePng(readBaseline(file));
+          const b2 = decodePng(buf);
+          compared.push({ pageId: node.id, title: node.title, baseline: file, diff: diffPng(a2, b2, { threshold: options.threshold }) });
+        }
+      }
+    });
+    return { baselineDir: dir, written, compared, missing };
+  });
+}
+function formatVisualReport(result, withBaseline) {
+  if (withBaseline) {
+    return `\u5DF2\u5199\u5165 ${result.written.length} \u5F20\u57FA\u7EBF\uFF08${result.baselineDir}\uFF09\uFF1A
+${result.written.map((b2) => `  - ${b2.title} \u2192 ${b2.file}`).join("\n")}`;
+  }
+  const lines = [`\u89C6\u89C9\u56DE\u5F52\uFF08\u57FA\u7EBF ${result.baselineDir}\uFF09`];
+  if (result.missing.length) lines.push(`\u7F3A\u5C11\u57FA\u7EBF ${result.missing.length} \u9875\uFF1A${result.missing.join("\u3001")}\uFF08\u53EF\u7528 action=baseline \u751F\u6210\uFF09`);
+  for (const c of result.compared) {
+    lines.push(`- ${c.title}\uFF1A\u504F\u79BB\u5EA6 ${((1 - c.diff.score) * 100).toFixed(2)}%\uFF08score ${c.diff.score}\uFF0C\u53D8\u5316 ${c.diff.changed}/${c.diff.total} \u50CF\u7D20\uFF09`);
+    if (c.diff.bbox) lines.push(`    \u53D8\u5316\u533A\u57DF x=${c.diff.bbox.x} y=${c.diff.bbox.y} ${c.diff.bbox.width}\xD7${c.diff.bbox.height}`);
+  }
+  if (result.compared.length === 0 && result.missing.length === 0) lines.push("\u6CA1\u6709\u53EF\u6BD4\u8F83\u7684\u9875\u9762\u3002");
+  return lines.join("\n");
+}
+
+// src/audit/motion.ts
+import { join as join20 } from "node:path";
+var DEFAULT_FRAMES = 7;
+var MIN_FRAMES = 3;
+var MAX_FRAMES = 15;
+var VIEWPORT = { width: 1e3, height: 760 };
+var MOTION_THRESHOLDS = {
+  /** 首帧/末帧跳变：变化比例超过它就算没有过渡。 */
+  jump: 0.02,
+  /** 中间跳帧：单帧变化超过它，且超过相邻帧的倍数。 */
+  midStep: 0.08,
+  midStepRatio: 4,
+  /** 中间被裁切：中间帧超过它而首末帧低于 clippedEdge。 */
+  clippedMid: 0.02,
+  clippedEdge: 0.01,
+  /** reduced-motion 判定：位移跨度 ≥ 基线跨度的这个比例即视为没减少。 */
+  reducedSpanShare: 0.9,
+  /** 基线跨度太小（px）时不做 reduced 比较。 */
+  minSpanPx: 4,
+  /** 基线时长低于此值时不做 reduced 比较。 */
+  minDurationMs: 100
+};
+function analyzeMotion(normal, reduced) {
+  const findings = [];
+  const frames = normal.frames;
+  if (frames.length < 3) return findings;
+  const ratios = frames.map((f) => f.changeRatio);
+  const last2 = ratios[ratios.length - 1] ?? 0;
+  const first2 = ratios[1] ?? 0;
+  const deltas = ratios.slice(1).map((value, index) => value - (ratios[index] ?? 0));
+  if (first2 >= MOTION_THRESHOLDS.jump && deltas.slice(1).every((d) => d < MOTION_THRESHOLDS.jump)) {
+    findings.push({
+      kind: "start-jump",
+      severity: "warning",
+      message: `\u9996\u5E27\u5C31\u5B8C\u6210 ${(first2 * 100).toFixed(1)}% \u7684\u53D8\u5316\u4E14\u540E\u7EED\u51E0\u4E4E\u4E0D\u52A8\uFF1A\u52A8\u753B\u5F88\u53EF\u80FD\u4ECE\u5DF2\u53D8\u5316\u7684\u72B6\u6001\u5F00\u59CB\uFF0C\u6CA1\u6709\u5165\u573A\u8FC7\u7A0B`
+    });
+  }
+  const lastDelta = deltas[deltas.length - 1] ?? 0;
+  const prevDelta = deltas[deltas.length - 2] ?? 0;
+  if (lastDelta >= MOTION_THRESHOLDS.jump && lastDelta >= prevDelta * 2) {
+    findings.push({
+      kind: "end-jump",
+      severity: "warning",
+      message: `\u672B\u5E27\u589E\u91CF ${(lastDelta * 100).toFixed(1)}%\uFF08\u524D\u4E00\u5E27 ${(prevDelta * 100).toFixed(1)}%\uFF09\uFF1A\u52A8\u753B\u7ED3\u675F\u65F6\u8DF3\u53D8\uFF0C\u6CA1\u6709\u6536\u655B`
+    });
+  }
+  for (let i = 1; i < deltas.length - 1; i++) {
+    const current = deltas[i] ?? 0;
+    const prev = deltas[i - 1] ?? 0;
+    const next = deltas[i + 1] ?? 0;
+    const neighbour = Math.max(prev, next) || 1e-6;
+    if (current >= MOTION_THRESHOLDS.midStep && current >= neighbour * MOTION_THRESHOLDS.midStepRatio) {
+      findings.push({
+        kind: "mid-step",
+        severity: "warning",
+        message: `\u7B2C ${i + 1} \u5E27\u5355\u5E27\u53D8\u5316 ${(current * 100).toFixed(1)}%\uFF08\u76F8\u90BB\u5E27 ${(prev * 100).toFixed(1)}% / ${(next * 100).toFixed(1)}%\uFF09\uFF1A\u4E2D\u95F4\u5B58\u5728\u8DF3\u5E27`
+      });
+      break;
+    }
+  }
+  const mids = ratios.slice(1, -1);
+  const maxMid = mids.length ? Math.max(...mids) : 0;
+  if (maxMid >= MOTION_THRESHOLDS.clippedMid && first2 < MOTION_THRESHOLDS.clippedEdge && last2 < MOTION_THRESHOLDS.clippedEdge) {
+    findings.push({
+      kind: "clipped-midway",
+      severity: "warning",
+      message: `\u4E2D\u95F4\u5E27\u53D8\u5316 ${(maxMid * 100).toFixed(1)}% \u800C\u9996\u672B\u5E27\u90FD\u4F4E\u4E8E ${(MOTION_THRESHOLDS.clippedEdge * 100).toFixed(0)}%\uFF1A\u8FC7\u6E21\u4E2D\u5185\u5BB9\u88AB\u88C1\u5207\u6216\u4E34\u65F6\u6D88\u5931`
+    });
+  }
+  if (reduced && reduced.frames.length >= 3) {
+    const spanOf = (list) => Math.max(0, ...list.map((f) => f.span));
+    const normalSpan = spanOf(normal.frames);
+    const reducedSpan = spanOf(reduced.frames);
+    if (normal.durationMs >= MOTION_THRESHOLDS.minDurationMs && normalSpan >= MOTION_THRESHOLDS.minSpanPx) {
+      if (reducedSpan >= normalSpan * MOTION_THRESHOLDS.reducedSpanShare) {
+        findings.push({
+          kind: "reduced-motion-ignored",
+          severity: "warning",
+          message: `\u51CF\u5C11\u52A8\u6548\u4E0B\u4F4D\u79FB\u8DE8\u5EA6\u4ECD\u6709 ${reducedSpan.toFixed(0)}px\uFF08\u57FA\u7EBF ${normalSpan.toFixed(0)}px\uFF0C${(reducedSpan / Math.max(1, normalSpan) * 100).toFixed(0)}%\uFF09\uFF1A\u5E94\u51CF\u5C11\u7A7A\u95F4\u4F4D\u79FB\uFF0C\u800C\u4E0D\u662F\u53EA\u7F29\u77ED\u65F6\u957F`
+        });
+      }
+    }
+  }
+  return findings;
+}
+var LIMITATIONS = [
+  "\u91C7\u6837\u5E27\u6570\u56FA\u5B9A\uFF0C\u53EA\u8BC1\u660E\u8FD9\u4E9B\u5E27\u4E0A\u7684\u53D8\u5316\uFF0C\u4E0D\u8BC1\u660E\u52A8\u753B\u5E73\u6ED1\u3002",
+  "\u622A\u56FE\u672C\u8EAB\u6709 30\u201380ms \u5F00\u9500\uFF0CelapsedMs \u662F\u5B9E\u6D4B\u503C\u4E0D\u662F\u6807\u79F0\u65F6\u957F\u3002",
+  "\u53EA\u6D4B\u4E86\u4E00\u4E2A\u9009\u62E9\u5668\u7684\u4E00\u6B21\u70B9\u51FB\uFF1B\u952E\u76D8\u6B65\u9AA4\u3001\u591A\u6B65\u4EA4\u4E92\u3001\u8FDE\u7EED\u624B\u52BF\u672A\u8986\u76D6\u3002",
+  "prefers-reduced-motion \u53EA\u5728 Chromium \u4E0A\u6A21\u62DF\uFF0CSafari / Firefox \u7684\u5DEE\u5F02\u672A\u6D4B\u3002",
+  "\u5BA2\u89C2\u50CF\u7D20\u5DEE\u4E0D\u80FD\u5224\u65AD\u52A8\u6548\u662F\u5426\u6070\u5F53\uFF0C\u53EA\u5224\u65AD\u5B83\u300C\u6709\u6CA1\u6709\u8DD1\u6210\u8FD9\u4E2A\u6837\u5B50\u300D\u3002"
+];
+function viewerHtml(label, selector, frameFiles) {
+  const images = frameFiles.map((file) => `'${file}'`).join(",");
+  return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>\u52A8\u6548\u6293\u5E27 \xB7 ${label}</title>
+<style>
+body{margin:0;background:#18181b;color:#e4e4e7;font:13px/1.6 ui-sans-serif,system-ui}
+header{padding:12px 16px;border-bottom:1px solid #3f3f46;display:flex;gap:16px;align-items:center}
+code{background:#27272a;padding:2px 6px;border-radius:4px}
+main{padding:16px;display:flex;flex-direction:column;gap:12px}
+img{max-width:100%;border:1px solid #3f3f46;border-radius:6px;background:#000}
+input[type=range]{width:100%}
+</style></head><body>
+<header><strong>\u52A8\u6548\u6293\u5E27</strong><span>${label}</span><code>${selector}</code><span id="pos">0 / ${frameFiles.length - 1}</span></header>
+<main><img id="frame" src="${frameFiles[0]}" alt="frame"><input id="slider" type="range" min="0" max="${frameFiles.length - 1}" value="0"></main>
+<script>
+const files=[${images}];const img=document.getElementById('frame');const slider=document.getElementById('slider');const pos=document.getElementById('pos');
+slider.addEventListener('input',()=>{const i=Number(slider.value);img.src=files[i];pos.textContent=i+' / '+(files.length-1)});
+</script></body></html>
+`;
+}
+async function captureMotion(browser, url, opts, write2, label) {
+  const frames = Math.max(MIN_FRAMES, Math.min(MAX_FRAMES, opts.frames ?? DEFAULT_FRAMES));
+  const windowMs = Math.max(200, opts.windowMs ?? 700);
+  const page = await browser.newPage();
+  try {
+    await page.setViewport({ ...VIEWPORT, deviceScaleFactor: 1 });
+    if (opts.reducedMotion) {
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    } else {
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+    }
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 3e4 });
+    await page.waitForSelector("body", { timeout: 1e4 });
+    await new Promise((r) => setTimeout(r, 300));
+    const clip = opts.region ? await page.evaluate(
+      `(() => {
+             const el = document.querySelector(${JSON.stringify(opts.region)})
+             if (!el) return null
+             const r = el.getBoundingClientRect()
+             return { x: Math.max(0, Math.floor(r.x)), y: Math.max(0, Math.floor(r.y)), width: Math.max(1, Math.floor(r.width)), height: Math.max(1, Math.floor(r.height)) }
+           })()`
+    ) : { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height };
+    if (!clip) throw new InvalidInputError(`\u627E\u4E0D\u5230\u52A8\u6548\u533A\u57DF\u9009\u62E9\u5668\uFF1A${opts.region}`);
+    const shots = [];
+    const started = Date.now();
+    const first2 = await page.screenshot({ clip, encoding: "binary" });
+    shots.push({ buffer: Buffer.from(first2), elapsedMs: 0 });
+    const triggered = await page.evaluate(
+      `(() => {
+         const el = document.querySelector(${JSON.stringify(opts.selector)})
+         if (!el) return false
+         if (typeof el.click === 'function') el.click()
+         else el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+         return true
+       })()`
+    );
+    if (!triggered) throw new InvalidInputError(`\u627E\u4E0D\u5230\u52A8\u6548\u89E6\u53D1\u9009\u62E9\u5668\uFF1A${opts.selector}`);
+    const step = windowMs / (frames - 1);
+    for (let i = 1; i < frames; i++) {
+      const target = i * step;
+      const now2 = Date.now() - started;
+      if (target > now2) await new Promise((r) => setTimeout(r, target - now2));
+      if (opts.settleMs) await new Promise((r) => setTimeout(r, opts.settleMs));
+      const buffer = await page.screenshot({ clip, encoding: "binary" });
+      shots.push({ buffer: Buffer.from(buffer), elapsedMs: Date.now() - started });
+    }
+    const images = shots.map((shot) => decodePng(shot.buffer));
+    const base = images[0];
+    const frameFiles = [];
+    const frameResults = [];
+    images.forEach((image, index) => {
+      const name = `frame-${String(index).padStart(2, "0")}.png`;
+      const path14 = join20(write2.dir, name);
+      write2.save(path14, index === 0 ? shots[index].buffer : encodeImage(image));
+      frameFiles.push(name);
+      const diff = index === 0 ? { ratio: 0, bbox: null } : diffPng(base, image, { threshold: 8 });
+      const bbox = diff.bbox ?? null;
+      const span = bbox ? Math.max(bbox.width, bbox.height) : 0;
+      frameResults.push({ index, elapsedMs: shots[index].elapsedMs, changeRatio: diff.ratio, bbox, span, path: path14 });
+    });
+    const thumbs = images.map((image) => scaleImage(image, Math.max(1, Math.floor(image.width / 3)), Math.max(1, Math.floor(image.height / 3))));
+    const strip = tileImages(thumbs, 3, 6);
+    const filmstripPath = join20(write2.dir, "filmstrip.png");
+    write2.save(filmstripPath, encodeImage(strip));
+    const viewerPath = join20(write2.dir, "index.html");
+    write2.save(viewerPath, viewerHtml(label, opts.selector, frameFiles));
+    const durationMs = shots[shots.length - 1].elapsedMs;
+    const totalSpan = Math.max(0, ...frameResults.map((f) => f.span));
+    const capture = {
+      label,
+      dir: write2.dir,
+      frames: frameResults,
+      filmstrip: filmstripPath,
+      viewer: viewerPath,
+      report: join20(write2.dir, "report.json"),
+      durationMs,
+      totalSpan
+    };
+    write2.save(capture.report, JSON.stringify({ label, selector: opts.selector, region: opts.region ?? null, viewport: VIEWPORT, durationMs, totalSpan, frames: frameResults, limitations: LIMITATIONS }, null, 2) + "\n");
+    return capture;
+  } finally {
+    await page.close().catch(() => {
+    });
+  }
+}
+function formatMotionReport(report) {
+  const lines = [];
+  lines.push(`\u52A8\u6548\u6293\u5E27\u5BA1\u8BA1\uFF1A${report.pageId} \xB7 \u9009\u62E9\u5668 ${report.selector}${report.region ? ` \xB7 \u533A\u57DF ${report.region}` : ""}`);
+  lines.push(`\u89C6\u53E3 ${report.viewport.width}\xD7${report.viewport.height} \xB7 \u6B63\u5E38 ${report.normal.frames.length} \u5E27 / ${report.normal.durationMs}ms` + (report.reduced ? ` \xB7 \u51CF\u5C11\u52A8\u6548 ${report.reduced.frames.length} \u5E27 / ${report.reduced.durationMs}ms` : ""));
+  if (report.findings.length === 0) {
+    lines.push("\u672A\u53D1\u73B0\u53EF\u6D4B\u7684\u52A8\u6548\u5F02\u5E38\uFF08\u8FD9\u4E0D\u7B49\u4E8E\u52A8\u6548\u6070\u5F53\uFF1A\u50CF\u7D20\u5DEE\u53EA\u8BC1\u660E\u5B83\u8DD1\u6210\u4E86\u8FD9\u4E2A\u6837\u5B50\uFF09\u3002");
+  } else {
+    for (const finding of report.findings) lines.push(`- [${finding.severity}] ${finding.kind}\uFF1A${finding.message}`);
+  }
+  lines.push("");
+  lines.push("\u5E27\u5E8F\u5217\uFF08\u53D8\u5316\u6BD4\u4F8B / \u4F4D\u79FB\u8DE8\u5EA6\uFF09\uFF1A");
+  for (const frame of report.normal.frames) {
+    lines.push(`- #${frame.index} ${frame.elapsedMs}ms \xB7 ${(frame.changeRatio * 100).toFixed(1)}% \xB7 \u8DE8\u5EA6 ${frame.span}px`);
+  }
+  if (report.reduced) {
+    lines.push("");
+    lines.push("\u51CF\u5C11\u52A8\u6548\u4E0B\u7684\u5E27\uFF1A");
+    for (const frame of report.reduced.frames) {
+      lines.push(`- #${frame.index} ${frame.elapsedMs}ms \xB7 ${(frame.changeRatio * 100).toFixed(1)}% \xB7 \u8DE8\u5EA6 ${frame.span}px`);
+    }
+  }
+  lines.push("");
+  lines.push(`filmstrip\uFF1A${report.normal.filmstrip}`);
+  lines.push(`\u62D6\u5E27\u67E5\u770B\uFF1A${report.normal.viewer}`);
+  if (report.reduced) lines.push(`\u51CF\u5C11\u52A8\u6548\uFF1A${report.reduced.filmstrip}`);
+  lines.push("");
+  lines.push("\u672A\u6D4B\u9879\uFF1A");
+  for (const item of report.limitations) lines.push(`- ${item}`);
+  return lines.join("\n");
+}
+
+// src/audit/gate.ts
+var sha256 = (value) => createHash5("sha256").update(value).digest("hex");
+var WARN_ONLY_RULES = /* @__PURE__ */ new Set([
+  "marketing-buzzword",
+  "monotonous-spacing",
+  "overused-font",
+  "em-dash-overuse",
+  "aphoristic-cadence"
+]);
+var GATE_MIN_UX_PERCENT = 70;
+var GATE_PIXEL_THRESHOLD = 8;
+var GATE_MIN_CONTRAST = 4.5;
+function check(id, status, failures = [], summary) {
+  return { id, status: status === "pass" && failures.length > 0 ? "fail" : status, failures, ...summary ? { summary } : {} };
+}
+function latestUxReceipt(cwd, pageId) {
+  const dir = join21(projectDir(cwd), "audit", "ux");
+  if (!existsSync13(dir)) return null;
+  let entries;
+  try {
+    entries = readdirSync6(dir);
+  } catch {
+    return null;
+  }
+  const candidates = [];
+  for (const entry of entries) {
+    if (!entry.startsWith(`${pageId}-`)) continue;
+    const file = join21(dir, entry, "ux.json");
+    if (!existsSync13(file)) continue;
+    try {
+      const payload = JSON.parse(readFileSync16(file, "utf8"));
+      const generatedAt = Date.parse(payload.generatedAt ?? "") || 0;
+      candidates.push({ file, generatedAt, payload });
+    } catch {
+      continue;
+    }
+  }
+  if (candidates.length === 0) return null;
+  candidates.sort((a2, b2) => b2.generatedAt - a2.generatedAt);
+  return { file: candidates[0].file, payload: candidates[0].payload };
+}
+function pageContext(cwd, pageId) {
+  const project = readProject(cwd);
+  const node = project.nodes.find((item) => item.id === pageId);
+  if (!node) throw new InvalidInputError(`\u9875\u9762\u4E0D\u5B58\u5728\uFF1A${pageId}`);
+  const html = readPageHtml(cwd, pageId);
+  if (html === null) throw new InvalidInputError(`\u9875\u9762 HTML \u4E0D\u5B58\u5728\uFF1A${pageId}`);
+  const brief = project.pageBriefs?.[pageId] ?? null;
+  return { project, node, html, brief, mode: node.mode ?? null };
+}
+async function runGate(cwd, pageId, browser, urlFor, options = {}, deps = {}) {
+  const { project, html, brief, mode } = pageContext(cwd, pageId);
+  const styleId = project.design?.styleId ?? null;
+  let manifest = null;
+  let manifestError = null;
+  if (styleId) {
+    try {
+      manifest = resolveDesignStyle(cwd, styleId)?.manifest ?? null;
+      if (!manifest) manifestError = `\u98CE\u683C\u300C${styleId}\u300D\u7684 manifest \u4E0D\u53EF\u7528`;
+    } catch (err) {
+      manifestError = err.message;
+    }
+  }
+  const checks = [];
+  const url = urlFor(pageId);
+  const pageSha = sha256(html);
+  let contract = null;
+  if (manifestError) {
+    checks.push(check("contract", "fail", [{ rule: "manifest-unavailable", message: manifestError, fix: "\u91CD\u65B0\u6784\u5EFA\u8BBE\u8BA1\u7CFB\u7EDF\u4EA7\u7269\uFF08npm run build\uFF09\uFF0C\u6216\u89E3\u9664/\u5207\u6362\u98CE\u683C\u540E\u91CD\u8BD5" }]));
+  } else if (!styleId) {
+    checks.push(check("contract", "not-applicable", [], "\u672A\u9501\u5B9A\u98CE\u683C\uFF0C\u5951\u7EA6\u68C0\u67E5\u4E0D\u9002\u7528\uFF08style-slop / render-slop \u4ECD\u7136\u6267\u884C\uFF09"));
+  } else {
+    contract = computeContract(html, styleId, cwd, manifest);
+    const failures = [];
+    if (contract.total > 0) {
+      for (const [rule, count] of Object.entries(contract.byRule)) {
+        failures.push({ rule, message: `${rule} \xD7${count}`, fix: "\u6309 canvas_check_style \u7684\u62A5\u544A\u9010\u6761\u4FEE\u590D" });
+      }
+    }
+    if (contract.usage.unknownVars.length) failures.push({ rule: "unknown-vars", message: `\u5951\u7EA6\u5916\u53D8\u91CF\uFF1A${contract.usage.unknownVars.join("\u3001")}`, fix: "\u6539\u7528\u98CE\u683C manifest \u91CC\u7684 --ts-* \u53D8\u91CF" });
+    if (contract.usage.unknownClasses.length) failures.push({ rule: "unknown-classes", message: `\u5951\u7EA6\u5916\u7C7B\uFF1A${contract.usage.unknownClasses.join("\u3001")}`, fix: "\u6539\u7528\u7EC4\u4EF6\u76EE\u5F55\u91CC\u7684 ts-* \u7C7B" });
+    if (contract.usage.missingInteractionRuntime) failures.push({ rule: "missing-interaction-runtime", message: "\u9875\u9762\u7528\u5230\u4EA4\u4E92\u4F46\u7F3A\u5C11\u8FD0\u884C\u65F6", fix: "\u7528 canvas_upsert_page \u91CD\u65B0\u5199\u5165\u4EE5\u81EA\u52A8\u6CE8\u5165\u4EA4\u4E92\u8FD0\u884C\u65F6" });
+    checks.push(check("contract", failures.length ? "fail" : "pass", failures, `\u7B26\u5408\u5EA6 ${(contract.score * 100).toFixed(1)}%`));
+  }
+  const lint = lintHtml(html, styleId, cwd, { mode, respectIgnores: false });
+  const lintFailures = [];
+  let lintWarn = 0;
+  for (const finding of lint.findings) {
+    const severity = finding.severity === "advisory" ? "advisory" : "warning";
+    const rule = getRule(finding.rule);
+    const immediateWarn = rule?.tier === "immediate" && severity === "warning";
+    const blocking = !WARN_ONLY_RULES.has(finding.rule) && severity === "warning" && (immediateWarn || rule?.tier === "deferred");
+    if (!blocking) {
+      lintWarn++;
+      continue;
+    }
+    lintFailures.push({
+      rule: finding.rule,
+      message: finding.message,
+      fix: rule?.fix ?? "\u6309 canvas_check_style \u7684\u62A5\u544A\u4FEE\u590D",
+      line: finding.line
+    });
+  }
+  if (lint.suppressed > 0) {
+    lintFailures.push({
+      rule: "lint-suppressed",
+      message: `\u9875\u9762\u7528 tianshu-lint-disable \u6321\u4E0B\u4E86 ${lint.suppressed} \u6761\u53D1\u73B0\uFF1B\u4EA4\u4ED8\u95F8\u95E8\u4E0D\u91C7\u4FE1\u9875\u9762\u8C41\u514D`,
+      fix: "\u5220\u6389 lint-disable \u6307\u4EE4\u5E76\u5B9E\u9645\u4FEE\u590D\u5BF9\u5E94\u95EE\u9898"
+    });
+  }
+  checks.push(check("style-slop", lintFailures.length ? "fail" : "pass", lintFailures, `\u6E90\u7801\u53D1\u73B0 ${lint.total} \u5904\uFF08\u5176\u4E2D\u8C41\u514D ${lint.suppressed} \u5904\uFF09`));
+  const runA11y = deps.auditPage ?? auditPage;
+  let a11yDesktop = null;
+  try {
+    a11yDesktop = await runA11y(browser, url, { minContrast: GATE_MIN_CONTRAST, minTargetSize: 24, viewport: { width: 1440, height: 900 }, viewportLabel: "\u684C\u9762 1440" });
+    const mobile = await runA11y(browser, url, { minContrast: GATE_MIN_CONTRAST, minTargetSize: 44, viewport: { width: 375, height: 812 }, spacingExemption: false, only: ["target-size"], viewportLabel: "\u79FB\u52A8 375" });
+    const failures = [];
+    if (a11yDesktop.empty) failures.push({ rule: "empty-render", message: "\u684C\u9762\u89C6\u53E3 0 \u4E2A\u53EF\u6D4B\u5143\u7D20\uFF1B\u7A7A\u9875\u6216\u6E32\u67D3\u5931\u8D25\u4E0D\u80FD\u89C6\u4E3A\u901A\u8FC7", fix: "\u68C0\u67E5\u9875\u9762 HTML \u662F\u5426\u6709\u5B9E\u9645\u5185\u5BB9\uFF0C\u5E76\u786E\u8BA4\u6CA1\u6709\u811A\u672C\u9519\u8BEF" });
+    for (const issue of a11yDesktop.issues) {
+      if (issue.severity !== "error") continue;
+      failures.push({ rule: issue.rule, message: issue.message, fix: "\u6309 canvas_audit action=a11y \u7684\u62A5\u544A\u4FEE\u590D", selector: issue.selector, viewport: "1440\xD7900" });
+    }
+    for (const issue of mobile.issues) {
+      if (issue.severity !== "error") continue;
+      failures.push({ rule: issue.rule, message: `\u79FB\u52A8 375\uFF1A${issue.message}`, fix: "\u628A\u70B9\u51FB\u76EE\u6807\u653E\u5927\u5230\u81F3\u5C11 44\xD744 CSS px", selector: issue.selector, viewport: "375\xD7812" });
+    }
+    checks.push(check("a11y", failures.length ? "fail" : "pass", failures, `error ${a11yDesktop.counts.error + mobile.counts.error} \xB7 \u5143\u7D20 ${a11yDesktop.elements}`));
+  } catch (err) {
+    checks.push(check("a11y", "fail", [{ rule: "audit-error", message: err.message, fix: "\u786E\u8BA4\u6D4F\u89C8\u5668\u53EF\u7528\u540E\u91CD\u8BD5" }]));
+  }
+  checks.push(
+    a11yDesktop && a11yDesktop.elements > 0 ? check("content", "pass", [], `\u53EF\u6D4B\u5143\u7D20 ${a11yDesktop.elements}`) : check("content", "fail", [{ rule: "empty-page", message: "\u9875\u9762\u6CA1\u6709\u53EF\u6D4B\u5185\u5BB9", fix: "\u5199\u5165\u5B9E\u9645\u9875\u9762\u5185\u5BB9" }])
+  );
+  const runQuality = deps.auditQuality ?? auditQuality;
+  try {
+    const quality = await runQuality(browser, url, { mode });
+    const failures = [];
+    for (const issue of quality.issues) {
+      if (issue.severity !== "warning") continue;
+      failures.push({ rule: issue.rule, message: issue.message, fix: "\u6309 canvas_audit action=quality \u7684\u62A5\u544A\u4FEE\u590D", selector: issue.selector });
+    }
+    checks.push(
+      quality.empty ? check("quality", "not-applicable", [], "\u6CA1\u6709\u53EF\u6D4B\u6587\u5B57\u5143\u7D20") : check("quality", failures.length ? "fail" : "pass", failures, `warning ${quality.counts.warning} \xB7 advisory ${quality.counts.advisory}`)
+    );
+  } catch (err) {
+    checks.push(check("quality", "fail", [{ rule: "audit-error", message: err.message, fix: "\u786E\u8BA4\u6D4F\u89C8\u5668\u53EF\u7528\u540E\u91CD\u8BD5" }]));
+  }
+  const runStates = deps.auditStates ?? auditStates;
+  try {
+    const states = await runStates(browser, url, {});
+    const failures = [];
+    for (const issue of states.issues) {
+      if (issue.severity !== "warning") continue;
+      failures.push({ rule: issue.rule, message: issue.message, fix: "\u6309 canvas_audit action=states \u7684\u62A5\u544A\u4FEE\u590D", selector: issue.selector });
+    }
+    const empty = states.containers === 0 && states.rows === 0;
+    checks.push(empty ? check("states", "not-applicable", [], "\u9875\u9762\u6CA1\u6709\u5217\u8868/\u8868\u683C/\u8868\u5355") : check("states", failures.length ? "fail" : "pass", failures, `\u5BB9\u5668 ${states.containers} \xB7 \u884C ${states.rows}`));
+  } catch (err) {
+    checks.push(check("states", "fail", [{ rule: "audit-error", message: err.message, fix: "\u786E\u8BA4\u6D4F\u89C8\u5668\u53EF\u7528\u540E\u91CD\u8BD5" }]));
+  }
+  const runSlop = deps.auditSlop ?? auditSlop;
+  let slopFails = 0;
+  let slopWarns = 0;
+  try {
+    const slop = await runSlop(browser, url, { mode });
+    slopFails = slop.counts.fail;
+    slopWarns = slop.counts.warn;
+    const failures = slop.issues.filter((issue) => issue.severity === "fail").map((issue) => ({ rule: issue.rule, message: issue.message, fix: issue.fix, selector: issue.selector }));
+    if (slop.elements === 0) failures.push({ rule: "empty-render", message: "0 \u4E2A\u53EF\u6E32\u67D3\u5143\u7D20\uFF0C\u6E32\u67D3\u7EA7 slop \u89C4\u5219\u672A\u5224\u5B9A", fix: "\u786E\u8BA4\u9875\u9762\u6709\u5B9E\u9645\u5185\u5BB9" });
+    checks.push(check("render-slop", failures.length ? "fail" : "pass", failures, `fail ${slopFails} \xB7 warn ${slopWarns}`));
+  } catch (err) {
+    checks.push(check("render-slop", "fail", [{ rule: "audit-error", message: err.message, fix: "\u786E\u8BA4\u6D4F\u89C8\u5668\u53EF\u7528\u540E\u91CD\u8BD5" }]));
+  }
+  const runReview = deps.reviewPage ?? reviewPage;
+  try {
+    const review = await runReview(cwd, pageId, {});
+    const failures = [];
+    if (review.captures.length === 0) failures.push({ rule: "no-captures", message: "\u6CA1\u6709\u751F\u6210\u4EFB\u4F55\u622A\u56FE", fix: "\u786E\u8BA4\u6D4F\u89C8\u5668\u53EF\u7528\u540E\u91CD\u8BD5" });
+    if (review.sourceSha256 !== pageSha) failures.push({ rule: "stale-evidence", message: "\u5BA1\u9605\u671F\u95F4\u9875\u9762\u88AB\u4FEE\u6539\uFF0C\u622A\u56FE\u4E0E\u5F53\u524D\u9875\u4E0D\u4E00\u81F4", fix: "\u91CD\u65B0\u8FD0\u884C gate" });
+    for (const capture of review.captures) {
+      if (capture.metrics.elements < 3) {
+        failures.push({ rule: "empty-render", message: `${capture.width}\xD7${capture.height} \u53EA\u6E32\u67D3\u51FA ${capture.metrics.elements} \u4E2A\u5143\u7D20`, fix: "\u786E\u8BA4\u9875\u9762\u5185\u5BB9\u5B9E\u9645\u6E32\u67D3", viewport: `${capture.width}\xD7${capture.height}` });
+      }
+      for (const issue of capture.issues) {
+        if (issue.severity !== "error") continue;
+        failures.push({ rule: issue.rule, message: issue.message, fix: "\u6309 canvas_audit action=review \u7684\u62A5\u544A\u4FEE\u590D", viewport: `${capture.width}\xD7${capture.height}` });
+      }
+    }
+    checks.push(check("review", failures.length ? "fail" : "pass", failures, `${review.captures.length} \u4E2A\u89C6\u53E3`));
+  } catch (err) {
+    checks.push(check("review", "fail", [{ rule: "audit-error", message: err.message, fix: "\u786E\u8BA4\u6D4F\u89C8\u5668\u53EF\u7528\u540E\u91CD\u8BD5" }]));
+  }
+  if (options.motionSelector) {
+    const runMotion = deps.captureMotion ?? captureMotion;
+    try {
+      const dir = join21(projectDir(cwd), "audit", "gate", `${pageId}-motion-${Date.now()}`);
+      const save = (path14, data) => {
+        writeFileInWorkspace(cwd, path14, data, "\u52A8\u6548\u6293\u5E27");
+      };
+      const motionOptions = {
+        selector: options.motionSelector,
+        ...options.motionRegion ? { region: options.motionRegion } : {},
+        ...options.motionFrames ? { frames: options.motionFrames } : {},
+        ...options.motionWindowMs ? { windowMs: options.motionWindowMs } : {}
+      };
+      const normalDir = join21(dir, "normal");
+      mkdirSync5(normalDir, { recursive: true });
+      const normal = await runMotion(browser, url, motionOptions, { dir: normalDir, save }, "normal");
+      const reducedDir = join21(dir, "reduced");
+      mkdirSync5(reducedDir, { recursive: true });
+      const reduced = await runMotion(browser, url, { ...motionOptions, reducedMotion: true }, { dir: reducedDir, save }, "reduced");
+      const findings = analyzeMotion(normal, reduced);
+      const failures = findings.filter((finding) => finding.severity === "warning").map((finding) => ({ rule: finding.kind, message: finding.message, fix: "\u6309 canvas_audit action=motion \u7684\u62A5\u544A\u4FEE\u590D" }));
+      const tooFew = normal.frames.length < 3;
+      if (tooFew && failures.length === 0) failures.push({ rule: "motion-unmeasured", message: `\u53EA\u91C7\u5230 ${normal.frames.length} \u5E27\uFF0C\u52A8\u6548\u672A\u5224\u5B9A`, fix: "\u786E\u8BA4 motion_selector \u547D\u4E2D\u53EF\u70B9\u51FB\u5143\u7D20\u4E14\u52A8\u753B\u786E\u5B9E\u53D1\u751F" });
+      checks.push(check("motion", failures.length ? "fail" : "pass", failures, `\u5E27 ${normal.frames.length}`));
+    } catch (err) {
+      checks.push(check("motion", "fail", [{ rule: "motion-error", message: err.message, fix: "\u68C0\u67E5 motion_selector \u662F\u5426\u547D\u4E2D\u53EF\u70B9\u51FB\u5143\u7D20" }]));
+    }
+  } else {
+    checks.push(check("motion", "not-applicable", [], "\u672A\u63D0\u4F9B motion_selector"));
+  }
+  const runVisual = deps.compareWithBaselines ?? compareWithBaselines;
+  try {
+    const dir = defaultBaselineDir(cwd);
+    const visual = await runVisual(cwd, styleId ?? "free", dir, { threshold: GATE_PIXEL_THRESHOLD, updateMissing: false });
+    const failures = visual.compared.filter((item) => item.diff.changed > 0).map((item) => ({
+      rule: "visual-drift",
+      message: `${item.title} \u4E0E\u57FA\u7EBF\u504F\u79BB ${((1 - item.diff.score) * 100).toFixed(2)}%\uFF08${item.diff.changed} \u50CF\u7D20\uFF09`,
+      fix: "\u786E\u8BA4\u53D8\u5316\u662F\u6709\u610F\u7684\uFF1B\u63A5\u53D7\u65B0\u5916\u89C2\u7528 canvas_audit action=baseline \u663E\u5F0F\u91CD\u6253\u57FA\u7EBF"
+    }));
+    if (visual.missing.length && options.requireBaseline) {
+      failures.push({ rule: "baseline-missing", message: `\u7F3A\u5C11\u57FA\u7EBF\uFF1A${visual.missing.join("\u3001")}`, fix: "\u5148\u8FD0\u884C canvas_audit action=baseline \u5EFA\u7ACB\u57FA\u7EBF" });
+    }
+    const status = failures.length ? "fail" : visual.compared.length === 0 ? "not-applicable" : "pass";
+    checks.push(check("visual", status, failures, visual.compared.length ? `\u6BD4\u8F83 ${visual.compared.length} \u9875` : `\u7F3A\u5C11\u57FA\u7EBF ${visual.missing.length} \u9875`));
+  } catch (err) {
+    checks.push(check("visual", "fail", [{ rule: "visual-error", message: err.message, fix: "\u786E\u8BA4\u6D4F\u89C8\u5668\u53EF\u7528\u540E\u91CD\u8BD5" }]));
+  }
+  const uxReceipt = latestUxReceipt(cwd, pageId);
+  if (!uxReceipt) {
+    checks.push(check("ux", "fail", [{ rule: "ux-missing", message: "\u6CA1\u6709 UX \u8BC4\u5BA1\u8BB0\u5F55", fix: "\u5148\u8DD1 canvas_audit action=ux phase=a \u2192 \u56DE\u586B a_assessment \u2192 phase=b \u2192 phase=synthesize" }]));
+  } else {
+    const payload = uxReceipt.payload;
+    const failures = [];
+    if (payload.schema !== 2) failures.push({ rule: "ux-legacy", message: "UX \u8BC4\u5BA1\u662F\u65E7\u7248\u683C\u5F0F\uFF0C\u6CA1\u6709\u9875\u9762\u7248\u672C\u7ED1\u5B9A", fix: "\u91CD\u65B0 phase=a \u5F00\u65B0\u4E00\u8F6E\u8BC4\u5BA1" });
+    if (payload.source !== "model") failures.push({ rule: "ux-source", message: "UX \u8BC4\u5BA1\u6765\u6E90\u6807\u8BB0\u7F3A\u5931\u6216\u975E\u6CD5", fix: "\u91CD\u65B0 synthesize" });
+    if (payload.inputs?.pageSha256 !== pageSha) failures.push({ rule: "ux-stale", message: "UX \u8BC4\u5BA1\u5BF9\u5E94\u7684\u9875\u9762\u7248\u672C\u4E0E\u5F53\u524D\u9875\u4E0D\u4E00\u81F4", fix: "\u9875\u9762\u5DF2\u6539\u52A8\uFF1A\u91CD\u65B0 phase=a \u2192 b \u2192 synthesize" });
+    const aAt = Date.parse(payload.inputs?.aRecordedAt ?? "");
+    const bAt = Date.parse(payload.inputs?.bRanAt ?? "");
+    if (Number.isFinite(aAt) && Number.isFinite(bAt) && aAt > bAt) failures.push({ rule: "ux-order", message: "A \u9636\u6BB5\u7ED3\u8BBA\u665A\u4E8E B \u9636\u6BB5\u68C0\u6D4B", fix: "\u91CD\u8DD1\u8BC4\u5BA1\uFF0CA \u5FC5\u987B\u5728 B \u4E4B\u524D\u5B8C\u6210" });
+    const percent = payload.score?.percent ?? 0;
+    const p0 = payload.score?.p0 ?? 0;
+    if (p0 > 0) failures.push({ rule: "ux-p0", message: `\u5B58\u5728 ${p0} \u6761 P0 \u963B\u585E\u95EE\u9898`, fix: "\u4FEE\u590D P0 \u95EE\u9898\u540E\u91CD\u65B0\u8BC4\u5BA1" });
+    if (percent < GATE_MIN_UX_PERCENT) failures.push({ rule: "ux-score", message: `UX \u81EA\u8BC4 ${percent}% \u4F4E\u4E8E\u5408\u683C\u7EBF ${GATE_MIN_UX_PERCENT}%`, fix: "\u6309\u8BC4\u5BA1\u62A5\u544A\u4FEE\u590D\u540E\u91CD\u65B0 synthetic\uFF08ux phase=a \u2192 b \u2192 synthesize\uFF09" });
+    checks.push(check("ux", failures.length ? "fail" : "pass", failures, `\u81EA\u8BC4 ${percent}% \xB7 ${payload.score?.band ?? "\u2014"} \xB7 P0 ${p0}`));
+  }
+  const verdict = checks.some((item) => item.status === "fail") ? "fail" : "pass";
+  const receiptDir = join21(projectDir(cwd), "audit", "gate");
+  const receiptFile = join21(receiptDir, `${pageId}.json`);
+  const result = {
+    schema: 1,
+    pageId,
+    pageSha256: pageSha,
+    styleId,
+    verdict,
+    checks,
+    slop: { suppressed: lint.suppressed, warn: lintWarn + slopWarns },
+    ux: uxReceipt && uxReceipt.payload.score ? { reviewId: String(uxReceipt.payload.reviewId ?? ""), percent: uxReceipt.payload.score.percent ?? 0, p0: uxReceipt.payload.score.p0 ?? 0, source: "model" } : null,
+    direction: brief?.confirmedDirection ? { directionId: brief.confirmedDirection.directionId, confirmedVia: brief.confirmedDirection.via ?? "agent" } : brief?.directionId ? { directionId: brief.directionId } : null,
+    toolVersion: "1.1.0",
+    generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    receiptFile,
+    receiptRelative: `.tianshu-canvas/audit/gate/${pageId}.json`
+  };
+  writeFileInWorkspace(cwd, receiptFile, JSON.stringify(result, null, 2) + "\n", "\u4EA4\u4ED8\u56DE\u6267");
+  return result;
+}
+function formatGateResult(result) {
+  const lines = [];
+  if (result.verdict === "pass") lines.push(`GATE PASS page=${result.pageId}`);
+  else {
+    const failed = result.checks.filter((item) => item.status === "fail");
+    const total = failed.reduce((n, item) => n + item.failures.length, 0);
+    lines.push(`GATE FAIL ${total} \u9879\u672A\u901A\u8FC7\uFF08${failed.length} \u4E2A\u68C0\u67E5\uFF09page=${result.pageId}`);
+  }
+  for (const item of result.checks) {
+    if (item.status === "fail") {
+      for (const failure of item.failures) {
+        const at = failure.selector ? `@${failure.selector}` : failure.line !== void 0 ? `@line=${failure.line}` : failure.viewport ? `@${failure.viewport}` : "";
+        lines.push(`FAIL ${item.id}/${failure.rule} page=${result.pageId} ${at} :: ${failure.message} :: fix: ${failure.fix}`.replace(/\s+@/, " @").replace(/ :: :: /g, " :: "));
+      }
+    } else if (item.status === "not-applicable") {
+      lines.push(`N/A ${item.id}${item.summary ? " \xB7 " + item.summary : ""}`);
+    }
+  }
+  const passed = result.checks.filter((item) => item.status === "pass").length;
+  const napp = result.checks.filter((item) => item.status === "not-applicable").length;
+  lines.push("");
+  lines.push(`\u901A\u8FC7 ${passed} / \u4E0D\u9002\u7528 ${napp} / \u5171 ${result.checks.length} \u9879\u68C0\u67E5 \xB7 \u9875\u9762 sha ${result.pageSha256.slice(0, 12)} \xB7 \u56DE\u6267 ${result.receiptRelative}`);
+  if (result.ux) lines.push(`UX \u81EA\u8BC4 ${result.ux.percent}% \xB7 P0 ${result.ux.p0} \xB7 \u6765\u6E90 ${result.ux.source}\uFF08\u6A21\u578B\u81EA\u8BC4\uFF0C\u4E0D\u7B49\u4E8E\u5BA1\u7F8E\u901A\u8FC7\uFF09`);
+  if (result.direction) lines.push(`\u65B9\u5411 ${result.direction.directionId ?? "\u2014"} \xB7 \u786E\u8BA4\u6765\u6E90 ${result.direction.confirmedVia ?? "\u672A\u786E\u8BA4"}`);
+  if (result.verdict === "pass") lines.push("\u672C\u56DE\u6267\u53EA\u4EE3\u8868\u786E\u5B9A\u6027\u95E8\u7981\u901A\u8FC7\uFF1B\u5BA1\u7F8E\u4F18\u79C0\u4ECD\u9700\u8BFB\u56FE\u4E0E\u7528\u6237\u8BC4\u5BA1\u3002");
+  return lines.join("\n");
+}
+function readGateReceipt(cwd, pageId) {
+  const file = join21(projectDir(cwd), "audit", "gate", `${pageId}.json`);
+  if (!existsSync13(file)) return null;
+  try {
+    return JSON.parse(readFileSync16(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+function gateReceiptStale(cwd, pageId, receipt) {
+  const html = readPageHtml(cwd, pageId);
+  if (html === null) return true;
+  return sha256(html) !== receipt.pageSha256;
+}
+
+// src/audit/drift.ts
+import { createHash as createHash6 } from "node:crypto";
+import { existsSync as existsSync15 } from "node:fs";
+import { join as join23 } from "node:path";
+
+// src/design/components.ts
+import { existsSync as existsSync14, readFileSync as readFileSync17 } from "node:fs";
+import { join as join22 } from "node:path";
+function loadComponentContract() {
+  const file = join22(designDir(), "components", "contract.json");
+  if (!existsSync14(file)) {
+    throw new Error("\u7EC4\u4EF6\u5951\u7EA6\u4EA7\u7269\u7F3A\u5931\uFF08dist/design/components/contract.json\uFF09\uFF0C\u8BF7\u5148\u8FD0\u884C npm run build\u3002");
+  }
+  const parsed = JSON.parse(readFileSync17(file, "utf8"));
+  if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.components)) {
+    throw new Error("\u7EC4\u4EF6\u5951\u7EA6\u4EA7\u7269\u683C\u5F0F\u65E0\u6548\uFF08schemaVersion \u5FC5\u987B\u4E3A 1 \u4E14\u542B components \u6570\u7EC4\uFF09\u3002");
+  }
+  return parsed;
+}
+
+// src/audit/drift.ts
+var BROWSER_SURFACES = [
+  "::selection",
+  "caret-color",
+  "scrollbar-color",
+  "scrollbar-width",
+  "::-webkit-scrollbar-thumb",
+  "text-underline-offset",
+  "tabular-nums"
+];
+function hash(text3) {
+  return createHash6("sha1").update(text3).digest("hex").slice(0, 12);
+}
+function collectUsedStates(componentsCss) {
+  let contract;
+  try {
+    contract = loadComponentContract();
+  } catch {
+    return [];
+  }
+  const selectors = selectorTexts(componentsCss);
+  return contract.components.map((component) => {
+    const owned = component.classes.filter(Boolean);
+    const states = [];
+    for (const state2 of component.states) {
+      if (state2 === "default") continue;
+      const markers = STATE_MARKERS[state2];
+      if (!markers) continue;
+      const found = selectors.some((selector) => {
+        if (!owned.some((c) => selector.includes(`.${c}`))) return false;
+        return markers.some((marker) => selector.includes(marker));
+      });
+      if (found) states.push(state2);
+    }
+    return { component: component.id, states: states.sort() };
+  });
+}
+var PAGE_STATE_MARKERS = [
+  { marker: 'aria-busy="true"', state: "loading" },
+  { marker: 'aria-invalid="true"', state: "error" },
+  { marker: 'aria-disabled="true"', state: "disabled" },
+  { marker: 'aria-checked="true"', state: "checked" },
+  { marker: 'aria-selected="true"', state: "selected" },
+  { marker: 'aria-expanded="true"', state: "expanded" },
+  { marker: "aria-current=", state: "current" },
+  { marker: 'role="alert"', state: "alert" },
+  { marker: 'role="status"', state: "status" },
+  { marker: "--success", state: "success" },
+  { marker: "--danger", state: "danger" }
+];
+function collectPageStates(htmls) {
+  const out = /* @__PURE__ */ new Set();
+  for (const html of htmls) {
+    for (const { marker, state: state2 } of PAGE_STATE_MARKERS) {
+      if (html.includes(marker)) out.add(state2);
+    }
+  }
+  return [...out].sort();
+}
+function collectBrowserSurfaces(componentsCss) {
+  return BROWSER_SURFACES.filter((marker) => componentsCss.includes(marker));
+}
+function snapshotDir(cwd) {
+  return join23(cwd, ".tianshu-canvas", "audit");
+}
+function buildSnapshot(input2) {
+  const vars = /* @__PURE__ */ new Set();
+  const usedVars = /* @__PURE__ */ new Set();
+  const classes = /* @__PURE__ */ new Set();
+  const icons = /* @__PURE__ */ new Set();
+  for (const html of input2.htmls) {
+    const usage2 = collectUsage(html, input2.manifest);
+    usage2.vars.forEach((v2) => vars.add(v2));
+    usage2.vars.forEach((v2) => usedVars.add(v2));
+    usage2.classes.forEach((c) => classes.add(c));
+    for (const m of html.matchAll(/data-icon\s*=\s*"([^"]+)"/g)) icons.add(m[1]);
+  }
+  return {
+    schemaVersion: 2,
+    styleId: input2.styleId,
+    vars: [...input2.manifest?.vars ?? [...vars]].sort(),
+    declaredClasses: [...input2.manifest?.componentClasses ?? [...classes]].sort(),
+    usedVars: [...usedVars].sort(),
+    classes: [...classes].sort(),
+    icons: [...icons].sort(),
+    modes: input2.modes ?? input2.htmls.map(() => null),
+    usedStates: collectUsedStates(input2.componentsCss),
+    browserSurfaces: collectBrowserSurfaces(input2.componentsCss),
+    pageStates: collectPageStates(input2.htmls),
+    hashes: { tokens: hash(input2.tokensCss), components: hash(input2.componentsCss) }
+  };
+}
+function flattenStates(entries) {
+  const out = /* @__PURE__ */ new Set();
+  for (const entry of entries) for (const state2 of entry.states) out.add(`${entry.component}:${state2}`);
+  return out;
+}
+function diffSnapshots(before, after) {
+  const diff = (a2, b2) => {
+    const set = new Set(b2);
+    return a2.filter((x2) => !set.has(x2));
+  };
+  const added = [...diff([...after.vars, ...after.classes, ...after.icons], [...before.vars, ...before.classes, ...before.icons])];
+  const removed = [...diff([...before.vars, ...before.classes, ...before.icons], [...after.vars, ...after.classes, ...after.icons])];
+  const declared = /* @__PURE__ */ new Set([...after.vars, ...after.declaredClasses]);
+  const statesBefore = flattenStates(before.usedStates ?? []);
+  const statesAfter = flattenStates(after.usedStates ?? []);
+  return {
+    styleChanged: before.styleId !== after.styleId,
+    added: added.sort(),
+    removed: removed.sort(),
+    unused: after.vars.filter((v2) => !new Set(after.usedVars).has(v2)),
+    unknown: [.../* @__PURE__ */ new Set([...after.usedVars, ...after.classes])].filter((x2) => !declared.has(x2)).sort(),
+    tokensChanged: before.hashes.tokens !== after.hashes.tokens,
+    componentsChanged: before.hashes.components !== after.hashes.components,
+    modesChanged: JSON.stringify(before.modes ?? []) !== JSON.stringify(after.modes ?? []),
+    modesBefore: before.modes ?? [],
+    modesAfter: after.modes ?? [],
+    statesAdded: [...statesAfter].filter((x2) => !statesBefore.has(x2)).sort(),
+    statesRemoved: [...statesBefore].filter((x2) => !statesAfter.has(x2)).sort(),
+    surfacesAdded: [...after.browserSurfaces ?? []].filter((x2) => !(before.browserSurfaces ?? []).includes(x2)).sort(),
+    surfacesRemoved: [...before.browserSurfaces ?? []].filter((x2) => !(after.browserSurfaces ?? []).includes(x2)).sort(),
+    pageStatesAdded: [...after.pageStates ?? []].filter((x2) => !(before.pageStates ?? []).includes(x2)).sort(),
+    pageStatesRemoved: [...before.pageStates ?? []].filter((x2) => !(after.pageStates ?? []).includes(x2)).sort(),
+    upgradedFromV1: before.upgradedFromV1 === true
+  };
+}
+function readSnapshot(cwd, file) {
+  if (!existsSync15(file)) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(readTextInWorkspace(cwd, file, "\u8BBE\u8BA1\u5FEB\u7167"));
+  } catch (err) {
+    throw new InvalidInputError(`\u8BBE\u8BA1\u5FEB\u7167\u635F\u574F\uFF0C\u65E0\u6CD5\u6BD4\u8F83\u6F02\u79FB\uFF1A${file}\uFF08${err.message}\uFF09\u3002\u5220\u9664\u8BE5\u6587\u4EF6\u53EF\u91CD\u65B0\u5EFA\u7ACB\u57FA\u7EBF\uFF0C\u4F46\u4F1A\u4E22\u5931\u4E0A\u4E00\u6B21\u7684\u6F02\u79FB\u57FA\u7EBF\u3002`);
+  }
+  const isV1 = parsed.schemaVersion === 1;
+  return {
+    schemaVersion: 2,
+    styleId: parsed.styleId ?? null,
+    vars: parsed.vars ?? [],
+    declaredClasses: parsed.declaredClasses ?? [],
+    usedVars: parsed.usedVars ?? [],
+    classes: parsed.classes ?? [],
+    icons: parsed.icons ?? [],
+    modes: parsed.modes ?? [],
+    usedStates: parsed.usedStates ?? [],
+    browserSurfaces: parsed.browserSurfaces ?? [],
+    pageStates: parsed.pageStates ?? [],
+    hashes: parsed.hashes ?? { tokens: "", components: "" },
+    // 旧快照标记放在快照对象之外会丢失，这里用只读附加字段随对象带出。
+    ...isV1 ? { upgradedFromV1: true } : {}
+  };
+}
+function writeSnapshot(cwd, file, snapshot) {
+  writeFileInWorkspace(cwd, file, JSON.stringify(snapshot, null, 2).replace(/\r\n/g, "\n") + "\n", "\u8BBE\u8BA1\u5FEB\u7167");
+}
+var MAX_LIST = 12;
+var listOf = (items) => items.slice(0, MAX_LIST).join("\u3001") + (items.length > MAX_LIST ? " \u2026" : "");
+function modeLabel(modes) {
+  if (modes.length === 0) return "\u672A\u58F0\u660E";
+  return modes.map((m) => m ?? "\u672A\u58F0\u660E").join(" / ");
+}
+function formatDriftReport(result, before, after) {
+  const lines = [`\u8BBE\u8BA1\u6F02\u79FB\uFF1A${before} \u2192 ${after}`];
+  const head = [
+    `\u98CE\u683C\uFF1A${result.styleChanged ? "\u5DF2\u66F4\u6362" : "\u672A\u53D8"}`,
+    `token\uFF1A${result.tokensChanged ? "\u5DF2\u53D8" : "\u672A\u53D8"}`,
+    `\u7EC4\u4EF6\uFF1A${result.componentsChanged ? "\u5DF2\u53D8" : "\u672A\u53D8"}`
+  ];
+  if (result.modesChanged) head.push(`\u6A21\u5F0F\uFF1A${modeLabel(result.modesBefore)} \u2192 ${modeLabel(result.modesAfter)}`);
+  if (result.surfacesAdded.length || result.surfacesRemoved.length) {
+    head.push(`\u6D4F\u89C8\u5668\u8868\u9762\uFF1A+${result.surfacesAdded.length}/-${result.surfacesRemoved.length}`);
+  }
+  lines.push(head.join(" \xB7 "));
+  if (result.upgradedFromV1) lines.push("\u57FA\u7EBF\u6765\u81EA\u65E7\u7248\u5FEB\u7167\uFF0C\u5DF2\u8865\u9F50\u65B0\u5B57\u6BB5\u540E\u6BD4\u8F83\u3002");
+  if (result.unknown.length) lines.push(`\u8D8A\u754C ${result.unknown.length} \u9879\uFF08\u9875\u9762\u7528\u4E86\u4F46\u672A\u58F0\u660E\uFF09\uFF1A${listOf(result.unknown)}`);
+  if (result.unused.length) lines.push(`\u672A\u4F7F\u7528 ${result.unused.length} \u9879\uFF1A${listOf(result.unused)}`);
+  if (result.removed.length) lines.push(`\u79FB\u9664 ${result.removed.length} \u9879\uFF1A${listOf(result.removed)}`);
+  if (result.added.length) lines.push(`\u65B0\u589E ${result.added.length} \u9879\uFF1A${listOf(result.added)}`);
+  if (result.statesRemoved.length) lines.push(`\u4E22\u5931\u7684\u7EC4\u4EF6\u72B6\u6001 ${result.statesRemoved.length} \u9879\uFF1A${listOf(result.statesRemoved)}`);
+  if (result.statesAdded.length) lines.push(`\u65B0\u589E\u7684\u7EC4\u4EF6\u72B6\u6001 ${result.statesAdded.length} \u9879\uFF1A${listOf(result.statesAdded)}`);
+  if (result.surfacesAdded.length) lines.push(`\u65B0\u589E\u7684\u6D4F\u89C8\u5668\u8868\u9762\uFF1A${listOf(result.surfacesAdded)}`);
+  if (result.surfacesRemoved.length) lines.push(`\u4E22\u5931\u7684\u6D4F\u89C8\u5668\u8868\u9762\uFF1A${listOf(result.surfacesRemoved)}`);
+  if (result.pageStatesAdded.length) lines.push(`\u9875\u9762\u65B0\u589E\u7684\u72B6\u6001\uFF1A${listOf(result.pageStatesAdded)}`);
+  if (result.pageStatesRemoved.length) lines.push(`\u9875\u9762\u4E0D\u518D\u4F7F\u7528\u7684\u72B6\u6001\uFF1A${listOf(result.pageStatesRemoved)}`);
+  const nothing = !result.added.length && !result.removed.length && !result.unknown.length && !result.unused.length && !result.tokensChanged && !result.componentsChanged && !result.styleChanged && !result.modesChanged && !result.statesAdded.length && !result.statesRemoved.length && !result.surfacesAdded.length && !result.surfacesRemoved.length && !result.pageStatesAdded.length && !result.pageStatesRemoved.length;
+  if (nothing) lines.push("\u672A\u68C0\u6D4B\u5230\u6F02\u79FB\u3002");
+  return lines.join("\n");
+}
+
 // src/audit/ux.ts
-import { existsSync as existsSync15, readFileSync as readFileSync17 } from "node:fs";
-import { join as join22, resolve as resolve12 } from "node:path";
-import { createHash as createHash6, randomBytes as randomBytes5 } from "node:crypto";
-var sha256 = (value) => createHash6("sha256").update(value).digest("hex");
+import { existsSync as existsSync16, readFileSync as readFileSync18 } from "node:fs";
+import { join as join24, resolve as resolve12 } from "node:path";
+import { createHash as createHash7, randomBytes as randomBytes5 } from "node:crypto";
+var sha2562 = (value) => createHash7("sha256").update(value).digest("hex");
 var cachedRubric = null;
 function loadRubric() {
   if (cachedRubric) return cachedRubric;
-  const file = join22(designDir(), "rubrics", "ux-review.json");
-  if (!existsSync15(file)) {
+  const file = join24(designDir(), "rubrics", "ux-review.json");
+  if (!existsSync16(file)) {
     throw new Error("\u8BC4\u5BA1\u91CF\u8868\u7F3A\u5931\uFF08dist/design/rubrics/ux-review.json\uFF09\uFF0C\u8BF7\u5148\u8FD0\u884C npm run build\u3002");
   }
-  cachedRubric = JSON.parse(readFileSync17(file, "utf8"));
+  cachedRubric = JSON.parse(readFileSync18(file, "utf8"));
   return cachedRubric;
 }
 function uxRoot(cwd) {
-  return join22(projectDir(cwd), "audit", "ux");
+  return join24(projectDir(cwd), "audit", "ux");
 }
 function sessionDir(cwd, reviewId) {
-  const dir = join22(uxRoot(cwd), reviewId);
+  const dir = join24(uxRoot(cwd), reviewId);
   assertInsideWorkspace(cwd, dir, "\u8BC4\u5BA1\u76EE\u5F55");
   return dir;
 }
 function sessionFile(cwd, reviewId) {
-  return join22(sessionDir(cwd, reviewId), "session.json");
+  return join24(sessionDir(cwd, reviewId), "session.json");
 }
 function assessmentFile(cwd, reviewId) {
-  return join22(sessionDir(cwd, reviewId), "a.json");
+  return join24(sessionDir(cwd, reviewId), "a.json");
 }
 function findingsFile(cwd, reviewId) {
-  return join22(sessionDir(cwd, reviewId), "b.json");
+  return join24(sessionDir(cwd, reviewId), "b.json");
 }
 function evidenceFile(cwd, reviewId) {
-  return join22(sessionDir(cwd, reviewId), "evidence.json");
+  return join24(sessionDir(cwd, reviewId), "evidence.json");
 }
 function readSession(cwd, reviewId) {
   assertSafeId(reviewId);
   const file = sessionFile(cwd, reviewId);
-  if (!existsSync15(file)) throw new InvalidInputError(`\u8BC4\u5BA1\u4F1A\u8BDD\u4E0D\u5B58\u5728\uFF1A${reviewId}\u3002\u5148\u7528 canvas_audit\uFF08action=ux, phase=a, page_id=<id>\uFF09\u5F00\u59CB\u4E00\u8F6E\u8BC4\u5BA1\u3002`);
-  const parsed = JSON.parse(readFileSync17(file, "utf8"));
+  if (!existsSync16(file)) throw new InvalidInputError(`\u8BC4\u5BA1\u4F1A\u8BDD\u4E0D\u5B58\u5728\uFF1A${reviewId}\u3002\u5148\u7528 canvas_audit\uFF08action=ux, phase=a, page_id=<id>\uFF09\u5F00\u59CB\u4E00\u8F6E\u8BC4\u5BA1\u3002`);
+  const parsed = JSON.parse(readFileSync18(file, "utf8"));
   if (parsed.schema !== 2) {
     throw new InvalidInputError(`\u8BC4\u5BA1\u4F1A\u8BDD ${reviewId} \u662F\u65E7\u7248\u683C\u5F0F\uFF08schema=${String(parsed.schema)}\uFF09\uFF0C\u6CA1\u6709\u9875\u9762\u7248\u672C\u7ED1\u5B9A\uFF0C\u4E0D\u80FD\u7528\u4F5C\u4EA4\u4ED8\u8BC1\u636E\u3002\u8BF7\u91CD\u65B0 phase=a \u5F00\u59CB\u4E00\u8F6E\u8BC4\u5BA1\u3002`);
   }
@@ -71494,7 +72048,7 @@ function uxRecordA(cwd, reviewId, assessment) {
   if (errors.length) throw new InvalidInputError(`A \u9636\u6BB5\u7ED3\u8BBA\u4E0D\u5408\u683C\uFF1A
 - ${errors.join("\n- ")}`);
   const file = assessmentFile(cwd, reviewId);
-  if (existsSync15(file)) {
+  if (existsSync16(file)) {
     throw new InvalidInputError(
       `A \u9636\u6BB5\u7ED3\u8BBA\u5DF2\u8BB0\u5F55\u4E14\u4E0D\u53EF\u8986\u76D6\uFF1A${reviewId}\u3002\u82E5\u9875\u9762\u5DF2\u6539\u52A8\u6216\u9700\u8981\u91CD\u65B0\u8BC4\u5BA1\uFF0C\u8BF7\u91CD\u65B0 phase=a \u5F00\u65B0\u4E00\u8F6E\uFF08\u65B0\u7684 review_id\uFF09\u3002`
     );
@@ -71502,26 +72056,26 @@ function uxRecordA(cwd, reviewId, assessment) {
   writeFileInWorkspace(
     cwd,
     file,
-    JSON.stringify({ ...assessment, sessionSha256: sha256(JSON.stringify(session)), sourceSha256: session.sourceSha256, recordedAt: (/* @__PURE__ */ new Date()).toISOString() }, null, 2) + "\n"
+    JSON.stringify({ ...assessment, sessionSha256: sha2562(JSON.stringify(session)), sourceSha256: session.sourceSha256, recordedAt: (/* @__PURE__ */ new Date()).toISOString() }, null, 2) + "\n"
   );
   const naCount = assessment.heuristics.filter((h) => h.score === "n/a").length;
   return { file, naCount };
 }
 function readAssessment(cwd, reviewId) {
   const file = assessmentFile(cwd, reviewId);
-  if (!existsSync15(file)) {
+  if (!existsSync16(file)) {
     throw new InvalidInputError(
       `\u8FDB\u884C B \u9636\u6BB5\u4E4B\u524D\u5FC5\u987B\u5148\u5B8C\u6210 A\uFF1A${reviewId} \u8FD8\u6CA1\u6709 a.json\u3002\u5148 phase=a \u62FF\u6A21\u677F\u4E0E\u622A\u56FE\uFF0C\u8BFB\u56FE\u540E\u518D\u7528 phase=a \u56DE\u586B a_assessment\u3002`
     );
   }
-  return JSON.parse(readFileSync17(file, "utf8"));
+  return JSON.parse(readFileSync18(file, "utf8"));
 }
 async function uxRunB(cwd, reviewId, deps) {
   const session = readSession(cwd, reviewId);
   readAssessment(cwd, reviewId);
   const html = readPageHtml(cwd, session.pageId);
   if (html === null) throw new InvalidInputError(`\u9875\u9762 HTML \u4E0D\u5B58\u5728\uFF1A${session.pageId}`);
-  const htmlSha = sha256(html);
+  const htmlSha = sha2562(html);
   if (htmlSha !== session.sourceSha256) {
     throw new InvalidInputError(
       `\u9875\u9762\u5728 A \u9636\u6BB5\u622A\u56FE\u4E4B\u540E\u5DF2\u88AB\u4FEE\u6539\uFF08\u5F53\u524D ${htmlSha.slice(0, 12)}\uFF0C\u4F1A\u8BDD ${session.sourceSha256.slice(0, 12)}\uFF09\u3002B \u9636\u6BB5\u4E0D\u80FD\u62FF\u65E7\u622A\u56FE\u5F53\u8BC1\u636E\uFF1B\u8BF7\u91CD\u65B0 phase=a \u5F00\u59CB\u65B0\u4E00\u8F6E\u8BC4\u5BA1\u3002`
@@ -71541,7 +72095,7 @@ async function uxRunB(cwd, reviewId, deps) {
     auditQuality(deps.browser, url, { mode: session.mode ?? null })
   ]);
   const evidenceFileAbs = evidenceFile(cwd, reviewId);
-  const evidence = existsSync15(evidenceFileAbs) ? JSON.parse(readFileSync17(evidenceFileAbs, "utf8")) : { issues: [], limitations: [] };
+  const evidence = existsSync16(evidenceFileAbs) ? JSON.parse(readFileSync18(evidenceFileAbs, "utf8")) : { issues: [], limitations: [] };
   const findings = {
     contract: {
       score: contract.score,
@@ -71556,16 +72110,16 @@ async function uxRunB(cwd, reviewId, deps) {
     review: { issues: evidence.issues, limitations: evidence.limitations },
     ranAt: (/* @__PURE__ */ new Date()).toISOString()
   };
-  const aBytes = readFileSync17(assessmentFile(cwd, reviewId));
+  const aBytes = readFileSync18(assessmentFile(cwd, reviewId));
   writeFileInWorkspace(
     cwd,
     findingsFile(cwd, reviewId),
     JSON.stringify({
       ...findings,
       pageSha256: htmlSha,
-      aSha256: sha256(aBytes),
+      aSha256: sha2562(aBytes),
       aSessionSha256: readAssessment(cwd, reviewId).sessionSha256 ?? null,
-      sessionSha256: sha256(JSON.stringify(session)),
+      sessionSha256: sha2562(JSON.stringify(session)),
       styleId
     }, null, 2) + "\n"
   );
@@ -71615,13 +72169,13 @@ function uxSynthesize(cwd, reviewId) {
   const rubric = loadRubric();
   const assessment = readAssessment(cwd, reviewId);
   const bFile = findingsFile(cwd, reviewId);
-  if (!existsSync15(bFile)) throw new InvalidInputError(`\u7F3A\u5C11 b.json\uFF1A\u5148\u8FD0\u884C phase=b\uFF08${reviewId}\uFF09\u3002`);
-  const findings = JSON.parse(readFileSync17(bFile, "utf8"));
+  if (!existsSync16(bFile)) throw new InvalidInputError(`\u7F3A\u5C11 b.json\uFF1A\u5148\u8FD0\u884C phase=b\uFF08${reviewId}\uFF09\u3002`);
+  const findings = JSON.parse(readFileSync18(bFile, "utf8"));
   const html = readPageHtml(cwd, session.pageId);
   if (html === null) throw new InvalidInputError(`\u9875\u9762 HTML \u4E0D\u5B58\u5728\uFF1A${session.pageId}`);
-  const currentSha = sha256(html);
-  const aSha = sha256(readFileSync17(assessmentFile(cwd, reviewId)));
-  const sessionSha = sha256(JSON.stringify(session));
+  const currentSha = sha2562(html);
+  const aSha = sha2562(readFileSync18(assessmentFile(cwd, reviewId)));
+  const sessionSha = sha2562(JSON.stringify(session));
   if (currentSha !== session.sourceSha256) {
     throw new InvalidInputError(`\u9875\u9762\u5728\u8BC4\u5BA1\u4E4B\u540E\u88AB\u4FEE\u6539\uFF08\u5F53\u524D ${currentSha.slice(0, 12)}\uFF0C\u4F1A\u8BDD ${session.sourceSha256.slice(0, 12)}\uFF09\u3002\u8BF7\u91CD\u65B0 phase=a \u5F00\u65B0\u4E00\u8F6E\u8BC4\u5BA1\uFF0C\u4E0D\u8981\u7528\u65E7\u8BC4\u5BA1\u4EA4\u5DEE\u3002`);
   }
@@ -71716,7 +72270,7 @@ function uxSynthesize(cwd, reviewId) {
   for (const item of findings.review.limitations) lines.push(`- ${item}`);
   lines.push("");
   const report = lines.join("\n");
-  const file = join22(sessionDir(cwd, reviewId), "ux.json");
+  const file = join24(sessionDir(cwd, reviewId), "ux.json");
   const payload = {
     schema: 2,
     reviewId,
@@ -71751,242 +72305,14 @@ function uxSynthesize(cwd, reviewId) {
 \u5DF2\u843D\u76D8\uFF1A${file}`, file, warnings };
 }
 
-// src/audit/motion.ts
-import { join as join23 } from "node:path";
-var DEFAULT_FRAMES = 7;
-var MIN_FRAMES = 3;
-var MAX_FRAMES = 15;
-var VIEWPORT = { width: 1e3, height: 760 };
-var MOTION_THRESHOLDS = {
-  /** 首帧/末帧跳变：变化比例超过它就算没有过渡。 */
-  jump: 0.02,
-  /** 中间跳帧：单帧变化超过它，且超过相邻帧的倍数。 */
-  midStep: 0.08,
-  midStepRatio: 4,
-  /** 中间被裁切：中间帧超过它而首末帧低于 clippedEdge。 */
-  clippedMid: 0.02,
-  clippedEdge: 0.01,
-  /** reduced-motion 判定：位移跨度 ≥ 基线跨度的这个比例即视为没减少。 */
-  reducedSpanShare: 0.9,
-  /** 基线跨度太小（px）时不做 reduced 比较。 */
-  minSpanPx: 4,
-  /** 基线时长低于此值时不做 reduced 比较。 */
-  minDurationMs: 100
-};
-function analyzeMotion(normal, reduced) {
-  const findings = [];
-  const frames = normal.frames;
-  if (frames.length < 3) return findings;
-  const ratios = frames.map((f) => f.changeRatio);
-  const last2 = ratios[ratios.length - 1] ?? 0;
-  const first2 = ratios[1] ?? 0;
-  const deltas = ratios.slice(1).map((value, index) => value - (ratios[index] ?? 0));
-  if (first2 >= MOTION_THRESHOLDS.jump && deltas.slice(1).every((d) => d < MOTION_THRESHOLDS.jump)) {
-    findings.push({
-      kind: "start-jump",
-      severity: "warning",
-      message: `\u9996\u5E27\u5C31\u5B8C\u6210 ${(first2 * 100).toFixed(1)}% \u7684\u53D8\u5316\u4E14\u540E\u7EED\u51E0\u4E4E\u4E0D\u52A8\uFF1A\u52A8\u753B\u5F88\u53EF\u80FD\u4ECE\u5DF2\u53D8\u5316\u7684\u72B6\u6001\u5F00\u59CB\uFF0C\u6CA1\u6709\u5165\u573A\u8FC7\u7A0B`
-    });
-  }
-  const lastDelta = deltas[deltas.length - 1] ?? 0;
-  const prevDelta = deltas[deltas.length - 2] ?? 0;
-  if (lastDelta >= MOTION_THRESHOLDS.jump && lastDelta >= prevDelta * 2) {
-    findings.push({
-      kind: "end-jump",
-      severity: "warning",
-      message: `\u672B\u5E27\u589E\u91CF ${(lastDelta * 100).toFixed(1)}%\uFF08\u524D\u4E00\u5E27 ${(prevDelta * 100).toFixed(1)}%\uFF09\uFF1A\u52A8\u753B\u7ED3\u675F\u65F6\u8DF3\u53D8\uFF0C\u6CA1\u6709\u6536\u655B`
-    });
-  }
-  for (let i = 1; i < deltas.length - 1; i++) {
-    const current = deltas[i] ?? 0;
-    const prev = deltas[i - 1] ?? 0;
-    const next = deltas[i + 1] ?? 0;
-    const neighbour = Math.max(prev, next) || 1e-6;
-    if (current >= MOTION_THRESHOLDS.midStep && current >= neighbour * MOTION_THRESHOLDS.midStepRatio) {
-      findings.push({
-        kind: "mid-step",
-        severity: "warning",
-        message: `\u7B2C ${i + 1} \u5E27\u5355\u5E27\u53D8\u5316 ${(current * 100).toFixed(1)}%\uFF08\u76F8\u90BB\u5E27 ${(prev * 100).toFixed(1)}% / ${(next * 100).toFixed(1)}%\uFF09\uFF1A\u4E2D\u95F4\u5B58\u5728\u8DF3\u5E27`
-      });
-      break;
-    }
-  }
-  const mids = ratios.slice(1, -1);
-  const maxMid = mids.length ? Math.max(...mids) : 0;
-  if (maxMid >= MOTION_THRESHOLDS.clippedMid && first2 < MOTION_THRESHOLDS.clippedEdge && last2 < MOTION_THRESHOLDS.clippedEdge) {
-    findings.push({
-      kind: "clipped-midway",
-      severity: "warning",
-      message: `\u4E2D\u95F4\u5E27\u53D8\u5316 ${(maxMid * 100).toFixed(1)}% \u800C\u9996\u672B\u5E27\u90FD\u4F4E\u4E8E ${(MOTION_THRESHOLDS.clippedEdge * 100).toFixed(0)}%\uFF1A\u8FC7\u6E21\u4E2D\u5185\u5BB9\u88AB\u88C1\u5207\u6216\u4E34\u65F6\u6D88\u5931`
-    });
-  }
-  if (reduced && reduced.frames.length >= 3) {
-    const spanOf = (list) => Math.max(0, ...list.map((f) => f.span));
-    const normalSpan = spanOf(normal.frames);
-    const reducedSpan = spanOf(reduced.frames);
-    if (normal.durationMs >= MOTION_THRESHOLDS.minDurationMs && normalSpan >= MOTION_THRESHOLDS.minSpanPx) {
-      if (reducedSpan >= normalSpan * MOTION_THRESHOLDS.reducedSpanShare) {
-        findings.push({
-          kind: "reduced-motion-ignored",
-          severity: "warning",
-          message: `\u51CF\u5C11\u52A8\u6548\u4E0B\u4F4D\u79FB\u8DE8\u5EA6\u4ECD\u6709 ${reducedSpan.toFixed(0)}px\uFF08\u57FA\u7EBF ${normalSpan.toFixed(0)}px\uFF0C${(reducedSpan / Math.max(1, normalSpan) * 100).toFixed(0)}%\uFF09\uFF1A\u5E94\u51CF\u5C11\u7A7A\u95F4\u4F4D\u79FB\uFF0C\u800C\u4E0D\u662F\u53EA\u7F29\u77ED\u65F6\u957F`
-        });
-      }
-    }
-  }
-  return findings;
-}
-var LIMITATIONS = [
-  "\u91C7\u6837\u5E27\u6570\u56FA\u5B9A\uFF0C\u53EA\u8BC1\u660E\u8FD9\u4E9B\u5E27\u4E0A\u7684\u53D8\u5316\uFF0C\u4E0D\u8BC1\u660E\u52A8\u753B\u5E73\u6ED1\u3002",
-  "\u622A\u56FE\u672C\u8EAB\u6709 30\u201380ms \u5F00\u9500\uFF0CelapsedMs \u662F\u5B9E\u6D4B\u503C\u4E0D\u662F\u6807\u79F0\u65F6\u957F\u3002",
-  "\u53EA\u6D4B\u4E86\u4E00\u4E2A\u9009\u62E9\u5668\u7684\u4E00\u6B21\u70B9\u51FB\uFF1B\u952E\u76D8\u6B65\u9AA4\u3001\u591A\u6B65\u4EA4\u4E92\u3001\u8FDE\u7EED\u624B\u52BF\u672A\u8986\u76D6\u3002",
-  "prefers-reduced-motion \u53EA\u5728 Chromium \u4E0A\u6A21\u62DF\uFF0CSafari / Firefox \u7684\u5DEE\u5F02\u672A\u6D4B\u3002",
-  "\u5BA2\u89C2\u50CF\u7D20\u5DEE\u4E0D\u80FD\u5224\u65AD\u52A8\u6548\u662F\u5426\u6070\u5F53\uFF0C\u53EA\u5224\u65AD\u5B83\u300C\u6709\u6CA1\u6709\u8DD1\u6210\u8FD9\u4E2A\u6837\u5B50\u300D\u3002"
-];
-function viewerHtml(label, selector, frameFiles) {
-  const images = frameFiles.map((file) => `'${file}'`).join(",");
-  return `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>\u52A8\u6548\u6293\u5E27 \xB7 ${label}</title>
-<style>
-body{margin:0;background:#18181b;color:#e4e4e7;font:13px/1.6 ui-sans-serif,system-ui}
-header{padding:12px 16px;border-bottom:1px solid #3f3f46;display:flex;gap:16px;align-items:center}
-code{background:#27272a;padding:2px 6px;border-radius:4px}
-main{padding:16px;display:flex;flex-direction:column;gap:12px}
-img{max-width:100%;border:1px solid #3f3f46;border-radius:6px;background:#000}
-input[type=range]{width:100%}
-</style></head><body>
-<header><strong>\u52A8\u6548\u6293\u5E27</strong><span>${label}</span><code>${selector}</code><span id="pos">0 / ${frameFiles.length - 1}</span></header>
-<main><img id="frame" src="${frameFiles[0]}" alt="frame"><input id="slider" type="range" min="0" max="${frameFiles.length - 1}" value="0"></main>
-<script>
-const files=[${images}];const img=document.getElementById('frame');const slider=document.getElementById('slider');const pos=document.getElementById('pos');
-slider.addEventListener('input',()=>{const i=Number(slider.value);img.src=files[i];pos.textContent=i+' / '+(files.length-1)});
-</script></body></html>
-`;
-}
-async function captureMotion(browser, url, opts, write2, label) {
-  const frames = Math.max(MIN_FRAMES, Math.min(MAX_FRAMES, opts.frames ?? DEFAULT_FRAMES));
-  const windowMs = Math.max(200, opts.windowMs ?? 700);
-  const page = await browser.newPage();
-  try {
-    await page.setViewport({ ...VIEWPORT, deviceScaleFactor: 1 });
-    if (opts.reducedMotion) {
-      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-    } else {
-      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
-    }
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 3e4 });
-    await page.waitForSelector("body", { timeout: 1e4 });
-    await new Promise((r) => setTimeout(r, 300));
-    const clip = opts.region ? await page.evaluate(
-      `(() => {
-             const el = document.querySelector(${JSON.stringify(opts.region)})
-             if (!el) return null
-             const r = el.getBoundingClientRect()
-             return { x: Math.max(0, Math.floor(r.x)), y: Math.max(0, Math.floor(r.y)), width: Math.max(1, Math.floor(r.width)), height: Math.max(1, Math.floor(r.height)) }
-           })()`
-    ) : { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height };
-    if (!clip) throw new InvalidInputError(`\u627E\u4E0D\u5230\u52A8\u6548\u533A\u57DF\u9009\u62E9\u5668\uFF1A${opts.region}`);
-    const shots = [];
-    const started = Date.now();
-    const first2 = await page.screenshot({ clip, encoding: "binary" });
-    shots.push({ buffer: Buffer.from(first2), elapsedMs: 0 });
-    const triggered = await page.evaluate(
-      `(() => {
-         const el = document.querySelector(${JSON.stringify(opts.selector)})
-         if (!el) return false
-         if (typeof el.click === 'function') el.click()
-         else el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-         return true
-       })()`
-    );
-    if (!triggered) throw new InvalidInputError(`\u627E\u4E0D\u5230\u52A8\u6548\u89E6\u53D1\u9009\u62E9\u5668\uFF1A${opts.selector}`);
-    const step = windowMs / (frames - 1);
-    for (let i = 1; i < frames; i++) {
-      const target = i * step;
-      const now2 = Date.now() - started;
-      if (target > now2) await new Promise((r) => setTimeout(r, target - now2));
-      if (opts.settleMs) await new Promise((r) => setTimeout(r, opts.settleMs));
-      const buffer = await page.screenshot({ clip, encoding: "binary" });
-      shots.push({ buffer: Buffer.from(buffer), elapsedMs: Date.now() - started });
-    }
-    const images = shots.map((shot) => decodePng(shot.buffer));
-    const base = images[0];
-    const frameFiles = [];
-    const frameResults = [];
-    images.forEach((image, index) => {
-      const name = `frame-${String(index).padStart(2, "0")}.png`;
-      const path14 = join23(write2.dir, name);
-      write2.save(path14, index === 0 ? shots[index].buffer : encodeImage(image));
-      frameFiles.push(name);
-      const diff = index === 0 ? { ratio: 0, bbox: null } : diffPng(base, image, { threshold: 8 });
-      const bbox = diff.bbox ?? null;
-      const span = bbox ? Math.max(bbox.width, bbox.height) : 0;
-      frameResults.push({ index, elapsedMs: shots[index].elapsedMs, changeRatio: diff.ratio, bbox, span, path: path14 });
-    });
-    const thumbs = images.map((image) => scaleImage(image, Math.max(1, Math.floor(image.width / 3)), Math.max(1, Math.floor(image.height / 3))));
-    const strip = tileImages(thumbs, 3, 6);
-    const filmstripPath = join23(write2.dir, "filmstrip.png");
-    write2.save(filmstripPath, encodeImage(strip));
-    const viewerPath = join23(write2.dir, "index.html");
-    write2.save(viewerPath, viewerHtml(label, opts.selector, frameFiles));
-    const durationMs = shots[shots.length - 1].elapsedMs;
-    const totalSpan = Math.max(0, ...frameResults.map((f) => f.span));
-    const capture = {
-      label,
-      dir: write2.dir,
-      frames: frameResults,
-      filmstrip: filmstripPath,
-      viewer: viewerPath,
-      report: join23(write2.dir, "report.json"),
-      durationMs,
-      totalSpan
-    };
-    write2.save(capture.report, JSON.stringify({ label, selector: opts.selector, region: opts.region ?? null, viewport: VIEWPORT, durationMs, totalSpan, frames: frameResults, limitations: LIMITATIONS }, null, 2) + "\n");
-    return capture;
-  } finally {
-    await page.close().catch(() => {
-    });
-  }
-}
-function formatMotionReport(report) {
-  const lines = [];
-  lines.push(`\u52A8\u6548\u6293\u5E27\u5BA1\u8BA1\uFF1A${report.pageId} \xB7 \u9009\u62E9\u5668 ${report.selector}${report.region ? ` \xB7 \u533A\u57DF ${report.region}` : ""}`);
-  lines.push(`\u89C6\u53E3 ${report.viewport.width}\xD7${report.viewport.height} \xB7 \u6B63\u5E38 ${report.normal.frames.length} \u5E27 / ${report.normal.durationMs}ms` + (report.reduced ? ` \xB7 \u51CF\u5C11\u52A8\u6548 ${report.reduced.frames.length} \u5E27 / ${report.reduced.durationMs}ms` : ""));
-  if (report.findings.length === 0) {
-    lines.push("\u672A\u53D1\u73B0\u53EF\u6D4B\u7684\u52A8\u6548\u5F02\u5E38\uFF08\u8FD9\u4E0D\u7B49\u4E8E\u52A8\u6548\u6070\u5F53\uFF1A\u50CF\u7D20\u5DEE\u53EA\u8BC1\u660E\u5B83\u8DD1\u6210\u4E86\u8FD9\u4E2A\u6837\u5B50\uFF09\u3002");
-  } else {
-    for (const finding of report.findings) lines.push(`- [${finding.severity}] ${finding.kind}\uFF1A${finding.message}`);
-  }
-  lines.push("");
-  lines.push("\u5E27\u5E8F\u5217\uFF08\u53D8\u5316\u6BD4\u4F8B / \u4F4D\u79FB\u8DE8\u5EA6\uFF09\uFF1A");
-  for (const frame of report.normal.frames) {
-    lines.push(`- #${frame.index} ${frame.elapsedMs}ms \xB7 ${(frame.changeRatio * 100).toFixed(1)}% \xB7 \u8DE8\u5EA6 ${frame.span}px`);
-  }
-  if (report.reduced) {
-    lines.push("");
-    lines.push("\u51CF\u5C11\u52A8\u6548\u4E0B\u7684\u5E27\uFF1A");
-    for (const frame of report.reduced.frames) {
-      lines.push(`- #${frame.index} ${frame.elapsedMs}ms \xB7 ${(frame.changeRatio * 100).toFixed(1)}% \xB7 \u8DE8\u5EA6 ${frame.span}px`);
-    }
-  }
-  lines.push("");
-  lines.push(`filmstrip\uFF1A${report.normal.filmstrip}`);
-  lines.push(`\u62D6\u5E27\u67E5\u770B\uFF1A${report.normal.viewer}`);
-  if (report.reduced) lines.push(`\u51CF\u5C11\u52A8\u6548\uFF1A${report.reduced.filmstrip}`);
-  lines.push("");
-  lines.push("\u672A\u6D4B\u9879\uFF1A");
-  for (const item of report.limitations) lines.push(`- ${item}`);
-  return lines.join("\n");
-}
-
 // src/brand.ts
-import { existsSync as existsSync16, mkdirSync as mkdirSync5 } from "node:fs";
-import { dirname as dirname7, join as join24, resolve as resolve13 } from "node:path";
+import { existsSync as existsSync17, mkdirSync as mkdirSync6 } from "node:fs";
+import { dirname as dirname7, join as join25, resolve as resolve13 } from "node:path";
 function memoryDir(cwd) {
-  return join24(projectDir(cwd), "memory");
+  return join25(projectDir(cwd), "memory");
 }
 function memoryFile(cwd) {
-  return join24(memoryDir(cwd), "brand.json");
+  return join25(memoryDir(cwd), "brand.json");
 }
 var EMPTY3 = { schemaVersion: 1, updatedAt: null, styles: {} };
 function emptyStyleMemory() {
@@ -71994,7 +72320,7 @@ function emptyStyleMemory() {
 }
 function readMemory(cwd, tx) {
   const file = memoryFile(cwd);
-  if (!tx && !existsSync16(file)) return { ...EMPTY3, styles: {} };
+  if (!tx && !existsSync17(file)) return { ...EMPTY3, styles: {} };
   try {
     const parsed = JSON.parse(tx ? tx.readFile(file) ?? "{}" : readTextInWorkspace(cwd, file, "\u54C1\u724C\u8BB0\u5FC6"));
     if (parsed.schemaVersion !== 1 || typeof parsed.styles !== "object" || parsed.styles === null) {
@@ -72074,9 +72400,9 @@ function memorySummary(cwd, styleId) {
 function buildBrandPack(cwd, styleId, builtinDir) {
   void builtinDir;
   const dir = customStyleDir(cwd, styleId);
-  const tokensFile = join24(dir, "tokens.json");
-  const metaFile = join24(dir, "meta.json");
-  if (!existsSync16(tokensFile) || !existsSync16(metaFile)) {
+  const tokensFile = join25(dir, "tokens.json");
+  const metaFile = join25(dir, "meta.json");
+  if (!existsSync17(tokensFile) || !existsSync17(metaFile)) {
     throw new Error(`\u300C${styleId}\u300D\u4E0D\u662F\u81EA\u5B9A\u4E49\u8BBE\u8BA1\u7CFB\u7EDF\uFF08\u5185\u7F6E\u98CE\u683C\u4E0D\u80FD\u5BFC\u51FA\u4E3A\u54C1\u724C\u5305\uFF09\u3002`);
   }
   const tokens = JSON.parse(readTextInWorkspace(cwd, tokensFile, "\u81EA\u5B9A\u4E49\u98CE\u683C tokens"));
@@ -72120,15 +72446,15 @@ function exportBrandPack(cwd, pack, file) {
     checksum: pack.checksum
   };
   const data = JSON.stringify(ordered, null, 2).replace(/\r\n/g, "\n") + "\n";
-  mkdirSync5(dirname7(resolve13(file)), { recursive: true });
+  mkdirSync6(dirname7(resolve13(file)), { recursive: true });
   if (file.startsWith(projectDir(cwd))) writeFileInWorkspace(cwd, file, data, "\u54C1\u724C\u5305");
   else writeFileAtomic(cwd, file, data);
 }
 function importBrandPack(cwd, pack, tx) {
   if (!tx) return withProjectTransaction(cwd, (transaction) => importBrandPack(cwd, pack, transaction));
-  const dir = join24(libraryDir(cwd), pack.id);
+  const dir = join25(libraryDir(cwd), pack.id);
   const write2 = (name, value) => {
-    tx.stageFile(join24(dir, name), JSON.stringify(value, null, 2).replace(/\r\n/g, "\n") + "\n");
+    tx.stageFile(join25(dir, name), JSON.stringify(value, null, 2).replace(/\r\n/g, "\n") + "\n");
   };
   write2("tokens.json", pack.tokens);
   write2("meta.json", pack.meta);
@@ -72448,7 +72774,7 @@ function positiveOr(value, fallback) {
 }
 
 // src/extract.ts
-import { existsSync as existsSync17, readFileSync as readFileSync18 } from "node:fs";
+import { existsSync as existsSync18, readFileSync as readFileSync19 } from "node:fs";
 var NEUTRAL_KEYS = ["0", "50", "100", "200", "300", "500", "700", "900"];
 var BRAND_KEYS = ["100", "300", "500", "600", "700"];
 var STATUS_KEYS = ["50", "500"];
@@ -72622,8 +72948,8 @@ async function gather(input2, warnings) {
     if (/<[a-z!/]/i.test(input2.source)) htmlText = input2.source;
     else cssText = input2.source;
   } else if (input2.file) {
-    if (!existsSync17(input2.file)) throw new Error(`\u6587\u4EF6\u4E0D\u5B58\u5728\uFF1A${input2.file}`);
-    const text3 = input2.cwd ? readTextInWorkspace(input2.cwd, input2.file, "\u6765\u6E90\u6587\u4EF6") : readFileSync18(input2.file, "utf8");
+    if (!existsSync18(input2.file)) throw new Error(`\u6587\u4EF6\u4E0D\u5B58\u5728\uFF1A${input2.file}`);
+    const text3 = input2.cwd ? readTextInWorkspace(input2.cwd, input2.file, "\u6765\u6E90\u6587\u4EF6") : readFileSync19(input2.file, "utf8");
     if (/\.css$/i.test(input2.file) || !/<[a-z!/]/i.test(text3)) cssText = text3;
     else htmlText = text3;
   } else if (input2.url) {
@@ -73435,7 +73761,7 @@ function writeUrlHint(cwd, url) {
     const publicUrl = new URL(url);
     publicUrl.pathname = "/";
     publicUrl.hash = "";
-    writeFileInWorkspace(cwd, join25(cwd, PROJECT_DIR_NAME, "url.txt"), publicUrl.toString() + "\n", "\u753B\u5E03\u5730\u5740\u6587\u4EF6");
+    writeFileInWorkspace(cwd, join26(cwd, PROJECT_DIR_NAME, "url.txt"), publicUrl.toString() + "\n", "\u753B\u5E03\u5730\u5740\u6587\u4EF6");
   } catch {
   }
 }
@@ -73456,7 +73782,7 @@ async function canvasUpsertPage(call) {
   const htmlPath = str(args.html_path);
   let html;
   if (htmlPath) {
-    if (!existsSync18(htmlPath)) {
+    if (!existsSync19(htmlPath)) {
       return { content: "\u8BFB\u53D6\u5931\u8D25\uFF1A\u539F\u578B\u6587\u4EF6\u4E0D\u5B58\u5728\uFF0C\u8BF7\u6838\u5BF9 html_path \u540E\u91CD\u8BD5\u3002", isError: true };
     }
     try {
@@ -73563,7 +73889,7 @@ ${skipped.slice(0, 8).map((s) => `  - ${redactErrorPaths(s.ref)}\uFF08${redactEr
   return {
     content: `${existing ? "\u5DF2\u66F4\u65B0" : "\u5DF2\u6DFB\u52A0"}\u9875\u9762\u8282\u70B9\u300C${node.title}\u300D\uFF08id=${id}\uFF09\u3002
 \u4F4D\u7F6E\uFF1Ax=${node.x}, y=${node.y}\uFF1B\u5C3A\u5BF8\uFF1A${node.width}\xD7${node.height}\uFF08${deviceType}\uFF09
-` + (pageHtml !== void 0 ? `\u539F\u578B\u6587\u4EF6\uFF1A${join25(call.cwd, rel)}
+` + (pageHtml !== void 0 ? `\u539F\u578B\u6587\u4EF6\uFF1A${join26(call.cwd, rel)}
 ` : `\u539F\u578B HTML \u672A\u6539\u52A8\uFF08\u4EC5\u66F4\u65B0\u4E86\u8282\u70B9\u4FE1\u606F\uFF09\u3002
 `) + `\u753B\u5E03 URL\uFF1A${url}
 \u9879\u76EE\uFF1A${projectHint(call.cwd)}` + styleLine + missingLine + assetNote + textNote + navNote + (navWarnings.length ? `
@@ -73656,10 +73982,22 @@ ${lines.join("\n")}`);
     const lines = project.nodes.filter((n) => project.pageBriefs?.[n.id]).map((n) => {
       const brief = project.pageBriefs[n.id];
       const decision = brief.confirmedDirection;
-      return `${n.title}\uFF08${n.id}\uFF09\uFF1A${decision ? "\u7528\u6237\u5DF2\u786E\u8BA4 " + decision.directionId + "\uFF1B\u7406\u7531\uFF1A" + decision.reason + "\uFF1B\u786E\u8BA4\u65F6\u95F4\uFF1A" + decision.confirmedAt : "\u672A\u786E\u8BA4\u8349\u7A3F" + (brief.directionId ? " " + brief.directionId : "")}${brief.prototypeId ? "\uFF1B\u539F\u578B\uFF1A" + brief.prototypeId : ""}\uFF1B\u5B8C\u6574\u7B80\u62A5\u7528 canvas_style action=brief,page_id=${n.id} \u8BFB\u53D6\u3002`;
+      const decisionText = decision ? (decision.via === "canvas-ui" ? "\u7528\u6237\u5DF2\u786E\u8BA4\uFF08\u753B\u5E03\u70B9\u51FB\uFF09" : "\u6A21\u578B\u81EA\u8FF0\u786E\u8BA4\uFF08\u4E0D\u53EF\u4F5C\u4E3A\u7528\u6237\u8BC1\u636E\uFF0C\u9700\u7528\u6237\u5728\u753B\u5E03\u4E0A\u786E\u8BA4\uFF09") + " " + decision.directionId + "\uFF1B\u7406\u7531\uFF1A" + decision.reason + "\uFF1B\u786E\u8BA4\u65F6\u95F4\uFF1A" + decision.confirmedAt : "\u672A\u786E\u8BA4\u8349\u7A3F" + (brief.directionId ? " " + brief.directionId : "");
+      return `${n.title}\uFF08${n.id}\uFF09\uFF1A${decisionText}${brief.prototypeId ? "\uFF1B\u539F\u578B\uFF1A" + brief.prototypeId : ""}\uFF1B\u5B8C\u6574\u7B80\u62A5\u7528 canvas_style action=brief,page_id=${n.id} \u8BFB\u53D6\u3002`;
     });
     sections.push("\u9875\u9762\u8BBE\u8BA1\u7B80\u62A5\uFF08\u9009\u4E2D\u8282\u70B9\u4E0D\u7B49\u4E8E\u786E\u8BA4\uFF09\uFF1A\n" + lines.join("\n"));
   }
+  const gateLines = [];
+  for (const node of project.nodes) {
+    const receipt = readGateReceipt(call.cwd, node.id);
+    if (!receipt) continue;
+    const stale = gateReceiptStale(call.cwd, node.id, receipt);
+    gateLines.push(
+      `- ${node.title}\uFF08${node.id}\uFF09\uFF1A${receipt.verdict === "pass" ? "PASS" : "FAIL"} \xB7 \u7B7E\u53D1 ${receipt.generatedAt}` + (stale ? " \xB7 **\u5DF2\u8FC7\u671F\uFF1A\u9875\u9762\u5728\u7B7E\u53D1\u540E\u88AB\u4FEE\u6539\uFF0C\u9700\u91CD\u65B0 gate**" : "")
+    );
+  }
+  if (gateLines.length) sections.push(`\u4EA4\u4ED8\u56DE\u6267\uFF08.tianshu-canvas/audit/gate/\uFF09\uFF1A
+${gateLines.join("\n")}`);
   if (selection) {
     sections.push(`\u5F53\u524D\u9009\u4E2D\uFF1A
 ${formatSelection(selection, project).join("\n")}`);
@@ -73957,16 +74295,16 @@ async function canvasCodegen(call) {
   }
   const writeFiles = call.args.write_files === true || typeof call.args.out_dir === "string";
   if (writeFiles) {
-    const raw = str(call.args.out_dir) ?? join25(PROJECT_DIR_NAME, "exports", `${target}`);
-    const base = isAbsolute5(raw) ? raw : join25(call.cwd, raw);
+    const raw = str(call.args.out_dir) ?? join26(PROJECT_DIR_NAME, "exports", `${target}`);
+    const base = isAbsolute5(raw) ? raw : join26(call.cwd, raw);
     for (const file of files) {
-      const abs = join25(base, file.name);
-      mkdirSync6(dirname8(abs), { recursive: true });
+      const abs = join26(base, file.name);
+      mkdirSync7(dirname8(abs), { recursive: true });
       writeFileAtomic(call.cwd, abs, file.content);
     }
     return {
       content: `\u5DF2\u751F\u6210 ${files.length} \u4E2A\u6587\u4EF6\uFF08${label}\uFF0Ctarget=${target}${call.args.stack ? `\uFF0Cstack=${call.args.stack}` : ""}\uFF09\uFF1A
-` + files.map((f) => `  - ${join25(base, f.name)}`).join("\n") + `
+` + files.map((f) => `  - ${join26(base, f.name)}`).join("\n") + `
 
 ${codegenCaveat(target)}`
     };
@@ -74439,16 +74777,16 @@ ${lockLine}${warnLine}
         return { content: reportError(err), isError: true };
       }
       const rawOut = str(call.args.out_dir);
-      const dir = rawOut ? isAbsolute5(rawOut) ? rawOut : join25(call.cwd, rawOut) : join25(call.cwd, PROJECT_DIR_NAME, "exports");
-      const file = join25(dir, `${id}.json`);
+      const dir = rawOut ? isAbsolute5(rawOut) ? rawOut : join26(call.cwd, rawOut) : join26(call.cwd, PROJECT_DIR_NAME, "exports");
+      const file = join26(dir, `${id}.json`);
       try {
         exportBrandPack(call.cwd, pack, file);
       } catch (err) {
         return { content: `\u54C1\u724C\u5305\u5BFC\u51FA\u5931\u8D25\uFF1A${reportError(err)}`, isError: true };
       }
       let designDocLine = "";
-      const docFile = join25(dir, "DESIGN.md");
-      if (existsSync18(docFile)) {
+      const docFile = join26(dir, "DESIGN.md");
+      if (existsSync19(docFile)) {
         designDocLine = `DESIGN.md \u5DF2\u5B58\u5728\uFF0C\u672A\u8986\u76D6\uFF1A${docFile}\uFF08\u5220\u9664\u540E\u91CD\u8DD1 export \u53EF\u91CD\u65B0\u751F\u6210\uFF0C\u6216\u624B\u5DE5\u5408\u5E76\uFF09`;
       } else {
         try {
@@ -74476,8 +74814,8 @@ ${designDocLine}
     if (action === "import_pack") {
       const rawPath = str(call.args.pack_path);
       if (!rawPath) return { content: "import_pack \u9700\u8981 pack_path\uFF08\u54C1\u724C\u5305 JSON \u7684\u8DEF\u5F84\uFF09\u3002", isError: true };
-      const file = isAbsolute5(rawPath) ? rawPath : join25(call.cwd, rawPath);
-      if (!existsSync18(file)) return { content: "\u54C1\u724C\u5305\u4E0D\u5B58\u5728\uFF0C\u8BF7\u6838\u5BF9 pack_path \u540E\u91CD\u8BD5\u3002", isError: true };
+      const file = isAbsolute5(rawPath) ? rawPath : join26(call.cwd, rawPath);
+      if (!existsSync19(file)) return { content: "\u54C1\u724C\u5305\u4E0D\u5B58\u5728\uFF0C\u8BF7\u6838\u5BF9 pack_path \u540E\u91CD\u8BD5\u3002", isError: true };
       let raw;
       try {
         raw = readTextInWorkspace(call.cwd, file, "\u54C1\u724C\u5305");
@@ -74577,13 +74915,13 @@ async function canvasAudit(call) {
       const outDir = str(call.args.out_dir);
       let writeLine = "";
       if (call.args.write_files === true || outDir) {
-        const base = outDir ? isAbsolute5(outDir) ? outDir : join25(call.cwd, outDir) : join25(call.cwd, PROJECT_DIR_NAME, "exports", "audit");
-        mkdirSync6(base, { recursive: true });
+        const base = outDir ? isAbsolute5(outDir) ? outDir : join26(call.cwd, outDir) : join26(call.cwd, PROJECT_DIR_NAME, "exports", "audit");
+        mkdirSync7(base, { recursive: true });
         const written = [];
         for (const { page, result } of results) {
-          const htmlPath = join25(base, `${page.id}.html`);
+          const htmlPath = join26(base, `${page.id}.html`);
           writeFileAtomic(call.cwd, htmlPath, page.html);
-          const testPath = join25(base, `${page.id}.audit.test.mjs`);
+          const testPath = join26(base, `${page.id}.audit.test.mjs`);
           writeFileAtomic(call.cwd, testPath, result.testFile);
           written.push(testPath);
         }
@@ -74612,8 +74950,8 @@ async function canvasAudit(call) {
         icons: style.manifest.iconNames,
         modes
       });
-      const dir = str(call.args.out_dir) ? isAbsolute5(str(call.args.out_dir)) ? str(call.args.out_dir) : join25(call.cwd, str(call.args.out_dir)) : snapshotDir(call.cwd);
-      const file = join25(dir, "snapshot.json");
+      const dir = str(call.args.out_dir) ? isAbsolute5(str(call.args.out_dir)) ? str(call.args.out_dir) : join26(call.cwd, str(call.args.out_dir)) : snapshotDir(call.cwd);
+      const file = join26(dir, "snapshot.json");
       const before = readSnapshot(call.cwd, file);
       writeSnapshot(call.cwd, file, snapshot);
       if (!before) {
@@ -74869,10 +75207,10 @@ ${mobile.issues.map((issue) => `- [${issue.severity}] ${issue.rule} \xB7 ${issue
         return { content: "\u672A\u627E\u5230 Chrome/Edge\uFF0C\u65E0\u6CD5\u6293\u5E27\u3002\u53EF\u7528 TIANSHU_CANVAS_BROWSER \u6307\u5B9A\u8DEF\u5F84\u3002", isError: true };
       }
       const { url } = await ensureServer(call.cwd);
-      const base = str(call.args.out_dir) ? isAbsolute5(str(call.args.out_dir)) ? str(call.args.out_dir) : join25(call.cwd, str(call.args.out_dir)) : join25(call.cwd, PROJECT_DIR_NAME, "audit", "motion");
-      const runDir = join25(base, `${pageId}-${Date.now()}-${randomBytes6(3).toString("hex")}`);
+      const base = str(call.args.out_dir) ? isAbsolute5(str(call.args.out_dir)) ? str(call.args.out_dir) : join26(call.cwd, str(call.args.out_dir)) : join26(call.cwd, PROJECT_DIR_NAME, "audit", "motion");
+      const runDir = join26(base, `${pageId}-${Date.now()}-${randomBytes6(3).toString("hex")}`);
       assertInsideWorkspace(call.cwd, runDir, "\u52A8\u6548\u6293\u5E27\u76EE\u5F55");
-      mkdirSync6(runDir, { recursive: true });
+      mkdirSync7(runDir, { recursive: true });
       const options = {
         selector,
         region: str(call.args.motion_region),
@@ -74892,11 +75230,11 @@ ${mobile.issues.map((issue) => `- [${issue.severity}] ${issue.rule} \xB7 ${issue
         const save = (path14, data) => {
           writeFileInWorkspace(call.cwd, path14, data);
         };
-        const normalDir = join25(runDir, "normal");
-        mkdirSync6(normalDir, { recursive: true });
+        const normalDir = join26(runDir, "normal");
+        mkdirSync7(normalDir, { recursive: true });
         const normal = await captureMotion(browser, target, options, { dir: normalDir, save }, "normal");
-        const reducedDir = join25(runDir, "reduced");
-        mkdirSync6(reducedDir, { recursive: true });
+        const reducedDir = join26(runDir, "reduced");
+        mkdirSync7(reducedDir, { recursive: true });
         const reduced = await captureMotion(browser, target, { ...options, reducedMotion: true }, { dir: reducedDir, save }, "reduced");
         const findings = analyzeMotion(normal, reduced);
         const report = {
@@ -74915,7 +75253,7 @@ ${mobile.issues.map((issue) => `- [${issue.severity}] ${issue.rule} \xB7 ${issue
             "\u5BA2\u89C2\u50CF\u7D20\u5DEE\u4E0D\u80FD\u5224\u65AD\u52A8\u6548\u662F\u5426\u6070\u5F53\uFF0C\u53EA\u5224\u65AD\u5B83\u300C\u6709\u6CA1\u6709\u8DD1\u6210\u8FD9\u4E2A\u6837\u5B50\u300D\u3002"
           ]
         };
-        writeFileInWorkspace(call.cwd, join25(runDir, "summary.json"), JSON.stringify(report, null, 2) + "\n");
+        writeFileInWorkspace(call.cwd, join26(runDir, "summary.json"), JSON.stringify(report, null, 2) + "\n");
         return { content: formatMotionReport(report) };
       } finally {
         await dispose();
@@ -74924,7 +75262,7 @@ ${mobile.issues.map((issue) => `- [${issue.severity}] ${issue.rule} \xB7 ${issue
     if (action === "baseline" || action === "visual") {
       const { styleId } = resolveAuditStyle(call);
       const rawDir = str(call.args.baseline_dir);
-      const dir = rawDir ? isAbsolute5(rawDir) ? rawDir : join25(call.cwd, rawDir) : defaultBaselineDir(call.cwd);
+      const dir = rawDir ? isAbsolute5(rawDir) ? rawDir : join26(call.cwd, rawDir) : defaultBaselineDir(call.cwd);
       const threshold = num(call.args.threshold);
       if (action === "baseline") {
         const result2 = await writeBaselines(call.cwd, styleId ?? "free", dir);
@@ -74932,6 +75270,64 @@ ${mobile.issues.map((issue) => `- [${issue.severity}] ${issue.rule} \xB7 ${issue
       }
       const result = await compareWithBaselines(call.cwd, styleId ?? "free", dir, { threshold, updateMissing: call.args.update_missing === true });
       return { content: formatVisualReport(result, false) };
+    }
+    if (action === "gate") {
+      const rejected = [
+        "style_id",
+        "write_files",
+        "out_dir",
+        "baseline_dir",
+        "threshold",
+        "update_missing",
+        "min_contrast",
+        "min_target_size",
+        "surface_mode",
+        "min_body_px",
+        "min_ui_px",
+        "line_max",
+        "states_large_rows",
+        "phase",
+        "review_id",
+        "a_assessment",
+        "ignore",
+        "rules"
+      ].filter((key) => call.args[key] !== void 0);
+      if (rejected.length) {
+        return { content: `gate \u4E0D\u63A5\u53D7\u8FD9\u4E9B\u53C2\u6570\uFF1A${rejected.join("\u3001")}\u3002\u4EA4\u4ED8\u95F8\u95E8\u4F7F\u7528\u56FA\u5B9A\u9608\u503C\u4E0E\u5168\u91CF\u89C4\u5219\uFF0C\u907F\u514D\u7528\u53C2\u6570\u524A\u5F31\u5224\u5B9A\u3002`, isError: true };
+      }
+      const pageId = str(call.args.page_id);
+      if (!pageId) return { content: "gate \u9700\u8981 page_id\uFF1A\u4EA4\u4ED8\u95F8\u95E8\u4E00\u6B21\u7B7E\u53D1\u4E00\u9875\u3002", isError: true };
+      const { url } = await ensureServer(call.cwd);
+      const exe = resolveBrowser();
+      if (!exe) return { content: "\u672A\u627E\u5230 Chrome/Edge\uFF0C\u65E0\u6CD5\u8FD0\u884C\u4EA4\u4ED8\u95F8\u95E8\u3002\u53EF\u7528 TIANSHU_CANVAS_BROWSER \u6307\u5B9A\u8DEF\u5F84\u3002", isError: true };
+      const { browser, dispose } = await launchBrowser(exe);
+      try {
+        const authPage = await browser.newPage();
+        await authPage.goto(url, { waitUntil: "domcontentloaded", timeout: 3e4 });
+        await authPage.waitForFunction("!location.hash", { timeout: 15e3 });
+        await authPage.close();
+        const result = await runGate(
+          call.cwd,
+          pageId,
+          browser,
+          (id) => {
+            const pageUrl = new URL(url);
+            pageUrl.pathname = `${pageUrl.pathname}page/${encodeURIComponent(id)}`;
+            pageUrl.hash = "";
+            return pageUrl.toString();
+          },
+          {
+            requireBaseline: call.args.require_baseline === true,
+            ...str(call.args.motion_selector) ? { motionSelector: str(call.args.motion_selector) } : {},
+            ...str(call.args.motion_region) ? { motionRegion: str(call.args.motion_region) } : {},
+            ...num(call.args.motion_frames) ? { motionFrames: num(call.args.motion_frames) } : {},
+            ...num(call.args.motion_window_ms) ? { motionWindowMs: num(call.args.motion_window_ms) } : {}
+          }
+        );
+        return { content: formatGateResult(result), isError: result.verdict === "fail" };
+      } finally {
+        await dispose();
+      }
     }
     return { content: `\u672A\u77E5\u7684 action\uFF1A${action}\u3002\u53EF\u9009\uFF1Acontract / a11y / quality / states / slop / ux / motion / visual / baseline / drift / review / gate\u3002`, isError: true };
   } catch (err) {
@@ -75370,11 +75766,12 @@ var tools = [
             },
             required: ["specificity", "heuristics", "cognitiveLoad", "personas", "priorityIssues", "strengths"]
           },
-          motion_selector: { type: "string", description: 'motion\uFF1A\u89E6\u53D1\u52A8\u753B\u7684\u5143\u7D20\u9009\u62E9\u5668\uFF08\u5982 "#open"\uFF09' },
-          motion_region: { type: "string", description: "motion\uFF1A\u53EA\u622A\u8FD9\u4E2A\u5143\u7D20\u7684\u533A\u57DF\uFF1B\u7701\u7565\u5219\u622A\u6574\u4E2A\u89C6\u53E3" },
-          motion_frames: { type: "number", description: "motion\uFF1A\u5E27\u6570\uFF083\u201315\uFF0C\u9ED8\u8BA4 7\uFF09" },
-          motion_window_ms: { type: "number", description: "motion\uFF1A\u4ECE\u70B9\u51FB\u5230\u6700\u540E\u4E00\u4E2A\u91C7\u6837\u70B9\u7684\u7A97\u53E3\uFF08\u9ED8\u8BA4 700ms\uFF09" },
-          ignore: { type: "array", items: { type: "string" }, description: 'a11y / quality\uFF1A\u5FFD\u7565\u7684\u9009\u62E9\u5668\u7247\u6BB5\uFF08\u5982 ["page-node__header"]\uFF09' }
+          motion_selector: { type: "string", description: 'motion / gate\uFF1A\u89E6\u53D1\u52A8\u753B\u7684\u5143\u7D20\u9009\u62E9\u5668\uFF08\u5982 "#open"\uFF09' },
+          motion_region: { type: "string", description: "motion / gate\uFF1A\u53EA\u622A\u8FD9\u4E2A\u5143\u7D20\u7684\u533A\u57DF\uFF1B\u7701\u7565\u5219\u622A\u6574\u4E2A\u89C6\u53E3" },
+          motion_frames: { type: "number", description: "motion / gate\uFF1A\u5E27\u6570\uFF083\u201315\uFF0C\u9ED8\u8BA4 7\uFF09" },
+          motion_window_ms: { type: "number", description: "motion / gate\uFF1A\u4ECE\u70B9\u51FB\u5230\u6700\u540E\u4E00\u4E2A\u91C7\u6837\u70B9\u7684\u7A97\u53E3\uFF08\u9ED8\u8BA4 700ms\uFF09" },
+          require_baseline: { type: "boolean", description: "gate\uFF1A\u7F3A\u5C11\u89C6\u89C9\u57FA\u7EBF\u65F6\u662F\u5426\u5224\u5931\u8D25\uFF08\u9ED8\u8BA4 false\uFF0C\u5373\u89C6\u4E3A\u4E0D\u9002\u7528\uFF09" },
+          ignore: { type: "array", items: { type: "string" }, description: 'a11y / quality\uFF1A\u5FFD\u7565\u7684\u9009\u62E9\u5668\u7247\u6BB5\uFF08\u5982 ["page-node__header"]\uFF09\uFF1Bgate \u4E0D\u63A5\u53D7\u6B64\u53C2\u6570' }
         },
         required: ["action"],
         additionalProperties: false

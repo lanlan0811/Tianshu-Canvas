@@ -20,6 +20,13 @@ export interface ConfirmedDirection {
   reason: string
   /** Server-generated timestamp of the original explicit selection; copying keeps it. */
   confirmedAt: number
+  /**
+   * 这条「确认」是从哪来的：
+   *  - canvas-ui：用户在画布上点「确认方向」按钮（服务端 /api/confirm 写入，可验证来源）；
+   *  - agent：模型通过 canvas_style action=brief 传入（**不能作为用户证据**）。
+   * 旧数据没有该字段，按 agent 读（不写回），避免把历史记录冒充成用户点击。
+   */
+  via?: 'canvas-ui' | 'agent'
 }
 
 export interface PageBrief {
@@ -111,10 +118,12 @@ export function normalizeStoredPageBrief(value: unknown): PageBrief | null {
     const result: PageBrief = { ...content(input), version: 1, updatedAt: input.updatedAt }
     if (Object.hasOwn(input, 'confirmedDirection')) {
       const confirmed = record(input.confirmedDirection, '确认方向')
-      keys(confirmed, ['directionId', 'reason', 'confirmedAt'], '确认方向')
+      keys(confirmed, ['directionId', 'reason', 'confirmedAt', 'via'], '确认方向')
       const id = direction(confirmed.directionId)
       if (typeof confirmed.confirmedAt !== 'number' || !Number.isFinite(confirmed.confirmedAt) || confirmed.confirmedAt < 0 || result.directionId !== id) return null
-      result.confirmedDirection = { directionId: id, reason: text(confirmed.reason, '确认理由', true), confirmedAt: confirmed.confirmedAt }
+      /* 旧数据没有 via：按 agent 读（不写回），绝不把历史记录当成用户点击。 */
+      const via = confirmed.via === 'canvas-ui' ? 'canvas-ui' as const : 'agent' as const
+      result.confirmedDirection = { directionId: id, reason: text(confirmed.reason, '确认理由', true), confirmedAt: confirmed.confirmedAt, via }
     }
     return bounded(result)
   } catch {
@@ -153,7 +162,35 @@ export function savePageBrief(cwd: string, pageId: string, value: unknown, tx?: 
     const id = direction(selection.directionId)
     if (patch.directionId && patch.directionId !== id) throw new InvalidInputError('草稿方向与本次确认方向不一致。')
     next.directionId = id
-    next.confirmedDirection = { directionId: id, reason: text(selection.reason, '确认理由', true), confirmedAt: now }
+    /* 工具路径写入的确认来自模型：via 固定 agent，不能冒充画布用户点击。 */
+    next.confirmedDirection = { directionId: id, reason: text(selection.reason, '确认理由', true), confirmedAt: now, via: 'agent' }
+  }
+  bounded(next)
+  project.pageBriefs = { ...project.pageBriefs, [pageId]: next }
+  writeProject(cwd, project, tx)
+  return next
+}
+
+/**
+ * 画布 UI 的「确认方向」：唯一能把 via 写成 canvas-ui 的入口。
+ *
+ * 约束：必须已有草稿方向（模型必须先在 brief 里给出 directionId）；
+ * 时间戳由服务端生成，调用方无法指定。reason 可省略，用固定的用户操作描述。
+ */
+export function confirmDirectionFromUi(cwd: string, pageId: string, tx?: ProjectTransaction): PageBrief {
+  if (!tx) return withProjectTransaction(cwd, (transaction) => confirmDirectionFromUi(cwd, pageId, transaction))
+  const project = existingProject(cwd, pageId, tx)
+  const previous = project.pageBriefs?.[pageId]
+  const draft = previous?.directionId
+  if (!draft) {
+    throw new InvalidInputError('该页面还没有草稿方向可供确认：先由 AI 用 canvas_style action=brief 写入 directionId。')
+  }
+  const now = Date.now()
+  const next: PageBrief = {
+    ...previous,
+    version: 1,
+    updatedAt: now,
+    confirmedDirection: { directionId: draft, reason: '用户在画布上点击确认方向', confirmedAt: now, via: 'canvas-ui' },
   }
   bounded(next)
   project.pageBriefs = { ...project.pageBriefs, [pageId]: next }

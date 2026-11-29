@@ -17,6 +17,7 @@ import { auditPage, formatA11yReport } from './audit/a11y.js'
 import { auditQuality, formatQualityReport } from './audit/quality.js'
 import { auditStates, formatStatesReport } from './audit/states.js'
 import { auditSlop, formatSlopReport } from './audit/slop.js'
+import { formatGateResult, gateReceiptStale, readGateReceipt, runGate } from './audit/gate.js'
 import { computeContract, formatContractReport } from './audit/contract.js'
 import { launchBrowser, resolveBrowser } from './export.js'
 import {
@@ -486,10 +487,29 @@ async function canvasGetState(call: ToolCall): Promise<ToolResult> {
     const lines = project.nodes.filter(n => project.pageBriefs?.[n.id]).map(n => {
       const brief = project.pageBriefs![n.id]!
       const decision = brief.confirmedDirection
-      return `${n.title}（${n.id}）：${decision ? '用户已确认 ' + decision.directionId + '；理由：' + decision.reason + '；确认时间：' + decision.confirmedAt : '未确认草稿' + (brief.directionId ? ' ' + brief.directionId : '')}${brief.prototypeId ? '；原型：' + brief.prototypeId : ''}；完整简报用 canvas_style action=brief,page_id=${n.id} 读取。`
+      /* 来源必须如实标注：模型自述的确认不能写成「用户已确认」。 */
+      const decisionText = decision
+        ? (decision.via === 'canvas-ui'
+            ? '用户已确认（画布点击）'
+            : '模型自述确认（不可作为用户证据，需用户在画布上确认）') +
+          ' ' + decision.directionId + '；理由：' + decision.reason + '；确认时间：' + decision.confirmedAt
+        : '未确认草稿' + (brief.directionId ? ' ' + brief.directionId : '')
+      return `${n.title}（${n.id}）：${decisionText}${brief.prototypeId ? '；原型：' + brief.prototypeId : ''}；完整简报用 canvas_style action=brief,page_id=${n.id} 读取。`
     })
     sections.push('页面设计简报（选中节点不等于确认）：\n' + lines.join('\n'))
   }
+
+  const gateLines: string[] = []
+  for (const node of project.nodes) {
+    const receipt = readGateReceipt(call.cwd, node.id)
+    if (!receipt) continue
+    const stale = gateReceiptStale(call.cwd, node.id, receipt)
+    gateLines.push(
+      `- ${node.title}（${node.id}）：${receipt.verdict === 'pass' ? 'PASS' : 'FAIL'} · 签发 ${receipt.generatedAt}` +
+        (stale ? ' · **已过期：页面在签发后被修改，需重新 gate**' : ''),
+    )
+  }
+  if (gateLines.length) sections.push(`交付回执（.tianshu-canvas/audit/gate/）：\n${gateLines.join('\n')}`)
 
   if (selection) {
     sections.push(`当前选中：\n${formatSelection(selection, project).join('\n')}`)
@@ -1834,6 +1854,51 @@ async function canvasAudit(call: ToolCall): Promise<ToolResult> {
       return { content: formatVisualReport(result, false) }
     }
 
+    if (action === 'gate') {
+      /* 闸门不接受任何弱化参数：明确拒绝，而不是静默忽略。 */
+      const rejected = [
+        'style_id', 'write_files', 'out_dir', 'baseline_dir', 'threshold', 'update_missing',
+        'min_contrast', 'min_target_size', 'surface_mode', 'min_body_px', 'min_ui_px', 'line_max',
+        'states_large_rows', 'phase', 'review_id', 'a_assessment', 'ignore', 'rules',
+      ].filter((key) => call.args[key] !== undefined)
+      if (rejected.length) {
+        return { content: `gate 不接受这些参数：${rejected.join('、')}。交付闸门使用固定阈值与全量规则，避免用参数削弱判定。`, isError: true }
+      }
+      const pageId = str(call.args.page_id)
+      if (!pageId) return { content: 'gate 需要 page_id：交付闸门一次签发一页。', isError: true }
+      const { url } = await ensureServer(call.cwd)
+      const exe = resolveBrowser()
+      if (!exe) return { content: '未找到 Chrome/Edge，无法运行交付闸门。可用 TIANSHU_CANVAS_BROWSER 指定路径。', isError: true }
+      const { browser, dispose } = await launchBrowser(exe)
+      try {
+        const authPage = await browser.newPage()
+        await authPage.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 })
+        await authPage.waitForFunction('!location.hash', { timeout: 15000 })
+        await authPage.close()
+        const result = await runGate(
+          call.cwd,
+          pageId,
+          browser,
+          (id) => {
+            const pageUrl = new URL(url)
+            pageUrl.pathname = `${pageUrl.pathname}page/${encodeURIComponent(id)}`
+            pageUrl.hash = ''
+            return pageUrl.toString()
+          },
+          {
+            requireBaseline: call.args.require_baseline === true,
+            ...(str(call.args.motion_selector) ? { motionSelector: str(call.args.motion_selector)! } : {}),
+            ...(str(call.args.motion_region) ? { motionRegion: str(call.args.motion_region)! } : {}),
+            ...(num(call.args.motion_frames) ? { motionFrames: num(call.args.motion_frames) } : {}),
+            ...(num(call.args.motion_window_ms) ? { motionWindowMs: num(call.args.motion_window_ms) } : {}),
+          },
+        )
+        return { content: formatGateResult(result), isError: result.verdict === 'fail' }
+      } finally {
+        await dispose()
+      }
+    }
+
     return { content: `未知的 action：${action}。可选：contract / a11y / quality / states / slop / ux / motion / visual / baseline / drift / review / gate。`, isError: true }
   } catch (err) {
     return { content: reportError(err), isError: true }
@@ -2302,11 +2367,12 @@ export const tools: TpiTool[] = [
             },
             required: ['specificity', 'heuristics', 'cognitiveLoad', 'personas', 'priorityIssues', 'strengths'],
           },
-          motion_selector: { type: 'string', description: 'motion：触发动画的元素选择器（如 "#open"）' },
-          motion_region: { type: 'string', description: 'motion：只截这个元素的区域；省略则截整个视口' },
-          motion_frames: { type: 'number', description: 'motion：帧数（3–15，默认 7）' },
-          motion_window_ms: { type: 'number', description: 'motion：从点击到最后一个采样点的窗口（默认 700ms）' },
-          ignore: { type: 'array', items: { type: 'string' }, description: 'a11y / quality：忽略的选择器片段（如 ["page-node__header"]）' },
+          motion_selector: { type: 'string', description: 'motion / gate：触发动画的元素选择器（如 "#open"）' },
+          motion_region: { type: 'string', description: 'motion / gate：只截这个元素的区域；省略则截整个视口' },
+          motion_frames: { type: 'number', description: 'motion / gate：帧数（3–15，默认 7）' },
+          motion_window_ms: { type: 'number', description: 'motion / gate：从点击到最后一个采样点的窗口（默认 700ms）' },
+          require_baseline: { type: 'boolean', description: 'gate：缺少视觉基线时是否判失败（默认 false，即视为不适用）' },
+          ignore: { type: 'array', items: { type: 'string' }, description: 'a11y / quality：忽略的选择器片段（如 ["page-node__header"]）；gate 不接受此参数' },
         },
         required: ['action'],
         additionalProperties: false,
