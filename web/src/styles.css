@@ -936,6 +936,16 @@ body {
   background: var(--accent-soft);
 }
 
+/* 确认方向：与普通图标按钮区分开，提示这是「会写回数据」的动作。 */
+.node-toolbar__btn--confirm {
+  color: var(--accent);
+}
+
+.node-toolbar__btn--confirm:hover {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+
 .node-toolbar__input {
   width: 160px;
   padding: 3px 6px;

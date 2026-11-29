@@ -61427,6 +61427,26 @@ function savePageBrief(cwd, pageId, value, tx) {
   writeProject(cwd, project, tx);
   return next;
 }
+function confirmDirectionFromUi(cwd, pageId, tx) {
+  if (!tx) return withProjectTransaction(cwd, (transaction) => confirmDirectionFromUi(cwd, pageId, transaction));
+  const project = existingProject(cwd, pageId, tx);
+  const previous = project.pageBriefs?.[pageId];
+  const draft = previous?.directionId;
+  if (!draft) {
+    throw new InvalidInputError("\u8BE5\u9875\u9762\u8FD8\u6CA1\u6709\u8349\u7A3F\u65B9\u5411\u53EF\u4F9B\u786E\u8BA4\uFF1A\u5148\u7531 AI \u7528 canvas_style action=brief \u5199\u5165 directionId\u3002");
+  }
+  const now2 = Date.now();
+  const next = {
+    ...previous,
+    version: 1,
+    updatedAt: now2,
+    confirmedDirection: { directionId: draft, reason: "\u7528\u6237\u5728\u753B\u5E03\u4E0A\u70B9\u51FB\u786E\u8BA4\u65B9\u5411", confirmedAt: now2, via: "canvas-ui" }
+  };
+  bounded(next);
+  project.pageBriefs = { ...project.pageBriefs, [pageId]: next };
+  writeProject(cwd, project, tx);
+  return next;
+}
 
 // src/modes.ts
 var SURFACE_MODES = ["persuade", "operate", "read", "experience"];
@@ -69596,6 +69616,7 @@ function routeRequest(req, res) {
     if (path14 === "/api/viewport") return handleViewport(req, res);
     if (path14 === "/api/selection") return handleSelection(req, res);
     if (path14 === "/api/comments") return handleComments(req, res);
+    if (path14 === "/api/confirm") return handleConfirm(req, res);
     if (path14 === "/api/nodes") return handleNodes(req, res);
     if (path14 === "/api/edges") return handleEdges(req, res);
     if (path14 === "/api/export") return handleExport(req, res);
@@ -69720,6 +69741,16 @@ function handleComments(req, res) {
       return sendJson(res, { ok: true, removed });
     }
     return send(res, 400, "application/json; charset=utf-8", JSON.stringify({ error: `unknown op: ${op}` }));
+  });
+}
+function handleConfirm(req, res) {
+  readJsonBody(req, res, (body) => {
+    const cwd = String(body.__cwd);
+    const pageId = typeof body.pageId === "string" ? body.pageId : "";
+    if (!pageId) return send(res, 400, "application/json; charset=utf-8", JSON.stringify({ error: "missing pageId" }));
+    assertSafeId(pageId);
+    const brief = confirmDirectionFromUi(cwd, pageId);
+    return sendJson(res, { ok: true, brief });
   });
 }
 function handleNodes(req, res) {

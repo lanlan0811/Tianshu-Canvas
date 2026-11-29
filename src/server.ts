@@ -46,6 +46,7 @@ import {
   writeSelection,
   type Selection,
 } from './project.js'
+import { confirmDirectionFromUi } from './brief.js'
 
 const WEB_DIR = fileURLToPath(new URL('./web/', import.meta.url))
 
@@ -374,6 +375,7 @@ function routeRequest(req: http.IncomingMessage, res: http.ServerResponse): void
     if (path === '/api/viewport') return handleViewport(req, res)
     if (path === '/api/selection') return handleSelection(req, res)
     if (path === '/api/comments') return handleComments(req, res)
+    if (path === '/api/confirm') return handleConfirm(req, res)
     if (path === '/api/nodes') return handleNodes(req, res)
     if (path === '/api/edges') return handleEdges(req, res)
     if (path === '/api/export') return handleExport(req, res)
@@ -524,6 +526,18 @@ function handleComments(req: http.IncomingMessage, res: http.ServerResponse): vo
       return sendJson(res, { ok: true, removed })
     }
     return send(res, 400, 'application/json; charset=utf-8', JSON.stringify({ error: `unknown op: ${op}` }))
+  })
+}
+
+function handleConfirm(req: http.IncomingMessage, res: http.ServerResponse): void {
+  readJsonBody(req, res, (body) => {
+    const cwd = String(body.__cwd)
+    const pageId = typeof body.pageId === 'string' ? body.pageId : ''
+    if (!pageId) return send(res, 400, 'application/json; charset=utf-8', JSON.stringify({ error: 'missing pageId' }))
+    assertSafeId(pageId)
+    /* 这是唯一能把确认来源写成 canvas-ui 的入口：必须由用户在画布上主动点击。 */
+    const brief = confirmDirectionFromUi(cwd, pageId)
+    return sendJson(res, { ok: true, brief })
   })
 }
 

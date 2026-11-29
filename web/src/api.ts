@@ -42,8 +42,15 @@ export interface ApiProject {
   design?: { styleId: string; updatedAt: number }
   /** 元素批注；缺省表示没有。 */
   comments?: ApiComment[]
+  /** 页面设计简报（前端只用确认相关字段决定是否显示「确认方向」）。 */
+  pageBriefs?: Record<string, ApiPageBrief>
   /** 项目文件有问题时的提示。 */
   issue?: string
+}
+
+export interface ApiPageBrief {
+  directionId?: string
+  confirmedDirection?: { directionId: string; reason: string; confirmedAt: number; via?: 'canvas-ui' | 'agent' }
 }
 
 export interface ApiDesignTemplateSummary {
@@ -215,8 +222,12 @@ export async function postCommentOp(
   return true
 }
 
-export type NodeOp = 'remove' | 'rename' | 'duplicate' | 'move'
+/** 用户在画布上确认方向：唯一能把确认来源写成 canvas-ui 的入口。 */
+export async function postConfirm(ws: string, pageId: string): Promise<void> {
+  await mutate('confirm', { ws, pageId })
+}
 
+export type NodeOp = 'remove' | 'rename' | 'duplicate' | 'move'
 export async function postNodeOp(
   ws: string,
   op: NodeOp,

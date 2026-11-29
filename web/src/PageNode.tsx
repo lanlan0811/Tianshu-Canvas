@@ -30,6 +30,8 @@ export interface PageNodeData extends Record<string, unknown> {
   elementSelected?: boolean
   /** 该页待处理（未解决）批注数，>0 时标题栏显示徽标。 */
   commentCount?: number
+  /** 未确认的方向草稿；有值时节点工具栏显示「确认方向」。 */
+  draftDirection?: string | null
 }
 
 export type PageFlowNode = Node<PageNodeData, 'page'>
@@ -63,6 +65,8 @@ export const PageNode = memo(function PageNode({ id, data, selected }: NodeProps
             onRename={actions.rename}
             onDuplicate={actions.duplicate}
             onRemove={actions.remove}
+            draftDirection={data.draftDirection ?? null}
+            onConfirmDirection={actions.confirmDirection}
           />
         </div>
       )}

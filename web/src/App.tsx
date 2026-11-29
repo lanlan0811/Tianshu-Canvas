@@ -37,6 +37,7 @@ import {
   postCommentOp,
   postEdge,
   postNodeOp,
+  postConfirm,
   postSelection,
   postViewport,
   requestExport,
@@ -93,9 +94,18 @@ function toFlowNodes(
         contentHeight: contentHeights.get(n.id),
         elementSelected: prev?.data.elementSelected,
         commentCount: commentCounts.get(n.id) ?? 0,
+        draftDirection: draftDirectionOf(project, n.id),
       },
     }
   })
+}
+
+/** 未确认的方向草稿；已有 canvas-ui 确认时不显示按钮。 */
+function draftDirectionOf(project: ApiProject, pageId: string): string | null {
+  const brief = project.pageBriefs?.[pageId]
+  if (!brief?.directionId) return null
+  if (brief.confirmedDirection?.via === 'canvas-ui') return null
+  return brief.directionId
 }
 
 /** 可以恢复的视口：从未保存过、导出模式或看不到任何节点时返回 null，交给适应视图。 */
@@ -390,6 +400,9 @@ function Canvas() {
     },
     remove: (id) => {
       void runMutation(() => postNodeOp(ws, 'remove', { id }))
+    },
+    confirmDirection: (id) => {
+      void runMutation(() => postConfirm(ws, id))
     },
   }
 
