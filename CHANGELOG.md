@@ -3,6 +3,23 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 每个版本的详细发布说明见 `release/release-<版本>.md`。
 
+## [v1.1.0] - 2026-11-29
+
+次版本：UI/UX 验收从「只报告」升级为「机器判定 + 自动闭环」。工具仍 9 个，项目格式 v1。
+详细说明见 [release-1.1.0.md](release/release-1.1.0.md)，验证与已知边界见 [验收记录](docs/review-1.1.0-acceptance.md)。
+
+- **交付闸门**：新增 `canvas_audit action=gate`，11 项确定性检查 fail-closed，通过才签发回执；
+  拒绝 threshold / ignore / style_id / update_missing 等弱化参数；页面改动后回执自动过期。
+  它是 `canvas_audit` 中唯一会因页面质量 `isError` 的 action。
+- **假绿封堵**：contract 期望集合改取风格 manifest（不再自证）、ux 三段证据 sha 绑定且 A 不可覆盖、
+  P0/P1 封顶档位、空扫不再报「未发现问题」、states 防重语义收紧、drift 损坏快照报错、
+  闸门不采信 `tianshu-lint-disable`、quality 模式画像真正生效。
+- **渲染级反 slop**：新增 `canvas_audit action=slop`，抓 eyebrow 硬禁令、零偏移彩色光晕、
+  大面积无文字渐变、同质卡片墙、药丸标签堆砌、卡中卡；合规原型零误报、eyebrow 必中。
+- **用户确认可验证**：`brief.confirmedDirection` 增 `via`，画布「确认方向」按钮经 `/api/confirm`
+  写 `canvas-ui`，工具路径固定 `agent`；`canvas_get_state` 如实区分两者。
+- **技能闭环**：SKILL 交付流程改为 gate 驱动（至多 3 轮，仍失败如实交付），修正截图共用表述。
+
 ## [v1.0.1] - 2026-11-28
 
 补丁版：处置 1.0.0 审查反馈的非阻断项，并修复本机实测暴露的端口回退问题。

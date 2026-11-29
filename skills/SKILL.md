@@ -22,9 +22,9 @@ triggers:
 2. **形成内容简报。** 提取受众、任务、核心主张、可信证据、主行动、素材与品牌约束。只有缺失内容会实质改变设计时才追问，不编造客户、评价、业务数字或用户认可。已有品牌/指定布局/锁定风格优先；不自动全局换肤旧页。用户明确要求专属设计系统时一次收齐 token 配置后用 canvas_design_system create；其它情况不再默认询问风格名称。
 3. **按任务取资源。** canvas_style action=prototype 不传 ID 看摘要，再按 prototype_id 只取相关完整原型；action=direction 读取 6 个视觉方向的构图指导和原创中英示例（persuade：editorial-narrative / product-evidence / brand-poster；operate：operate-instrument；read：read-reference；experience：experience-gallery）。原型是信息架构，方向是视觉叙事，风格是 token；三者不能混为同一选择。资源中的演示数据与原创 SVG 示意必须替换或明确标注，不能声称产品实拍。
 4. **先推导世界，再出双首屏（仅 persuade）。** 出任何首屏前按 `skills/reference/world-derivation.md` 做完推导：点名这个类别的窠臼（标配页 + 它的反面，两者剔除）、从受众文化世界列 7 个具体视觉系统（每个写共鸣理由、底色主色、字体声部、一个签名特征）、跨至少 3 个材质族、回答两个强制问题（做成实物长什么样 / 有网页之前长什么样）。然后：仅当页面模式是 **persuade（说服型）**、且用户没指定布局也没要求直接成页时，才用同一份文案、素材、品牌和预算创建两个普通画布节点，至少在构图、排版层级、视觉叙事中有两项显著区别；仅换色、圆角或阴影不算。两案都包含核心主张、主行动及必要证据。保留中性 A/B 标签和简短设计理由，邀请用户在画布选稿；没有回答前不推断已确认。未锁定时可使用自包含原创布局与本地字体回退，不必先 set 风格。**operate / read / experience 页面不走双首屏**，按世界推导里的模式约束直接深化一个方向（operate 只借 type/palette/density/一个签名动作；read 世界拥有框、阅读栏冷静）。
-5. **选择后原位深化。** 用 canvas_style action=brief 为各节点保存可选简报；只有用户明确选中方向并给出或认可理由后，才传 brief.confirmation={confirmed:true,directionId,reason}。canvas_get_state 的选择节点本身不代表认可。canvas_upsert_page 使用选中节点的原 ID 完成整页与移动端，未选案保留供比较，后续改稿读取 brief 沿用确认的方向。复制保留原确认记录，不能宣称用户重新确认。
+5. **选择后原位深化。** 用 canvas_style action=brief 为各节点保存可选简报与草稿方向（directionId）。**只有用户自己确认方向**才算确认：优先请用户在画布节点工具栏点「确认方向」（服务端会记 `via: canvas-ui`，这是唯一可验证的用户证据）；用户已在对话里明确选定并给出理由时，才传 brief.confirmation={confirmed:true,directionId,reason}，该记录会标记为 `via: agent`，**不能当作画布用户的点击**。canvas_get_state 的选择节点本身不代表认可。canvas_upsert_page 使用选中节点的原 ID 完成整页与移动端，未选案保留供比较，后续改稿读取 brief 沿用确认的方向。复制保留原确认记录，不能宣称用户重新确认。
 6. **应用按任务组织。** 后台、AI、移动、IDE、设置、文档直接围绕关键任务选择对应原型和视图，不套营销首屏；需要比较时做同一任务的两个界面。已指定布局时遵守。保持原有导航、元素可选中与声明式交互。
-7. **真实渲染后交付。** 每页 `canvas_check_style` 一轮，有命中就修；再至多一次 `canvas_audit action=review,page_id=<id>`（或 `action=ux, phase=a, page_id=<id>`，两者共用同一批 1440/768/390 截图，**不要重复截图**），做**一次**修正，然后交付。第二次 review 只用于确认已修项，不新增探索；不要写脚本探测 DOM、不要重复截图。宿主有本地读图能力时必须打开截图、按实际画面修正；没有读图能力时明确请用户查看，不能把截图生成或自动 lint 当成审美通过。用户的审美评审不能由代理代填。用户报「确实坏了」时允许修一次、再看一次、重发一次，到此为止。
+7. **真实渲染后交付（机器门禁闭环）。** 每页 `canvas_check_style` 一轮，有命中就修；再跑 `canvas_audit action=ux, phase=a, page_id=<id>`（只需客观截图时用 `action=review,page_id=<id>`），读图评审并回填，接着 `phase=b` → `phase=synthesize`；最后跑 **`canvas_audit action=gate, page_id=<id>`**——它执行全部确定性检查（契约、风格 slop、a11y、工艺、状态、渲染 slop、审阅、动效、视觉基线、UX 证据链），**通过才签发合格回执**。`GATE FAIL` 时按输出里的 `FAIL <check>/<rule> ... fix:` 逐条修复再跑 gate，**至多 3 轮**；仍失败就如实交付并列出未通过项，**不得声称合格**。gate 是唯一会因页面质量 `isError` 的 action，且不接受 threshold / ignore / style_id / update_missing 等弱化参数。宿主有本地读图能力时必须打开截图、按实际画面修正；没有读图能力时明确请用户查看，不能把截图生成或自动 lint 当成审美通过。gate PASS 只代表确定性门禁通过，**不等于审美通过**；用户的审美评审不能由代理代填。用户报「确实坏了」时允许修一次、再看一次、重发一次，到此为止。
 
 禁止在打开画布前写原型；禁止虚构用户选择、可信证据、视觉审阅或评审胜率。新页面不自动改旧页的项目级风格。双首屏流程不适用于用户明确要求直接成页、已指定布局和任务型应用。
 
@@ -377,7 +377,16 @@ slug 歧义会**直接报错**，改用真实 id 或 `data-nav`。`edges`（画�
   3. `phase=b, review_id=<id>`：跑确定性检测（契约 + a11y + 工艺 + 渲染审阅），合并成 B 的证据。
   4. `phase=synthesize, review_id=<id>`：工具只算分与出报告骨架；**A/B 交叉核对那一段要你自己填**。
   评分来自你的判断，工具只做算术；`n/a` 会缩小分母，**不要把 /40 当合格证**。
-- `action=review` 与 `phase=a` 共用同一批截图；不要为同一页重复截图。
+  存在 P0 时档位封顶为「严重」、P1 时封顶为「可接受」，分数再高也不会被平均成优秀。
+- `action=review` 与 `phase=a` 各自截图（不是共用）；交付链路只在 `action=gate` 内再截一次，不要另外重复截图。
+- `action=slop`：渲染级反 slop（需要 Chrome/Edge）。抓标题上方的 eyebrow/kicker 硬禁令、
+  零偏移彩色光晕、大面积无文字渐变、同质卡片墙、药丸标签堆砌、卡中卡。eyebrow 是 fail 级，其余是 warn。
+- `action=gate`：**交付闸门**，唯一会因页面质量 `isError` 的 action。它用固定阈值跑全部确定性检查
+  （契约 / 风格 slop / a11y / 内容 / 工艺 / 状态 / 渲染 slop / 审阅 / 动效 / 视觉基线 / UX 证据链），
+  通过才在 `.tianshu-canvas/audit/gate/<page_id>.json` 签发回执。只接受 `page_id`、`require_baseline`、
+  `motion_selector` / `motion_region` / `motion_frames` / `motion_window_ms`；传 threshold、ignore、
+  style_id、update_missing 等弱化参数会被明确拒绝。失败时输出 `FAIL <check>/<rule> ... fix:`，
+  按 fix 修完重跑，至多 3 轮。页面在签发后被改动，回执自动过期（`canvas_get_state` 会提示）。
 - 完整量表（评分判据、persona 红旗、审美下限、硬禁令）见 `skills/reference/ux-rubric.md`。
 
 **隔离规则**：`phase=a` 首调与回填之间，不要跑 `canvas_check_style` / `a11y` / `quality` / `contract` ——
@@ -426,5 +435,5 @@ slug 歧义会**直接报错**，改用真实 id 或 `data-nav`。`edges`（画�
 | `canvas_style` | 列出 / 查看 / 锁定 / 切换设计风格，取模板或交互骨架 HTML，或 `action=codegen` 导出生产代码 | 用户没指定风格时先 list 再问；写页面前 get；需要骨架时 template / interaction；导出代码时**先问目标（多端再问技术栈）**再 codegen |
 | `canvas_check_style` | 只读检查页面是否符合当前风格 + 工艺规则（`action`: check / list_rules） | 每次写完页面后；用户问「为什么风格不统一」时；想列规则时用 `list_rules` |
 | `canvas_design_system` | 创建 / 查看 / 删除自定义设计系统；`extract` 反抽取；`import` 从仓库主题导入；`export` 品牌包 + DESIGN.md；`import_pack` 品牌包 | 用户要做「专属设计系统」时：问清配置后 create；要「照这个站点的风格」时 extract（先 dry_run）；要接入现有项目主题时 import；要交接/迁移时 export / import_pack |
-| `canvas_audit` | 设计 CI：契约、可访问性、渲染工艺质量、UX 评审（三段隔离）、动效抓帧、视觉回归、设计漂移（`action`: contract / a11y / quality / ux / motion / visual / baseline / drift） | 交付前跑 contract；上线前跑 a11y / quality / ux（需 Chrome/Edge）；验证动效用 motion；改版前后跑 baseline→visual；想知道哪里偏离规范时 drift |
+| `canvas_audit` | 设计 CI 与交付闸门：契约、可访问性、渲染工艺、状态、UX 三段评审、动效、视觉回归、漂移、渲染级反 slop、交付硬门禁（`action`: contract / a11y / quality / states / ux / motion / visual / baseline / drift / review / slop / gate） | 交付前跑**一次 `action=gate`**（它内部覆盖上述确定性检查）；要逐项定位问题时用对应 action；`gate` 是唯一会因页面质量 `isError` 的 action |
 | `canvas_comments` | 读取 / 处理画布元素批注（`action`: list / resolve / reopen / remove） | 用户圈了几处要改时：先 list 读全部，逐条改完再 resolve |
