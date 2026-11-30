@@ -67,18 +67,12 @@
 
 | 项 | 命令/方式 | 结果 |
 |---|---|---|
-| 全量测试 | Unknown command: "test"
-
-
-Did you mean this?
-  npm test # Test a package
-To see a list of supported npm commands, run:
-  npm help（串行） | 828 项 → 827 pass / 0 fail / 1 skip |
-| 插件自检 |  | 9 个工具握手一致，125 文件 / 4901.5 KiB |
-| codegen |  | 正向 2 项 / 反向 4 项通过 |
-| 原型客观检查 |  | 44/44 通过，审美待人工评审 |
-| 交付闭环 |  | FAIL（带 fix）→ 按 fix 修 → PASS |
-| 发布 | tag  → release.yml | 17 步全绿，GitHub Release 已创建 |
+| 全量测试 | `npm test`（串行） | 828 项 → 827 pass / 0 fail / 1 skip |
+| 插件自检 | `npm run check:plugin` | 9 个工具握手一致，125 文件 / 4901.5 KiB |
+| codegen | `npm run verify:codegen` | 正向 2 项 / 反向 4 项通过 |
+| 原型客观检查 | `npm run verify:prototypes` | 44/44 通过，审美待人工评审 |
+| 交付闭环 | `test/gate.e2e.test.mjs` | FAIL（带 fix）→ 按 fix 修 → PASS |
+| 发布 | tag `v1.1.0` → release.yml | 17 步全绿，GitHub Release 已创建 |
 
 ## 已知边界
 
