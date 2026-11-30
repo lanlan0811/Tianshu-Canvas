@@ -31,4 +31,4 @@ export const canvasConfig: Partial<ReactFlowProps<PageFlowNode, Edge>> = {
   connectionMode: ConnectionMode.Loose,
 }
 
-export const GRID_STEP = 12
+export const GRID_STEP = 24

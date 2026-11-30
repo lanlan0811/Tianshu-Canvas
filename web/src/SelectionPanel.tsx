@@ -1,8 +1,9 @@
 /**
- * 选中面板：展示当前选中项，提供「复制修改请求」（粘给 AI）与元素批注。
+ * 选中检查器：展示当前选中项，提供「复制修改请求」（粘给 AI）与元素批注。
  * 不做元素级可视化编辑：用户以批注表达修改意图，由 AI 统一修改。
  */
 import { useEffect, useState } from 'react'
+import { CheckIcon, CopyIcon, RefreshIcon, TrashIcon } from './icons'
 import type { ApiComment, ApiSelection } from './api'
 
 export interface SelectionPanelProps {
@@ -56,6 +57,9 @@ export function SelectionPanel({
 
   if (!selection) return null
   const el = selection.element
+  const isElement = selection.kind === 'element' && !!el
+  const list = comments ?? []
+  const unresolved = list.filter((c) => !c.resolved).length
 
   if (collapsed) {
     return (
@@ -84,11 +88,11 @@ export function SelectionPanel({
   return (
     <div className="selection-panel">
       <div className="selection-panel__head">
-        <span className="selection-panel__title">选中：{selection.kind === 'element' ? '页面内元素' : '页面节点'}</span>
+        <span className="selection-panel__title">{isElement ? '元素' : '页面'}</span>
+        {list.length > 0 && (
+          <span className="selection-panel__state">{unresolved > 0 ? `${unresolved} 条待处理` : '全部已解决'}</span>
+        )}
         <div className="selection-panel__actions">
-          <button type="button" className="btn btn--primary" onClick={copyRequest}>
-            {copied ? '已复制' : '复制修改请求'}
-          </button>
           <button
             type="button"
             className="selection-panel__collapse"
@@ -100,86 +104,108 @@ export function SelectionPanel({
           </button>
         </div>
       </div>
-      <div className="selection-panel__meta">
-        {pageTitle ? `${pageTitle} · ` : ''}
-        {el ? `<${el.tagName}>` : selection.pageId}
+
+      <div className="selection-panel__body">
+        <div className="selection-panel__meta">
+          <span>{pageTitle ? `${pageTitle} · ` : ''}{el ? `<${el.tagName}>` : selection.pageId}</span>
+        </div>
+        {el && (
+          <div className="selection-panel__xpath" title={el.xpath}>
+            {el.xpath}
+          </div>
+        )}
+
+        <button type="button" className="btn btn--secondary selection-panel__copy" onClick={copyRequest}>
+          <CopyIcon size={14} />
+          {copied ? '已复制' : '复制修改请求'}
+        </button>
+
+        {!!list.length || !!el ? (
+          <div className="selection-panel__comments">
+            {el && onAddComment && (
+              <div className="field field--note">
+                <label>
+                  <span>批注这个元素</span>
+                  <textarea
+                    className="selection-panel__note-input"
+                    value={note}
+                    rows={3}
+                    placeholder="例如：这个按钮改成主色、字号加大"
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={!note.trim()}
+                  onClick={() => {
+                    onAddComment({
+                      pageId: selection.pageId,
+                      xpath: el.xpath,
+                      tagName: el.tagName,
+                      textContent: el.textContent,
+                      note: note.trim(),
+                    })
+                    setNote('')
+                  }}
+                >
+                  添加批注
+                </button>
+              </div>
+            )}
+
+            {list.length > 0 && (
+              <>
+                <div className="selection-panel__comments-head">
+                  <span>批注</span>
+                  <span>{list.length}</span>
+                </div>
+                <ul className="comment-list">
+                  {list.map((c, i) => (
+                    <li key={c.id} className={`comment-item${c.resolved ? ' comment-item--resolved' : ''}`}>
+                      <span className="comment-item__seq">{i + 1}</span>
+                      <div className="comment-item__body">
+                        <div className="comment-item__note">{c.note}</div>
+                        <span className="comment-item__meta">{c.resolved ? '已解决' : '待处理'}</span>
+                        <div className="comment-item__xpath" title={c.xpath}>
+                          {c.xpath}
+                        </div>
+                      </div>
+                      {onToggleResolve && (
+                        <button
+                          type="button"
+                          className="comment-item__btn"
+                          title={c.resolved ? '重新打开' : '标记已解决'}
+                          aria-label={c.resolved ? '重新打开批注' : '标记已解决'}
+                          onClick={() => onToggleResolve(c.id, !c.resolved)}
+                        >
+                          {c.resolved ? <RefreshIcon size={13} /> : <CheckIcon size={13} />}
+                        </button>
+                      )}
+                      {onRemoveComment && (
+                        <button
+                          type="button"
+                          className="comment-item__btn"
+                          title="删除批注"
+                          aria-label="删除批注"
+                          onClick={() => onRemoveComment(c.id)}
+                        >
+                          <TrashIcon size={13} />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        ) : null}
       </div>
-      {el && (
-        <div className="selection-panel__xpath" title={el.xpath}>
-          {el.xpath}
-        </div>
-      )}
-      {selection && (!!comments?.length || !!el) ? (
-        <div className="selection-panel__comments">
-          {el && onAddComment && (
-            <div className="field field--note">
-              <label>
-                <span>批注这个元素</span>
-                <textarea
-                  className="selection-panel__note-input"
-                  value={note}
-                  rows={2}
-                  placeholder="例如：这个按钮改成主色、字号加大"
-                  onChange={(e) => setNote(e.target.value)}
-                />
-              </label>
-              <button
-                type="button"
-                className="btn btn--primary"
-                disabled={!note.trim()}
-                onClick={() => {
-                  onAddComment({
-                    pageId: selection.pageId,
-                    xpath: el.xpath,
-                    tagName: el.tagName,
-                    textContent: el.textContent,
-                    note: note.trim(),
-                  })
-                  setNote('')
-                }}
-              >
-                添加批注
-              </button>
-            </div>
-          )}
-          {comments && comments.length > 0 && (
-            <ul className="comment-list">
-              {comments.map((c, i) => (
-                <li key={c.id} className={`comment-item${c.resolved ? ' comment-item--resolved' : ''}`}>
-                  <span className="comment-item__seq">{i + 1}</span>
-                  <div className="comment-item__body">
-                    <div className="comment-item__note">{c.note}</div>
-                    <div className="comment-item__xpath" title={c.xpath}>
-                      {c.xpath}
-                    </div>
-                  </div>
-                  {onToggleResolve && (
-                    <button
-                      type="button"
-                      className="comment-item__btn"
-                      title={c.resolved ? '重新打开' : '标记已解决'}
-                      onClick={() => onToggleResolve(c.id, !c.resolved)}
-                    >
-                      {c.resolved ? '重开' : '解决'}
-                    </button>
-                  )}
-                  {onRemoveComment && (
-                    <button
-                      type="button"
-                      className="comment-item__btn"
-                      title="删除批注"
-                      aria-label="删除批注"
-                      onClick={() => onRemoveComment(c.id)}
-                    >
-                      ×
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      ) : null}
+
+      <div className="selection-panel__foot">
+        <span>{list.length > 0 ? `共 ${list.length} 条批注` : '选中页面内元素后可批注'}</span>
+        {list.length > 0 && <span>{unresolved} 条待处理</span>}
+      </div>
     </div>
   )
 }

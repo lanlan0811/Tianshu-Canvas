@@ -38,7 +38,7 @@ export type PageFlowNode = Node<PageNodeData, 'page'>
 
 const HEADER = 28
 
-export const PageNode = memo(function PageNode({ id, data, selected }: NodeProps<PageFlowNode>) {
+export const PageNode = memo(function PageNode({ id, data, selected, dragging }: NodeProps<PageFlowNode>) {
   const zoom = useStore((s) => s.transform[2])
   const inv = 1 / zoom
   const width = data.width
@@ -55,6 +55,8 @@ export const PageNode = memo(function PageNode({ id, data, selected }: NodeProps
       className={`page-node${selected ? ' page-node--selected' : ''}`}
       style={{ width, height, ['--inv' as string]: String(inv) }}
     >
+      {/* 拖动时盖住 iframe，避免页面里的 pointer 事件把拖拽抢走（鼠标移出 iframe 才结束）。 */}
+      {dragging && <div className="page-node__drag-shield" aria-hidden="true" />}
       {selected && actions && (
         <div
           className="node-toolbar-wrap"

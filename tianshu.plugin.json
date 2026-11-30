@@ -3,7 +3,7 @@
   "kind": "tianshu.plugin",
   "id": "tianshu-canvas",
   "displayName": "画布设计",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "无限画布设计工作台：写入前端原型、项目级设计风格、风格校验、选中反馈、元素批注、页面编排、页面间跳转与交互库、多页静态站导出、资源内联、设计系统反抽取与仓库主题导入、导出生产代码（含 shadcn/AntD 适配）、设计 CI 审计与品牌包。需要 shell 权限用于调起本机浏览器打开画布与无头截图（不执行用户输入的命令）；审计与截图需本机安装 Chrome/Edge，可用环境变量 TIANSHU_CANVAS_BROWSER 指定路径",
   "runtime": "agent",
   "entry": "dist/index.mjs",

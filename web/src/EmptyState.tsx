@@ -1,10 +1,9 @@
 /**
- * 画布待机态（等原型出现前的空态）：品牌图案 + 标题 + 说明 + 4 行快捷键。
+ * 画布待机态（等原型出现前的空态）：品牌图标 + 标题 + 说明 + 4 行快捷键。
  *
- * 顶部用应用图标（brand-icon.png，构建期内联为 data: URI）替代原先的手绘 SVG
- * 画板 + 便签：与顶栏品牌标、插件图标保持同一形象。图标本身是圆角卡片，
- * 故不再套手绘边框。不使用 video（CSP 无 media-src）与 emoji（项目规则）。
- * 快捷键文案逐字沿用原左下角 .hint，避免两处不一致。
+ * 顶部用应用图标（brand-icon.png，构建期内联为 data: URI）保持品牌形象；
+ * 不使用 video（CSP 无 media-src）与 emoji（项目规则）。
+ * 常驻快捷键条已移除，只在空态说明一次。
  */
 import type { ReactNode } from 'react'
 import brandIcon from './brand-icon.png'
@@ -37,22 +36,17 @@ function ShortcutRow({ keys, label }: { keys: ReactNode; label: string }) {
 export function EmptyState() {
   return (
     <div className="empty-state">
-      <div className="empty-state__art">
-        <img className="empty-state__brand" src={brandIcon} alt="" width={132} height={132} />
-        {/* 三张便签小方片：轻微浮动，用 --rot 控制各自倾角 */}
-        <span className="empty-state__note empty-state__note--1" aria-hidden="true" />
-        <span className="empty-state__note empty-state__note--2" aria-hidden="true" />
-        <span className="empty-state__note empty-state__note--3" aria-hidden="true" />
-      </div>
+      <div className="empty-state__card">
+        <img className="empty-state__brand" src={brandIcon} alt="" width={44} height={44} />
+        <h1 className="empty-state__title">画布是空的</h1>
+        <p className="empty-state__desc">在对话里让天枢生成原型，页面会贴到这块画布上。</p>
 
-      <p className="empty-state__title">画布还是空白的</p>
-      <p className="empty-state__desc">让天枢生成一个前端原型页面，再调用 canvas_upsert_page 贴到这块白板上。</p>
-
-      <div className="empty-state__shortcuts">
-        <ShortcutRow keys={<><Keycap>空格</Keycap><PointerKeycap>中键拖拽</PointerKeycap></>} label="平移" />
-        <ShortcutRow keys={<><Keycap>Ctrl</Keycap><PointerKeycap>滚轮</PointerKeycap></>} label="缩放" />
-        <ShortcutRow keys={<PointerKeycap>滚轮</PointerKeycap>} label="平移" />
-        <ShortcutRow keys={<PointerKeycap>点击</PointerKeycap>} label="选中元素（Ctrl 点击选最内层）" />
+        <div className="empty-state__shortcuts" aria-label="常用快捷键">
+          <ShortcutRow keys={<><Keycap>空格</Keycap><Keycap>拖动</Keycap></>} label="平移画布" />
+          <ShortcutRow keys={<><Keycap>Ctrl</Keycap><PointerKeycap>滚轮</PointerKeycap></>} label="缩放" />
+          <ShortcutRow keys={<PointerKeycap>滚轮</PointerKeycap>} label="平移" />
+          <ShortcutRow keys={<PointerKeycap>点击</PointerKeycap>} label="选中元素（Ctrl 点击选最内层）" />
+        </div>
       </div>
     </div>
   )

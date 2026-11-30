@@ -1,33 +1,22 @@
 /**
- * 顶部工具条：品牌标 + 工具组（适应视图、切换页面列表）+ 实时缩放百分比 + 导出下拉。
- * 导出下拉沿用 .export-menu* 类名（导出模式与既有样式依赖）。
+ * 顶部工具条：页面列表开关 + 品牌标 + 导出。
+ * 缩放进右下缩放坞，设计风格与保存状态进左栏底部；顶栏只留必要动作。
+ * 导出下拉沿用 .export-menu* 类名（导出模式与既有测试依赖）。
  */
 import { useEffect, useRef, useState } from 'react'
-import { useReactFlow, useViewport } from '@xyflow/react'
-import { ChevronIcon, DownloadIcon, FitViewIcon, SidebarIcon } from './icons'
+import { ChevronIcon, DownloadIcon, SidebarIcon } from './icons'
 import brandIcon from './brand-icon.png'
-import { StyleSwitcher } from './StyleSwitcher'
-import type { ApiDesignCatalog } from './api'
 
 export interface TopBarProps {
   sidebarOpen: boolean
   onToggleSidebar: () => void
   onExport: (kind: 'png' | 'zip' | 'both') => void
   busy?: boolean
-  catalog: ApiDesignCatalog | null
-  design: { styleId: string; updatedAt: number } | null
+  /** 没有页面时禁用导出：空画布没有可导出的内容。 */
+  disabled?: boolean
 }
 
-export function TopBar({
-  sidebarOpen,
-  onToggleSidebar,
-  onExport,
-  busy,
-  catalog,
-  design,
-}: TopBarProps) {
-  const { fitView } = useReactFlow()
-  const { zoom } = useViewport()
+export function TopBar({ sidebarOpen, onToggleSidebar, onExport, busy, disabled }: TopBarProps) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -60,34 +49,23 @@ export function TopBar({
 
   return (
     <header className="topbar">
-      <div className="topbar__brand">
-        <img className="topbar__mark" src={brandIcon} alt="" width={22} height={22} />
-        <span className="topbar__name">天枢画布</span>
-      </div>
       <div className="topbar__tools">
         <button
           type="button"
           className={`topbar__btn${sidebarOpen ? ' is-on' : ''}`}
           title="页面列表"
+          aria-label="页面列表"
           aria-pressed={sidebarOpen}
           onClick={onToggleSidebar}
         >
-          <SidebarIcon size={15} />
-          <span>页面</span>
-        </button>
-        <button
-          type="button"
-          className="topbar__btn"
-          title="适应视图"
-          onClick={() => void fitView({ padding: 0.3, maxZoom: 1, duration: 400 })}
-        >
-          <FitViewIcon size={15} />
-          <span>适应</span>
+          <SidebarIcon size={16} />
         </button>
       </div>
+      <div className="topbar__brand">
+        <img className="topbar__mark" src={brandIcon} alt="" width={18} height={18} />
+        <span className="topbar__name">天枢画布</span>
+      </div>
       <div className="topbar__spacer" />
-      <StyleSwitcher catalog={catalog} current={design} />
-      <span className="topbar__zoom">{Math.round(zoom * 100)}%</span>
       <div className="export-menu" ref={ref}>
         <button
           type="button"
@@ -96,7 +74,7 @@ export function TopBar({
           aria-expanded={open}
           aria-controls="canvas-export-options"
           onClick={() => setOpen((v) => !v)}
-          disabled={busy}
+          disabled={busy || disabled}
         >
           <DownloadIcon size={14} /> {busy ? '导出中…' : '导出'}
           <ChevronIcon size={13} />

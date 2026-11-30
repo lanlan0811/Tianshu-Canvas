@@ -17,7 +17,7 @@ function Svg({ size = 16, style, children }: IconProps & { children: React.React
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       style={style}
@@ -151,7 +151,6 @@ export function FitViewIcon(p: IconProps) {
   return (
     <Svg {...p}>
       <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" />
-      <rect x="9" y="9" width="6" height="6" rx="1" />
     </Svg>
   )
 }
@@ -182,6 +181,14 @@ export function PlusIcon(p: IconProps) {
   )
 }
 
+export function MinusIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M5 12h14" />
+    </Svg>
+  )
+}
+
 export function PaletteIcon(p: IconProps) {
   return (
     <Svg {...p}>
@@ -197,6 +204,15 @@ export function CheckIcon(p: IconProps) {
   return (
     <Svg {...p}>
       <path d="M5 12.5l4.5 4.5L19 7" />
+    </Svg>
+  )
+}
+
+export function RefreshIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+      <path d="M20 4v7h-7" />
     </Svg>
   )
 }

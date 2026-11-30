@@ -320,6 +320,7 @@ export function PreviewOverlay({
                   onClick={() => pickDevice(d)}
                 >
                   <Icon size={17} />
+                  <span className="preview-device-seg__label">{PREVIEW_DEVICES[d].label}</span>
                 </button>
               )
             })}
@@ -361,6 +362,48 @@ export function PreviewOverlay({
         </div>
 
         <div className="preview-header__right">
+          <div className="preview-zoom" ref={zoomRef}>
+            {zoomOpen && (
+              <div className="preview-zoom__menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={zoomMode === 'fit'}
+                  className={zoomMode === 'fit' ? 'is-active' : ''}
+                  onClick={() => {
+                    setZoomMode('fit')
+                    setZoomOpen(false)
+                  }}
+                >
+                  适应窗口
+                </button>
+                {ZOOM_OPTIONS.map((z) => (
+                  <button
+                    key={z}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={zoomMode === z}
+                    className={zoomMode === z ? 'is-active' : ''}
+                    onClick={() => {
+                      setZoomMode(z)
+                      setZoomOpen(false)
+                    }}
+                  >
+                    {Math.round(z * 100)}%
+                  </button>
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              className="preview-zoom__btn"
+              aria-haspopup="menu"
+              aria-expanded={zoomOpen}
+              onClick={() => setZoomOpen((v) => !v)}
+            >
+              {percent}% <ChevronIcon size={12} />
+            </button>
+          </div>
           <button type="button" className="preview-exit" onClick={onClose}>
             <ExitIcon size={16} />
             <span>退出预览</span>
@@ -421,49 +464,6 @@ export function PreviewOverlay({
       </div>
 
       {toast && <div className="preview-toast">{toast}</div>}
-
-      <div className="preview-zoom" ref={zoomRef}>
-        {zoomOpen && (
-          <div className="preview-zoom__menu" role="menu">
-            <button
-              type="button"
-              role="menuitemradio"
-              aria-checked={zoomMode === 'fit'}
-              className={zoomMode === 'fit' ? 'is-active' : ''}
-              onClick={() => {
-                setZoomMode('fit')
-                setZoomOpen(false)
-              }}
-            >
-              适应窗口
-            </button>
-            {ZOOM_OPTIONS.map((z) => (
-              <button
-                key={z}
-                type="button"
-                role="menuitemradio"
-                aria-checked={zoomMode === z}
-                className={zoomMode === z ? 'is-active' : ''}
-                onClick={() => {
-                  setZoomMode(z)
-                  setZoomOpen(false)
-                }}
-              >
-                {Math.round(z * 100)}%
-              </button>
-            ))}
-          </div>
-        )}
-        <button
-          type="button"
-          className="preview-zoom__btn"
-          aria-haspopup="menu"
-          aria-expanded={zoomOpen}
-          onClick={() => setZoomOpen((v) => !v)}
-        >
-          {percent}% <ChevronIcon size={12} />
-        </button>
-      </div>
     </div>
   )
 }
