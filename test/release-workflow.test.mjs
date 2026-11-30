@@ -212,7 +212,7 @@ test('main CI requires full original-composition evidence before release eligibi
 
 test('release package ships only the current acceptance document and the permissions doc', () => {
   const documents = PACKAGE_ENTRIES.filter(entry => entry.startsWith('docs/'))
-  assert.deepEqual(documents, ['docs/permissions-and-dependencies.md', 'docs/review-1.1.0-acceptance.md'])
+  assert.deepEqual(documents, ['docs/permissions-and-dependencies.md', 'docs/review-1.1.1-acceptance.md'])
   const repository = resolve(import.meta.dirname, '..')
   for (const document of documents) assert.ok(existsSync(join(repository, document)), `打包内容不存在：${document}`)
   assert.ok(!documents.includes('docs/review-1.0.1-acceptance.md'), '旧版验收文档不得再进包')
