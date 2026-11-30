@@ -63,6 +63,23 @@
 - 新增测试：`test/gate.unit.test.mjs`、`test/gate.e2e.test.mjs`、`test/audit.slop.test.mjs`、
   `test/audit.slop.e2e.test.mjs`、`test/brief.ui.test.mjs`，并扩充 ux / contract / quality / drift 用例。
 
+## 复测记录
+
+| 项 | 命令/方式 | 结果 |
+|---|---|---|
+| 全量测试 | Unknown command: "test"
+
+
+Did you mean this?
+  npm test # Test a package
+To see a list of supported npm commands, run:
+  npm help（串行） | 828 项 → 827 pass / 0 fail / 1 skip |
+| 插件自检 |  | 9 个工具握手一致，125 文件 / 4901.5 KiB |
+| codegen |  | 正向 2 项 / 反向 4 项通过 |
+| 原型客观检查 |  | 44/44 通过，审美待人工评审 |
+| 交付闭环 |  | FAIL（带 fix）→ 按 fix 修 → PASS |
+| 发布 | tag  → release.yml | 17 步全绿，GitHub Release 已创建 |
+
 ## 已知边界
 
 1. UX 分数仍是模型自评（`source:'model'`）；gate 只约束证据完整性、P0 与 70% 下限，不判定审美。

@@ -65,10 +65,27 @@
 |---|---|
 | `npm run typecheck` | 通过 |
 | `npm run build` | 通过（dist 已提交） |
-| `npm test` | 见下（全量串行） |
-| `npm run check:plugin` | 9 个工具握手一致 |
-| `npm run verify:codegen` | 通过 |
-| `npm run verify:prototypes` | 通过 |
+| `npm test` | 828 项 → 827 pass / 0 fail / 1 skip（skip 为 Windows 未开开发者模式的符号链接用例），串行约 30 分钟 |
+| `npm run check:plugin` | 9 个工具握手一致，125 文件 / 4901.5 KiB |
+| `npm run verify:codegen` | 通过（正向编译 2 项、反向拒绝 4 项） |
+| `npm run verify:prototypes` | 44/44 客观检查通过，审美待人工评审 |
+
+## Windows 真机验收（用户在天枢宿主中完成）
+
+环境：Windows 10 专业版 10.0.19045 x64 · 天枢（TPI 1.0 宿主）· 本机 Chrome/Edge。
+
+| 流程 | 结果 |
+|---|---|
+| 插件安装与握手（9 个工具、描述与清单一致） | 通过 |
+| `canvas_open` 打开画布、复用同一工作区服务 | 通过 |
+| 写入页面、选中读取、批注读取与销账 | 通过 |
+| 风格锁定与 `canvas_check_style` 报告 | 通过 |
+| `canvas_audit action=slop` 渲染级反 slop（正常页零误报、构造页命中） | 通过 |
+| `canvas_audit action=gate`：FAIL 输出可修复清单 → 修复 → PASS 签发回执 | 通过 |
+| 回执过期提示（改页后 `canvas_get_state` 标注已过期） | 通过 |
+| 画布节点工具栏「确认方向」→ `via: canvas-ui`，状态回显区分用户点击与模型自述 | 通过 |
+| 视觉基线 `baseline` / `visual` 与漂移 `drift` | 通过 |
+| 导出 PNG / ZIP 与画布内预览 | 通过 |
 
 ## 已知边界（如实记录）
 
