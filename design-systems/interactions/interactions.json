@@ -629,6 +629,38 @@
       }
     },
     {
+      "id": "hero-glow",
+      "name": "首屏光晕",
+      "category": "feedback",
+      "classes": [
+        "ts-i-hero",
+        "ts-i-hero__glow",
+        "ts-i-hero__grain",
+        "ts-i-hero__content",
+        "ts-i-hero__eyebrow",
+        "ts-i-hero__title",
+        "ts-i-hero__desc",
+        "ts-i-hero__actions"
+      ],
+      "requiresScript": true,
+      "rootAttr": "data-ts-hero",
+      "requiredStructure": [
+        "<section class=\"ts-i-hero\" data-ts-hero>",
+        "内含 <div class=\"ts-i-hero__glow\"></div>（光晕层）与可选的 <div class=\"ts-i-hero__grain\"></div>（颗粒层）",
+        "内容放进 <div class=\"ts-i-hero__content\">，标题/描述/按钮组用 ts-i-hero__title / ts-i-hero__desc / ts-i-hero__actions"
+      ],
+      "requiredAttrs": [
+        "无；光晕中心由运行时写 --hero-x / --hero-y（默认 50% / 42%）"
+      ],
+      "api": "指针在首屏内移动时把光晕中心平滑跟随到指针位置，离开后回到默认位；仅精细指针且未减弱动效时启用。光晕与颗粒都由 CSS 渐变绘制，无脚本时保持静态可见。胶囊按钮形态由 .ts-i-hero__actions .ts-btn 提供。",
+      "skeletonHtml": "<section class=\"ts-i-hero\" data-ts-hero>\n  <div class=\"ts-i-hero__glow\" aria-hidden=\"true\"></div>\n  <div class=\"ts-i-hero__grain\" aria-hidden=\"true\"></div>\n  <div class=\"ts-i-hero__content\">\n    <p class=\"ts-i-hero__eyebrow\">Frontier intelligence</p>\n    <h1 class=\"ts-i-hero__title\">让最难的问题有一个答案</h1>\n    <p class=\"ts-i-hero__desc\">面向复杂工作流的下一代模型，把推理、编码与多模态能力放在同一处。</p>\n    <div class=\"ts-i-hero__actions\">\n      <button class=\"ts-btn ts-btn--primary\">立即试用</button>\n      <button class=\"ts-btn ts-btn--secondary\">查看文档</button>\n    </div>\n  </div>\n</section>",
+      "a11y": {
+        "roles": [],
+        "attrs": [],
+        "keys": []
+      }
+    },
+    {
       "id": "sticky-header",
       "name": "吸顶头部",
       "category": "navigation",
@@ -651,6 +683,53 @@
         "roles": [],
         "attrs": [],
         "keys": []
+      }
+    },
+    {
+      "id": "carousel",
+      "name": "卡片轮播",
+      "category": "navigation",
+      "classes": [
+        "ts-i-carousel",
+        "ts-i-carousel__viewport",
+        "ts-i-carousel__track",
+        "ts-i-carousel__slide",
+        "ts-i-carousel__controls",
+        "ts-i-carousel__prev",
+        "ts-i-carousel__next",
+        "ts-i-carousel__counter",
+        "ts-i-carousel__dots",
+        "ts-i-carousel__dot",
+        "ts-i-carousel__dot--active"
+      ],
+      "requiresScript": true,
+      "rootAttr": "data-ts-carousel",
+      "requiredStructure": [
+        "<div class=\"ts-i-carousel\" data-ts-carousel aria-label=\"名称\">（aria-label 会被用作读屏播报名）",
+        "<div class=\"ts-i-carousel__viewport\"> 包住 <div class=\"ts-i-carousel__track\">，每张卡片是 <div class=\"ts-i-carousel__slide\">",
+        "控制条 <div class=\"ts-i-carousel__controls\"> 内放上/下一张按钮与计数；可选的 <div class=\"ts-i-carousel__dots\"> 由运行时自动生成圆点"
+      ],
+      "requiredAttrs": [
+        "上一张按钮 data-ts-carousel-prev、下一张 data-ts-carousel-next（都可选，缺失时只靠滑动/键盘）"
+      ],
+      "api": "横向滚动 + scroll-snap 停靠；上/下一张按钮、圆点与 ←→/Home/End 键都能翻页，滚动后自动更新计数与 aria-current。运行时给根补 role=region + aria-roledescription=carousel，给每张卡片补 role=group + aria-roledescription=slide，翻页后播报位置。",
+      "skeletonHtml": "<div class=\"ts-i-carousel\" data-ts-carousel aria-label=\"用户评价\">\n  <div class=\"ts-i-carousel__viewport\">\n    <div class=\"ts-i-carousel__track\">\n      <div class=\"ts-i-carousel__slide\"><div class=\"ts-card\"><div class=\"ts-card__body\">第一张</div></div></div>\n      <div class=\"ts-i-carousel__slide\"><div class=\"ts-card\"><div class=\"ts-card__body\">第二张</div></div></div>\n      <div class=\"ts-i-carousel__slide\"><div class=\"ts-card\"><div class=\"ts-card__body\">第三张</div></div></div>\n    </div>\n  </div>\n  <div class=\"ts-i-carousel__controls\">\n    <button class=\"ts-i-carousel__prev\" type=\"button\" data-ts-carousel-prev aria-label=\"上一张\"><span aria-hidden=\"true\">‹</span></button>\n    <button class=\"ts-i-carousel__next\" type=\"button\" data-ts-carousel-next aria-label=\"下一张\"><span aria-hidden=\"true\">›</span></button>\n    <span class=\"ts-i-carousel__counter\" aria-hidden=\"true\">1 / 3</span>\n    <div class=\"ts-i-carousel__dots\"></div>\n  </div>\n</div>",
+      "a11y": {
+        "roles": [
+          "region",
+          "group"
+        ],
+        "attrs": [
+          "aria-roledescription",
+          "aria-label",
+          "aria-current"
+        ],
+        "keys": [
+          "ArrowLeft",
+          "ArrowRight",
+          "Home",
+          "End"
+        ]
       }
     },
     {

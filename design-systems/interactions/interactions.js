@@ -1206,6 +1206,140 @@
     });
   }
 
+  /* ---------------- hero-glow：首屏光晕 ---------------- */
+
+  /* 指针在首屏内移动时把光晕中心拉到指针位置（百分比），离开后回到默认 50%/42%。
+     仅精细指针且未减弱动效时启用；触摸与键盘不受影响。 */
+  function initHeroGlows() {
+    var fine = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+    qsa(document, '[data-ts-hero]').forEach(function (root) {
+      if (!fine || reduceMotion()) return;
+      var x = 50;
+      var y = 42;
+      var targetX = x;
+      var targetY = y;
+      var ticking = false;
+
+      function apply() {
+        ticking = false;
+        x += (targetX - x) * 0.12;
+        y += (targetY - y) * 0.12;
+        root.style.setProperty('--hero-x', x.toFixed(2) + '%');
+        root.style.setProperty('--hero-y', y.toFixed(2) + '%');
+        if (Math.abs(targetX - x) > 0.1 || Math.abs(targetY - y) > 0.1) {
+          ticking = true;
+          window.requestAnimationFrame(apply);
+        }
+      }
+
+      function aim(clientX, clientY) {
+        var rect = root.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        targetX = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+        targetY = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+        if (!ticking && typeof window.requestAnimationFrame === 'function') {
+          ticking = true;
+          window.requestAnimationFrame(apply);
+        }
+      }
+
+      root.addEventListener('pointermove', function (event) { aim(event.clientX, event.clientY); });
+      root.addEventListener('pointerleave', function () {
+        targetX = 50;
+        targetY = 42;
+        if (!ticking && typeof window.requestAnimationFrame === 'function') {
+          ticking = true;
+          window.requestAnimationFrame(apply);
+        }
+      });
+    });
+  }
+
+  /* ---------------- carousel：横向卡片轮播 ---------------- */
+
+  function initCarousels() {
+    qsa(document, '[data-ts-carousel]').forEach(function (root) {
+      var viewport = root.querySelector('.ts-i-carousel__viewport');
+      var track = root.querySelector('.ts-i-carousel__track');
+      var prev = root.querySelector('[data-ts-carousel-prev]');
+      var next = root.querySelector('[data-ts-carousel-next]');
+      var counter = root.querySelector('.ts-i-carousel__counter');
+      var dotsBox = root.querySelector('.ts-i-carousel__dots');
+      if (!viewport || !track) return;
+      var slides = qsa(track, '.ts-i-carousel__slide');
+      if (!slides.length) return;
+
+      var label = root.getAttribute('aria-label') || '轮播';
+      root.setAttribute('role', 'region');
+      root.setAttribute('aria-roledescription', 'carousel');
+      viewport.setAttribute('tabindex', '0');
+      viewport.setAttribute('aria-label', label);
+      slides.forEach(function (slide, index) {
+        slide.setAttribute('role', 'group');
+        slide.setAttribute('aria-roledescription', 'slide');
+        slide.setAttribute('aria-label', (index + 1) + ' / ' + slides.length);
+      });
+
+      var dots = [];
+      if (dotsBox) {
+        slides.forEach(function (slide, index) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'ts-i-carousel__dot';
+          dot.setAttribute('aria-label', '第 ' + (index + 1) + ' 张');
+          dot.addEventListener('click', function () { goTo(index); });
+          dotsBox.appendChild(dot);
+          dots.push(dot);
+        });
+      }
+
+      function currentIndex() {
+        var best = 0;
+        var bestGap = Infinity;
+        slides.forEach(function (slide, index) {
+          var gap = Math.abs(slide.offsetLeft - viewport.scrollLeft);
+          if (gap < bestGap) { bestGap = gap; best = index; }
+        });
+        return best;
+      }
+
+      function render(index) {
+        if (counter) counter.textContent = (index + 1) + ' / ' + slides.length;
+        dots.forEach(function (dot, i) {
+          dot.classList.toggle('ts-i-carousel__dot--active', i === index);
+          dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+        });
+        if (prev) prev.disabled = index <= 0;
+        if (next) next.disabled = index >= slides.length - 1;
+      }
+
+      function goTo(index) {
+        var bounded = Math.min(slides.length - 1, Math.max(0, index));
+        var behavior = reduceMotion() ? 'auto' : 'smooth';
+        if (typeof viewport.scrollTo === 'function') {
+          viewport.scrollTo({ left: slides[bounded].offsetLeft, behavior: behavior });
+        } else {
+          viewport.scrollLeft = slides[bounded].offsetLeft;
+        }
+        render(bounded);
+        /* 读屏在翻页后播报位置；aria-live 由按钮所在区域承担。 */
+        announce(label + '：第 ' + (bounded + 1) + ' 张，共 ' + slides.length + ' 张');
+        emit(root, 'ts:change', { index: bounded });
+      }
+
+      if (prev) prev.addEventListener('click', function () { goTo(currentIndex() - 1); });
+      if (next) next.addEventListener('click', function () { goTo(currentIndex() + 1); });
+      viewport.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(currentIndex() - 1); }
+        else if (event.key === 'ArrowRight') { event.preventDefault(); goTo(currentIndex() + 1); }
+        else if (event.key === 'Home') { event.preventDefault(); goTo(0); }
+        else if (event.key === 'End') { event.preventDefault(); goTo(slides.length - 1); }
+      });
+      viewport.addEventListener('scroll', frameThrottle(function () { render(currentIndex()); }), { passive: true });
+      render(currentIndex());
+    });
+  }
+
   /* Supplemental, registered bindings. All state is scoped to its owning root. */
   function initBindings() {
     qsa(document, '[data-ts-config-demo]').forEach(function (form) {
@@ -1417,6 +1551,8 @@
     initMobileNavs();
     initCopyBlocks();
     initTocOutlines();
+    initHeroGlows();
+    initCarousels();
     initBindings();
 
     document.addEventListener('keydown', function (e) {

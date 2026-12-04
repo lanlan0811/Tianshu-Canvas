@@ -7,8 +7,25 @@
       "description": "侧栏 + 顶栏 + 指标卡 + 折线图 + 数据表",
       "device": "desktop",
       "file": "templates/dashboard.html",
-      "components": ["app", "sidebar", "main", "stack", "card", "stat", "table", "badge", "button", "input"],
-      "icons": ["search", "bell", "settings", "chart-line", "more-horizontal"]
+      "components": [
+        "app",
+        "sidebar",
+        "main",
+        "stack",
+        "card",
+        "stat",
+        "table",
+        "badge",
+        "button",
+        "input"
+      ],
+      "icons": [
+        "search",
+        "bell",
+        "settings",
+        "chart-line",
+        "more-horizontal"
+      ]
     },
     {
       "id": "landing",
@@ -16,8 +33,44 @@
       "description": "导航 + 首屏 + 特性三栏 + 页脚",
       "device": "desktop",
       "file": "templates/landing.html",
-      "components": ["nav", "container", "section", "grid", "card", "button", "badge"],
-      "icons": ["arrow-right", "check", "globe", "layers", "chart-bar"]
+      "components": [
+        "nav",
+        "container",
+        "section",
+        "grid",
+        "card",
+        "button",
+        "badge"
+      ],
+      "icons": [
+        "arrow-right",
+        "check",
+        "globe",
+        "layers",
+        "chart-bar"
+      ]
+    },
+    {
+      "id": "showcase",
+      "name": "模型发布页",
+      "description": "光晕首屏 + 能力卡 + 基准表 + 评价轮播 + 行动区",
+      "device": "desktop",
+      "file": "templates/showcase.html",
+      "components": [
+        "container",
+        "section",
+        "grid",
+        "card",
+        "table",
+        "badge",
+        "button"
+      ],
+      "icons": [
+        "arrow-right",
+        "chevron-left",
+        "chevron-right",
+        "external-link"
+      ]
     }
   ]
 }

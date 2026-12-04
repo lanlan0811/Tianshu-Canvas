@@ -140,6 +140,7 @@ try {
     'tianshu-vapor',
     'tianshu-saffron',
     'tianshu-aurora',
+    'deepmind-gemini',
   ])
   assert.ok(catalog.notice.includes('无隶属'))
 

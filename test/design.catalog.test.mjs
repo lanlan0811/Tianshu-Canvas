@@ -22,6 +22,7 @@ const STYLES = [
   'tianshu-vapor',
   'tianshu-saffron',
   'tianshu-aurora',
+  'deepmind-gemini',
 ]
 
 const FORBIDDEN = [
@@ -127,15 +128,15 @@ test('设计系统：各风格的变量/组件类/模板同构', () => {
     assert.deepEqual(Object.keys(templates).sort(), Object.keys(baseTemplates).sort())
   }
   assert.ok(base.vars.length > 80, '变量数量应覆盖颜色/字体/间距/圆角/阴影/尺寸')
-  assert.equal((base.interactionIds ?? []).length, 23, '交互库应有 23 个模式')
+  assert.equal((base.interactionIds ?? []).length, 25, '交互库应有 25 个模式')
 })
 
-test('设计系统：交互库产物受约束（23 个、无禁用能力/外链）', () => {
-  assert.equal(catalog.styles[0].counts.interactions, 23)
+test('设计系统：交互库产物受约束（25 个、无禁用能力/外链）', () => {
+  assert.equal(catalog.styles[0].counts.interactions, 25)
   const interactions = JSON.parse(readAsset(STYLES[0], 'interactions'))
-  assert.equal(interactions.interactions.length, 23)
+  assert.equal(interactions.interactions.length, 25)
   const ids = interactions.interactions.map((i) => i.id)
-  assert.equal(new Set(ids).size, 23, '交互 id 不得重复')
+  assert.equal(new Set(ids).size, 25, '交互 id 不得重复')
   for (const entry of interactions.interactions) {
     assert.ok(entry.rootAttr.startsWith('data-ts-'), `交互 ${entry.id} 的 rootAttr 必须是 data-ts-*`)
     assert.ok(typeof entry.requiresScript === 'boolean')
@@ -157,7 +158,7 @@ test('设计系统：图标数量与模板内容受约束', () => {
     for (const name of names) assert.ok(icons.icons[name].length > 0)
 
     const templates = JSON.parse(readAsset(id, 'templates'))
-    assert.deepEqual(Object.keys(templates).sort(), ['dashboard', 'landing'])
+    assert.deepEqual(Object.keys(templates).sort(), ['dashboard', 'landing', 'showcase'])
     for (const [key, tpl] of Object.entries(templates)) {
       assert.ok(!/<script\b|<style\b|<html\b/i.test(tpl.html), `${id}/${key} 模板不得含脚本/样式/文档标签`)
       assert.ok(!/https?:\/\//.test(tpl.html), `${id}/${key} 模板不得含外链`)

@@ -212,6 +212,7 @@ export function buildDesignSystems({ root, dist }) {
       manifest,
       componentCatalog,
       styleErrors,
+      new Set(interactionClasses),
     )
     const templateIds = templates.map((t) => t.id)
     for (const template of templates) {
@@ -226,6 +227,7 @@ export function buildDesignSystems({ root, dist }) {
         manifest ?? { vars: [] },
         componentCatalog,
         styleErrors,
+        new Set(interactionClasses),
       )
     }
 

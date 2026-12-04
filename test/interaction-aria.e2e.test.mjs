@@ -18,6 +18,13 @@ const root = resolve(import.meta.dirname, '..')
 const browserPath = resolveTestBrowser()
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+/* 日期夹具必须落在「本月」，否则日历只渲染所选月份，今天的格子不在网格里，
+   aria-current=date 断言会随系统月份变化而假失败（2026-12 起的真实故障）。 */
+const todayValue = (() => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+})()
+
 const DESKTOP_PAGE = `<!doctype html><html lang="zh-CN"><head><style>
 body{margin:0;padding:24px;font-family:system-ui;background:#fff}
 </style></head><body>
@@ -107,7 +114,7 @@ body{margin:0;padding:24px;font-family:system-ui;background:#fff}
 </table>
 
 <div class="ts-i-datepicker" id="dp" data-ts-datepicker>
-  <input class="ts-input ts-i-datepicker__input" id="dp-input" readonly data-ts-value="2026-11-07" aria-label="选择日期" />
+  <input class="ts-input ts-i-datepicker__input" id="dp-input" readonly data-ts-value="${todayValue}" aria-label="选择日期" />
   <div class="ts-i-datepicker__popup" hidden></div>
 </div>
 

@@ -3,7 +3,7 @@
  *   - official-website/src/data/siteThemes.ts   主题数组（供组件使用）
  *   - official-website/src/styles/site-themes.css  <html data-site-theme> 下的变量覆盖
  *
- * 为什么生成而不是手写：官网的 11 套主题必须与画布内的设计系统逐值一致，
+ * 为什么生成而不是手写：官网的 12 套主题必须与画布内的设计系统逐值一致，
  * token 一改就该同步；手抄必然会漂。
  *
  * 用法：node scripts/gen-site-themes.mjs [--check]
@@ -28,7 +28,8 @@ const IDS = [
   'tianshu-inkstone',
   'tianshu-vapor',
   'tianshu-saffron',
-  'tianshu-aurora'
+  'tianshu-aurora',
+  'deepmind-gemini'
 ]
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'))
@@ -268,7 +269,7 @@ html[data-site-theme='${t.id}'] {
     .join('\n\n')
 
   return `/* ═══════════════════════════════════════════════════════════════
-   站点换肤：11 套内置设计风格
+   站点换肤：12 套内置设计风格
 
    由 scripts/gen-site-themes.mjs 从 design-systems/styles/<id>/tokens.json 生成，
    与画布内切换风格所见一致。**请勿手改**：改 token 后重新运行脚本。

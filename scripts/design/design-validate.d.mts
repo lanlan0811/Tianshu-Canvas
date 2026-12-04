@@ -49,7 +49,8 @@ export function validateTemplates(
   manifest: DesignManifest | null,
   componentCatalog: Set<string>,
   errors: string[],
-): { templates: any[]; dir: string; allClasses: Set<string>; iconSet: Set<string>; manifest: DesignManifest | null; errors: string[] }
+  interactionClasses?: Set<string>,
+): { templates: any[]; dir: string; allClasses: Set<string>; iconSet: Set<string>; manifest: DesignManifest | null; errors: string[]; interactionClasses: Set<string> }
 
 export function validateTemplateHtml(
   label: string,
@@ -60,6 +61,7 @@ export function validateTemplateHtml(
   manifest: DesignManifest,
   componentCatalog: Set<string>,
   errors: string[],
+  interactionClasses?: Set<string>,
 ): void
 
 export function validateConsistency(styles: unknown[], errors: string[]): void

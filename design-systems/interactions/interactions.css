@@ -806,6 +806,220 @@
   transform: translateY(-100%);
 }
 
+/* ---------- hero-glow：首屏光晕 + 指针跟随 ---------- */
+
+.ts-i-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: calc(var(--ts-space-16) + var(--ts-space-10));
+}
+
+.ts-i-hero__glow {
+  position: absolute;
+  inset: -20%;
+  z-index: -2;
+  background:
+    radial-gradient(48% 52% at var(--hero-x, 50%) var(--hero-y, 42%), var(--ts-color-brand-300), transparent 70%),
+    radial-gradient(40% 44% at calc(var(--hero-x, 50%) + 12%) calc(var(--hero-y, 42%) + 10%), var(--ts-color-brand-500), transparent 72%),
+    linear-gradient(180deg, var(--ts-color-brand-100), var(--ts-color-bg-canvas) 82%);
+  opacity: 0.55;
+  filter: blur(28px) saturate(1.1);
+  transition: opacity var(--ts-motion-base) var(--ts-motion-easing);
+  will-change: transform;
+}
+
+/* 颗粒：用重复径向渐变的点阵近似噪点，不引用任何外部纹理。 */
+.ts-i-hero__grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(circle at 20% 30%, var(--ts-color-text-inverse) 0.5px, transparent 0.6px),
+    radial-gradient(circle at 70% 60%, var(--ts-color-text-inverse) 0.5px, transparent 0.6px);
+  background-size: 7px 7px, 11px 11px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.ts-i-hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ts-space-4);
+  text-align: center;
+}
+
+.ts-i-hero__eyebrow {
+  margin: 0;
+  color: var(--ts-color-text-secondary);
+  font-size: var(--ts-fs-sm);
+  font-weight: var(--ts-weight-semibold);
+  letter-spacing: var(--ts-tracking-wide);
+  text-transform: uppercase;
+}
+
+.ts-i-hero__title {
+  margin: 0;
+  font-family: var(--ts-font-display);
+  font-size: clamp(var(--ts-fs-3xl), 6vw, var(--ts-fs-4xl));
+  font-weight: var(--ts-weight-semibold);
+  letter-spacing: var(--ts-tracking-tight);
+  line-height: var(--ts-lh-tight);
+  text-wrap: balance;
+}
+
+.ts-i-hero__desc {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--ts-color-text-secondary);
+  font-size: var(--ts-fs-lg);
+  line-height: var(--ts-lh-normal);
+  text-wrap: pretty;
+}
+
+.ts-i-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ts-space-2);
+  margin-top: var(--ts-space-2);
+}
+
+/* 胶囊按钮（首屏 CTA 的招牌形态）：圆角贴着 font-size 走，视觉上永远是药丸。 */
+.ts-i-hero__actions .ts-btn {
+  height: var(--ts-size-control-lg);
+  padding: 0 var(--ts-space-6);
+  border-radius: var(--ts-radius-full);
+  font-size: var(--ts-fs-lg);
+  font-weight: var(--ts-weight-medium);
+  box-shadow: 0 0 0 1px var(--ts-color-border-default);
+}
+
+.ts-i-hero__actions .ts-btn--primary {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-i-hero__glow {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* ---------- carousel：横向卡片轮播 ---------- */
+
+.ts-i-carousel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ts-space-4);
+}
+
+.ts-i-carousel__viewport {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+}
+
+.ts-i-carousel__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.ts-i-carousel__track {
+  display: flex;
+  gap: var(--ts-space-4);
+  align-items: stretch;
+}
+
+.ts-i-carousel__slide {
+  flex: 0 0 auto;
+  width: min(420px, 82%);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.ts-i-carousel__slide > * {
+  height: 100%;
+}
+
+.ts-i-carousel__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--ts-space-3);
+}
+
+.ts-i-carousel__prev,
+.ts-i-carousel__next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ts-size-control-md);
+  height: var(--ts-size-control-md);
+  padding: 0;
+  border: var(--ts-border-hairline) solid var(--ts-color-border-default);
+  border-radius: var(--ts-radius-full);
+  background: var(--ts-color-bg-raised);
+  color: var(--ts-color-text-secondary);
+  cursor: pointer;
+  transition: color var(--ts-motion-fast) var(--ts-motion-easing), border-color var(--ts-motion-fast) var(--ts-motion-easing);
+}
+
+.ts-i-carousel__prev:hover,
+.ts-i-carousel__next:hover {
+  color: var(--ts-color-action-primary);
+  border-color: var(--ts-color-action-primary);
+}
+
+.ts-i-carousel__prev:disabled,
+.ts-i-carousel__next:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ts-i-carousel__counter {
+  min-width: 4ch;
+  color: var(--ts-color-text-muted);
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-i-carousel__dots {
+  display: flex;
+  gap: var(--ts-space-1);
+  margin-left: auto;
+}
+
+.ts-i-carousel__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ts-radius-full);
+  background: var(--ts-color-border-strong);
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity var(--ts-motion-fast) var(--ts-motion-easing), background-color var(--ts-motion-fast) var(--ts-motion-easing), width var(--ts-motion-fast) var(--ts-motion-easing);
+}
+
+.ts-i-carousel__dot--active {
+  width: 20px;
+  background: var(--ts-color-action-primary);
+  opacity: 1;
+}
+
+.ts-i-carousel__dot:focus-visible {
+  outline: var(--ts-border-thick) solid var(--ts-color-border-focus);
+  outline-offset: 2px;
+}
+
+
 /* ---------- scroll-reveal：入视口渐显 ---------- */
 
 .ts-i-reveal {

@@ -1,0 +1,12 @@
+{
+  "id": "deepmind-gemini",
+  "name": "Gemini 风",
+  "tagline": "纯白石墨、Gemini 蓝光晕、胶囊与渐显",
+  "description": "纯白纸面配石墨黑主操作，Gemini 蓝只出现在链接、焦点与数据强调；48px 胶囊按钮、16px 圆角卡片与 36px 大圆角面板，首屏蓝色光晕、发丝分隔线与入视口渐显动效，适合 AI 模型发布页、开发者营销站与产品介绍页。",
+  "tags": ["ai", "gradient", "light", "dark"],
+  "swatches": ["#ffffff", "#f8f9fc", "#3186ff", "#121317"],
+  "version": 1,
+  "iconStyle": { "strokeWidth": 1.5, "linecap": "round", "linejoin": "round" },
+  "license": "本项目原创；配色与组件依据公开可见的视觉气质重新整理，图标为本项目自行绘制的通用线性几何图形（见 NOTICE.md）",
+  "notice": "非官方风格；与 Google、Google DeepMind 及 Gemini 无隶属关系。"
+}

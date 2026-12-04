@@ -363,7 +363,7 @@ export function validateIcons(iconsDoc, expectedCoreNames, errors, warnings) {
   return names
 }
 
-export function validateTemplates(templatesDoc, templatesDir, allClasses, iconNames, manifest, componentCatalog, errors) {
+export function validateTemplates(templatesDoc, templatesDir, allClasses, iconNames, manifest, componentCatalog, errors, interactionClasses = new Set()) {
   if (templatesDoc?.schema !== 1) errors.push('templates.schema 必须是 1')
   const ids = new Set()
   const iconSet = new Set(iconNames)
@@ -381,16 +381,18 @@ export function validateTemplates(templatesDoc, templatesDir, allClasses, iconNa
       }
     }
   }
-  return { templates: templatesDoc?.templates ?? [], dir: templatesDir, allClasses, iconSet, manifest, errors }
+  return { templates: templatesDoc?.templates ?? [], dir: templatesDir, allClasses, iconSet, manifest, errors, interactionClasses }
 }
 
-export function validateTemplateHtml(label, html, template, allClasses, iconSet, manifest, componentCatalog, errors) {
+export function validateTemplateHtml(label, html, template, allClasses, iconSet, manifest, componentCatalog, errors, interactionClasses = new Set()) {
   if (/<script\b/i.test(html)) errors.push(`${label}：模板不得包含 <script>`)
   if (/<style\b/i.test(html)) errors.push(`${label}：模板不得包含 <style>`)
   if (/<html\b|<!doctype/i.test(html)) errors.push(`${label}：模板必须是 body 片段`)
   for (const match of html.matchAll(CLASS_ATTR)) {
     for (const cls of (match[1] ?? match[2] ?? '').split(/\s+/).filter(Boolean)) {
-      if (cls.startsWith('ts-') && !allClasses.has(cls)) errors.push(`${label}：使用了未定义的组件类 ${cls}`)
+      if (cls.startsWith('ts-') && !allClasses.has(cls) && !interactionClasses.has(cls)) {
+        errors.push(`${label}：使用了未声明的类 ${cls}（既不在组件契约也不在交互契约里）`)
+      }
     }
   }
   for (const match of html.matchAll(DATA_ICON)) {
@@ -415,7 +417,7 @@ export function validateTemplateHtml(label, html, template, allClasses, iconSet,
 
 export function validateInteractions(interactionsDoc, interactionsCss, interactionsJs, manifest, errors, warnings) {
   if (interactionsDoc?.schema !== 1) errors.push('interactions.schema 必须是 1')
-  const expected = 23
+  const expected = 25
   const list = interactionsDoc?.interactions ?? []
   if (list.length !== expected) errors.push(`交互条目必须为 ${expected} 个，当前 ${list.length}`)
 
