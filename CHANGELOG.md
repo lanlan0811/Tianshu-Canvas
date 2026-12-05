@@ -3,6 +3,21 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 每个版本的详细发布说明见 `release/release-<版本>.md`。
 
+## [v1.1.3] - 2026-12-05
+
+次版本：新增第 13 套设计风格「DSH 风」、独立动效库（10 个动效）与 1 个交互模式，工具仍 9 个、项目格式 v1、权限不变。
+详细说明见 [release-1.1.3.md](release/release-1.1.3.md)，验证与边界见 [验收记录](docs/review-1.1.3-acceptance.md)。
+
+- **DSH 风**（`deepseek-harness`）：蒸馏自 DeepSeek Harness 发布页——近黑画布、玻璃面板、
+  纯白胶囊主操作、深空蓝强调、0.22em 眉标与模糊上浮入场；AA 对比度全部达标。
+- **独立动效库**：新增 `design-systems/motions/`（10 个：enter-blur / stagger / rise-in /
+  press-ripple / clip-reveal / float-loop / pulse-dot / shimmer / disclose / marquee），
+  与交互库互不引用（`data-ts-m-*` / `ts-m-`），构建期双向拒绝交叉使用，按需注入且纯 CSS 动效零脚本。
+- **交互库 25 → 26**：新增 `split-button`（主操作 + 平台菜单，选中回写主按钮）。
+- **新模板 `product-launch`**：玻璃光晕首屏 + 分裂下载按钮 + 能力卡 + 滚动入场 + 命令复制。
+- **入口与工具**：`canvas_style` 新增 `action=motion`；导出站按需产出 `motions.css/js`；lint 新增 `motion` 规则。
+- **验收**：类型检查、构建、串行全量测试、插件自检、原型检查全绿后发布 v1.1.3。
+
 ## [v1.1.2] - 2026-12-05
 
 次版本：新增第 12 套设计风格「Gemini 风」与 2 个交互模式，工具仍 9 个、项目格式 v1、权限不变。
