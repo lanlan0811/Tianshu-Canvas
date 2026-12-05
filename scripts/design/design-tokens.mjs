@@ -147,7 +147,7 @@ export function tokensToCss(tokens) {
 }
 
 /** 生成运行时 manifest（注入与 lint 共用）。 */
-export function buildManifest(tokens, { icons, componentClasses, interactionClasses, interactionIds }) {
+export function buildManifest(tokens, { icons, componentClasses, interactionClasses, interactionIds, motionClasses, motionIds }) {
   const { vars, resolvedSemantic } = flattenTokens(tokens)
   return {
     schema: 'tianshu-design-manifest/1',
@@ -161,6 +161,8 @@ export function buildManifest(tokens, { icons, componentClasses, interactionClas
     componentClasses: [...componentClasses],
     interactionClasses: [...(interactionClasses ?? [])],
     interactionIds: [...(interactionIds ?? [])],
+    motionClasses: [...(motionClasses ?? [])],
+    motionIds: [...(motionIds ?? [])],
     resolvedSemantic,
   }
 }

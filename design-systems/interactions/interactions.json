@@ -180,6 +180,52 @@
       }
     },
     {
+      "id": "split-button",
+      "name": "分裂按钮",
+      "category": "navigation",
+      "classes": [
+        "ts-i-split",
+        "ts-i-split--open",
+        "ts-i-split__action",
+        "ts-i-split__toggle",
+        "ts-i-split__menu",
+        "ts-i-split__item",
+        "ts-i-split__label",
+        "ts-i-split__hint"
+      ],
+      "requiresScript": true,
+      "rootAttr": "data-ts-split",
+      "requiredStructure": [
+        "<div class=\"ts-i-split\" data-ts-split>",
+        "主按钮 <button class=\"ts-i-split__action\" data-ts-split-label>（内部文案节点带 data-ts-split-label 时会被选中项回写）与切换按钮 <button class=\"ts-i-split__toggle\">（内放 chevron 图标，展开时旋转 180°）",
+        "菜单 <div class=\"ts-i-split__menu\" hidden>，每项 <button class=\"ts-i-split__item\" role=\"menuitem\">"
+      ],
+      "requiredAttrs": [
+        "toggle 需 aria-haspopup=menu 与 aria-expanded；菜单项可选 ts-i-split__label / ts-i-split__hint 分层展示"
+      ],
+      "api": "点切换按钮或按 ↓/Enter/空格打开菜单；↑↓/Home/End 移动焦点，Esc 关闭并归还焦点到切换按钮；选中项把 ts-i-split__label 文案回写到主按钮的 data-ts-split-label 并播报，随后派发 ts:select。点外部关闭。",
+      "skeletonHtml": "<div class=\"ts-i-split\" data-ts-split>\n  <button class=\"ts-i-split__action\" type=\"button\" data-ts-split-label><span data-ts-split-label>下载桌面端</span></button>\n  <button class=\"ts-i-split__toggle\" type=\"button\" aria-label=\"更多下载选项\"><svg data-icon=\"chevron-down\" class=\"ts-icon\"></svg></button>\n  <div class=\"ts-i-split__menu\" role=\"menu\" hidden>\n    <button class=\"ts-i-split__item\" role=\"menuitem\" type=\"button\"><span class=\"ts-i-split__label\">Windows（64 位）</span><span class=\"ts-i-split__hint\">Windows 10 或更高版本</span></button>\n    <button class=\"ts-i-split__item\" role=\"menuitem\" type=\"button\"><span class=\"ts-i-split__label\">macOS（Apple 芯片）</span><span class=\"ts-i-split__hint\">macOS 13 或更高版本</span></button>\n  </div>\n</div>",
+      "a11y": {
+        "roles": [
+          "menu",
+          "menuitem"
+        ],
+        "attrs": [
+          "aria-expanded",
+          "aria-controls",
+          "aria-haspopup"
+        ],
+        "keys": [
+          "ArrowDown",
+          "ArrowUp",
+          "Home",
+          "End",
+          "Escape"
+        ],
+        "focusReturn": true
+      }
+    },
+    {
       "id": "accordion",
       "name": "折叠面板",
       "category": "navigation",

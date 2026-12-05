@@ -1,9 +1,12 @@
 {
   "components": "../../shared/ae87c8f0ad862958/components.css",
-  "interactionsCss": "../../shared/2405d0d66da28932/interactions.css",
-  "interactionsJs": "../../shared/3a8c0fcd2914ace9/interactions.js",
-  "interactions": "../../shared/c62d22e0f8f94e19/interactions.json",
-  "templates": "../../shared/2526bd18683dd368/templates.json",
+  "interactionsCss": "../../shared/72b05d4aa42cc913/interactions.css",
+  "interactionsJs": "../../shared/ba714df848be9a07/interactions.js",
+  "interactions": "../../shared/085732d065de6610/interactions.json",
+  "motionsCss": "../../shared/8d73f5aa40de7761/motions.css",
+  "motionsJs": "../../shared/73c2ca636bacf85b/motions.js",
+  "motions": "../../shared/4a5fa53ccd96e850/motions.json",
+  "templates": "../../shared/e47f4ebc597f8f45/templates.json",
   "icons": "icons.json",
   "tokens": "tokens.css",
   "manifest": "tokens.manifest.json"

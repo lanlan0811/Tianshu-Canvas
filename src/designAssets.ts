@@ -14,6 +14,9 @@ export interface StyleAssets {
   interactionsCss: string
   interactionsJs: string
   interactions: string
+  motionsCss: string
+  motionsJs: string
+  motions: string
   templates: string
   icons: string
   tokens: string
@@ -25,6 +28,9 @@ const DEFAULTS: StyleAssets = {
   interactionsCss: 'interactions.css',
   interactionsJs: 'interactions.js',
   interactions: 'interactions.json',
+  motionsCss: 'motions.css',
+  motionsJs: 'motions.js',
+  motions: 'motions.json',
   templates: 'templates.json',
   icons: 'icons.json',
   tokens: 'tokens.css',

@@ -71,6 +71,27 @@
         "chevron-right",
         "external-link"
       ]
+    },
+    {
+      "id": "product-launch",
+      "name": "产品发布页",
+      "description": "玻璃光晕首屏 + 分裂下载按钮 + 能力卡 + 入场上浮 + 命令复制",
+      "device": "desktop",
+      "file": "templates/product-launch.html",
+      "components": [
+        "container",
+        "section",
+        "grid",
+        "card",
+        "badge",
+        "button",
+        "row"
+      ],
+      "icons": [
+        "download",
+        "chevron-down",
+        "external-link"
+      ]
     }
   ]
 }

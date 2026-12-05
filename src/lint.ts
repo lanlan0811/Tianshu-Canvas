@@ -37,7 +37,7 @@ import {
   maskUrls,
 } from './cssParse.js'
 
-export type LintRule = 'color' | 'font' | 'spacing' | 'radius' | 'icon' | 'component' | 'interaction' | 'token' | 'resource'
+export type LintRule = 'color' | 'font' | 'spacing' | 'radius' | 'icon' | 'component' | 'interaction' | 'motion' | 'token' | 'resource'
 
 export interface LintFinding {
   rule: string
@@ -83,7 +83,7 @@ export interface LintReport {
 
 const MAX_FINDINGS = 40
 
-const RULES: LintRule[] = ['color', 'font', 'spacing', 'radius', 'icon', 'component', 'interaction', 'token', 'resource']
+const RULES: LintRule[] = ['color', 'font', 'spacing', 'radius', 'icon', 'component', 'interaction', 'motion', 'token', 'resource']
 
 /**
  * 风格规则的编辑期档位。判据同 register 里的 RuleTier：
@@ -91,7 +91,7 @@ const RULES: LintRule[] = ['color', 'font', 'spacing', 'radius', 'icon', 'compon
  * 资源被 CSP 拦截属于输出坏掉，其余八条都是设计系统漂移。
  */
 const IMMEDIATE_STYLE_RULES = new Set<LintRule>([
-  'resource', 'color', 'font', 'spacing', 'radius', 'icon', 'component', 'interaction', 'token',
+  'resource', 'color', 'font', 'spacing', 'radius', 'icon', 'component', 'interaction', 'motion', 'token',
 ])
 
 function nearest<T extends number>(values: T[], target: number): T[] {
@@ -274,6 +274,15 @@ export function lintHtml(html: string, styleId: string | null, cwd?: string, opt
     }
   }
 
+  // 6.5) 动效：用到动效标记/类但缺动效样式 → 动效不会生效（与交互检查独立）。
+  if (!hasMotionInjection(html)) {
+    const motionSet = new Set((style.manifest.motionClasses ?? []).filter((c) => c.startsWith('ts-m-')))
+    const used = usedMotions(masked, motionSet, motionRoots(style))
+    if (used.length) {
+      add('motion', 0, `用到动效（${used.slice(0, 6).join('、')}${used.length > 6 ? ' 等' : ''}）但缺少动效库样式；请用 canvas_upsert_page 重新写入以自动注入`)
+    }
+  }
+
   // 7) 工艺规则（AI 套路 / 通用质量问题）。契约审计显式关闭。
   suppressed += runDetector(html, index, style, options, add)
 
@@ -322,6 +331,30 @@ function runDetector(
 /** 原始 HTML 里是否存在注入的交互运行时（style/script）。 */
 function hasRuntimeInjection(html: string): boolean {
   return /id="tianshu-interactions"/.test(html)
+}
+
+/** 原始 HTML 里是否存在注入的动效库样式。 */
+function hasMotionInjection(html: string): boolean {
+  return /id="tianshu-motions"/.test(html)
+}
+
+/** 掩码后的页面正文里用到了哪些动效（命中 data-ts-m-* 根属性或动效独有类）。 */
+/** 动效根属性：来自风格 manifest 的动效模式 id 对应的 rootAttr 无法直接查，
+    统一按 data-ts-m-* 约定匹配（与交互的 data-ts-* 前缀天然区分）。 */
+function motionRoots(_style: { motions: { rootAttrs: string[] } }): string[] {
+  return _style.motions.rootAttrs
+}
+
+function usedMotions(masked: string, motionClasses: Set<string>, roots: string[]): string[] {
+  const out = new Set<string>()
+  for (const root of roots) if (new RegExp('\b' + root + '(?=[\s=>])').test(masked)) out.add(root)
+  for (const match of masked.matchAll(CLASS_ATTR)) {
+    const value = match[1] ?? match[2] ?? ''
+    for (const cls of value.split(/\s+/).filter(Boolean)) {
+      if (motionClasses.has(cls)) out.add(cls)
+    }
+  }
+  return [...out]
 }
 
 /** 掩码后的页面正文里用到了哪些交互（命中 data-ts-* 根属性或交互独有类）。 */

@@ -51,10 +51,12 @@ export interface DesignStyleSummary {
   swatches: string[]
   fonts: Record<string, string>
   iconStyle: { strokeWidth: number; linecap?: string; linejoin?: string }
-  counts: { icons: number; components: number; templates: number; interactions?: number }
+  counts: { icons: number; components: number; templates: number; interactions?: number; motions?: number }
   templates: DesignTemplateSummary[]
   /** 交互模式摘要（旧 catalog 可能缺省）。 */
   interactions?: DesignInteractionSummary[]
+  /** 动效模式摘要（旧 catalog 可能缺省）。 */
+  motions?: DesignInteractionSummary[]
 }
 
 export interface DesignCatalog {
@@ -82,6 +84,10 @@ export interface DesignManifest {
   interactionClasses: string[]
   /** 交互模式 id 列表。 */
   interactionIds: string[]
+  /** 动效库独有类（与交互库分开，互不引用）。 */
+  motionClasses: string[]
+  /** 动效模式 id 列表。 */
+  motionIds: string[]
   resolvedSemantic: Record<string, SemanticEntry>
 }
 
@@ -126,6 +132,28 @@ export interface DesignInteractionLibrary {
   rootAttrs: string[]
 }
 
+export interface DesignMotion {
+  id: string
+  name: string
+  category: string
+  classes: string[]
+  requiresScript: boolean
+  rootAttr: string
+  requiredStructure: string[]
+  requiredAttrs: string[]
+  api: string
+  skeletonHtml: string
+  reducedMotion: 'shorten' | 'disable'
+}
+
+/** 独立动效库：与交互库平行，互不调用；页面只用到交互时不注入动效，反之亦然。 */
+export interface DesignMotionLibrary {
+  css: string
+  js: string
+  catalog: Record<string, DesignMotion>
+  rootAttrs: string[]
+}
+
 export interface ResolvedStyle {
   summary: DesignStyleSummary
   tokensCss: string
@@ -134,6 +162,7 @@ export interface ResolvedStyle {
   icons: DesignIconSet
   templates: Record<string, DesignTemplate>
   interactions: DesignInteractionLibrary
+  motions: DesignMotionLibrary
 }
 
 export interface InjectResult {
@@ -146,6 +175,8 @@ export interface InjectResult {
   scriptIcons: string[]
   /** 页面实际用到、因而注入了运行时的交互模式 id（未用则为空）。 */
   interactionsUsed: string[]
+  /** 页面实际用到、因而注入了运行时的动效模式 id（未用则为空）。 */
+  motionsUsed: string[]
 }
 
 /**
@@ -261,6 +292,7 @@ export function resolveDesignStyle(cwd: string | undefined, id: string): Resolve
         icons: readJson<DesignIconSet>(join(dir, 'icons.json')),
         templates: readJson<Record<string, DesignTemplate>>(resolveStyleAsset(dir, DESIGN_DIR, 'templates')),
         interactions: readInteractionLibrary(dir),
+        motions: readMotionLibrary(dir),
       }
     } catch (err) {
       throw new Error(`设计风格「${id}」的构建产物不完整：${(err as Error).message}`)
@@ -282,6 +314,27 @@ export function resetDesignCache(): void {
  * 读取某风格的交互库产物（css/js/清单）。产物缺失时返回空库，
  * 让交互降级为「不注入」，而不是让整页注入失败——交互是增强，不是必需。
  */
+function readMotionLibrary(dir: string): DesignMotionLibrary {
+  const empty: DesignMotionLibrary = { css: '', js: '', catalog: {}, rootAttrs: [] }
+  try {
+    const doc = readJson<{ motions?: DesignMotion[] }>(resolveStyleAsset(dir, DESIGN_DIR, 'motions'))
+    const catalog: Record<string, DesignMotion> = {}
+    const rootAttrs: string[] = []
+    for (const entry of doc.motions ?? []) {
+      catalog[entry.id] = entry
+      if (entry.rootAttr) rootAttrs.push(entry.rootAttr)
+    }
+    return {
+      css: readFileSync(resolveStyleAsset(dir, DESIGN_DIR, 'motionsCss'), 'utf8'),
+      js: readFileSync(resolveStyleAsset(dir, DESIGN_DIR, 'motionsJs'), 'utf8'),
+      catalog,
+      rootAttrs,
+    }
+  } catch {
+    return empty
+  }
+}
+
 function readInteractionLibrary(dir: string): DesignInteractionLibrary {
   const empty: DesignInteractionLibrary = { css: '', js: '', catalog: {}, rootAttrs: [] }
   try {
@@ -431,20 +484,29 @@ export function injectDesign(html: string, styleId: string | null, cwd?: string,
   }
   const stripped = stripDesign(html)
   if (styleId === null) {
-    return { html: stripped, styleId: null, injected: false, usedIcons: [], missingIcons: [], scriptIcons: [], interactionsUsed: [] }
+    return { html: stripped, styleId: null, injected: false, usedIcons: [], missingIcons: [], scriptIcons: [], interactionsUsed: [], motionsUsed: [] }
   }
   const style = preparedStyle ?? resolveDesignStyle(cwd, styleId)
   if (!style) {
-    return { html: stripped, styleId: null, injected: false, usedIcons: [], missingIcons: [], scriptIcons: [], interactionsUsed: [] }
+    return { html: stripped, styleId: null, injected: false, usedIcons: [], missingIcons: [], scriptIcons: [], interactionsUsed: [], motionsUsed: [] }
   }
 
   const icons = expandIcons(stripped, style.icons)
   const used = detectInteractions(stripped, style)
+  const motionsUsed = detectMotions(stripped, style)
   let extra = ''
   if (used.length) {
-    extra =
+    extra +=
       `<style id="tianshu-interactions" data-tianshu-ds="interactions">${escapeStyleText(style.interactions.css)}</style>\n` +
       `<script id="tianshu-interactions" data-tianshu-ds="interactions" defer>${escapeScriptText(style.interactions.js)}</script>\n`
+  }
+  /* 动效库独立注入：页面用到动效标记/类才带样式；只有需要脚本的动效才带运行时。 */
+  if (motionsUsed.length) {
+    extra += `<style id="tianshu-motions" data-tianshu-ds="motions">${escapeStyleText(style.motions.css)}</style>\n`
+    const needsMotionRuntime = motionsUsed.some((id) => style.motions.catalog[id]?.requiresScript)
+    if (needsMotionRuntime) {
+      extra += `<script id="tianshu-motions" data-tianshu-ds="motions" defer>${escapeScriptText(style.motions.js)}</script>\n`
+    }
   }
   const block =
     `${BLOCK_START} style=${style.summary.id} version=${style.manifest.version}-->\n` +
@@ -463,6 +525,7 @@ export function injectDesign(html: string, styleId: string | null, cwd?: string,
     missingIcons: icons.missingIcons,
     scriptIcons: icons.scriptIcons,
     interactionsUsed: used,
+    motionsUsed,
   }
 }
 
@@ -488,6 +551,23 @@ function detectInteractions(html: string, style: ResolvedStyle): string[] {
     const entry = lib.catalog[id]
     if (!entry) continue
     let hit = entry.rootAttr ? masked.includes(entry.rootAttr) : false
+    if (!hit) hit = (entry.classes ?? []).some((c) => ownClasses.has(c) && classUsedIn(masked, c))
+    if (hit) used.push(id)
+  }
+  return used
+}
+
+/** 探测页面用到了哪些动效模式：命中 data-ts-m-* 根属性或动效独有类即算使用。 */
+function detectMotions(html: string, style: ResolvedStyle): string[] {
+  const lib = style.motions
+  if (!lib.css) return []
+  const masked = maskSegments(html)
+  const ownClasses = new Set(style.manifest.motionClasses ?? [])
+  const used: string[] = []
+  for (const id of style.manifest.motionIds ?? []) {
+    const entry = lib.catalog[id]
+    if (!entry) continue
+    let hit = entry.rootAttr ? new RegExp('\b' + entry.rootAttr + '(?=[\s=>])').test(masked) : false
     if (!hit) hit = (entry.classes ?? []).some((c) => ownClasses.has(c) && classUsedIn(masked, c))
     if (hit) used.push(id)
   }

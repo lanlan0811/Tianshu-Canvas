@@ -378,6 +378,85 @@
     setOpen(false, false);
   }
 
+  /* ---------------- split-button：主操作 + 下拉选项 ---------------- */
+
+  function initSplitButtons() {
+    qsa(document, '[data-ts-split]').forEach(function (root) {
+      var toggle = root.querySelector('.ts-i-split__toggle');
+      var menu = root.querySelector('.ts-i-split__menu');
+      if (!toggle || !menu) return;
+      var items = qsa(menu, '.ts-i-split__item');
+      if (!menu.id) menu.id = 'ts-i-split-menu-' + (++tabSequence);
+      if (!menu.hasAttribute('role')) menu.setAttribute('role', 'menu');
+      toggle.setAttribute('aria-controls', menu.id);
+      toggle.setAttribute('aria-haspopup', 'menu');
+      items.forEach(function (item, index) {
+        item.setAttribute('role', 'menuitem');
+        if (!item.id) item.id = menu.id + '-item-' + index;
+      });
+
+      function setOpen(open, focusItem) {
+        root.classList.toggle('ts-i-split--open', open);
+        menu.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && focusItem && items.length) {
+          items[0].focus();
+          toggle.setAttribute('aria-activedescendant', items[0].id);
+        } else if (!open) {
+          toggle.removeAttribute('aria-activedescendant');
+        }
+      }
+
+      toggle.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setOpen(menu.hidden, false);
+      });
+      toggle.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          setOpen(true, true);
+        }
+      });
+      items.forEach(function (item, index) {
+        item.addEventListener('click', function () {
+          var label = item.querySelector('.ts-i-split__label');
+          var hint = item.querySelector('.ts-i-split__hint');
+          var text = label ? label.textContent : item.textContent;
+          /* 选中项回写主按钮文案（data-ts-split-label 可指定回写目标）。 */
+          var target = root.querySelector('[data-ts-split-label]');
+          if (target && text) target.textContent = text.trim();
+          announce((text || '选项') + ' 已选择');
+          setOpen(false, false);
+          toggle.focus();
+          emit(root, 'ts:select', { index: index, hint: hint ? hint.textContent : '' });
+        });
+        item.addEventListener('keydown', function (event) {
+          var next = -1;
+          if (event.key === 'ArrowDown') next = (index + 1) % items.length;
+          else if (event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = items.length - 1;
+          else if (event.key === 'Escape') {
+            event.preventDefault();
+            setOpen(false, false);
+            toggle.focus();
+            return;
+          }
+          if (next >= 0) {
+            event.preventDefault();
+            items[next].focus();
+            toggle.setAttribute('aria-activedescendant', items[next].id);
+          }
+        });
+      });
+      document.addEventListener('click', function (event) {
+        if (menu.hidden || root.contains(event.target)) return;
+        setOpen(false, false);
+      });
+      setOpen(false, false);
+    });
+  }
+
   /* ---------------- tooltip：真实气泡 + aria-describedby ---------------- */
 
   /* 纯 CSS 的 ::after 气泡读屏不可见。运行时把它升级为真实元素：
@@ -1534,6 +1613,7 @@
     initOverlays('[data-ts-modal]', 'ts-i-modal--open');
     initOverlays('[data-ts-drawer]', 'ts-i-drawer--open');
     qsa(document, '[data-ts-dropdown]').forEach(initDropdown);
+    initSplitButtons();
     qsa(document, '[data-ts-accordion]').forEach(initAccordion);
     initTooltips();
     initToasts();

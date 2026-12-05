@@ -38,8 +38,8 @@ test('真实 interactions.css 通过减少动效策略校验', () => {
   assert.deepEqual(motionErrors(css), [])
 })
 
-test('25 个交互全部带 a11y 契约', () => {
-  assert.equal(doc.interactions.length, 25)
+test('26 个交互全部带 a11y 契约', () => {
+  assert.equal(doc.interactions.length, 26)
   for (const item of doc.interactions) {
     assert.ok(item.a11y && typeof item.a11y === 'object', `${item.id} 缺少 a11y`)
     assert.ok(Array.isArray(item.a11y.roles), `${item.id} 的 roles 必须是数组`)

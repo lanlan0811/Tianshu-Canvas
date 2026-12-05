@@ -15,6 +15,7 @@ import {
   validateStateContract,
   validateConsistency,
   validateIcons,
+  validateMotions,
   validateInteractionA11y,
   validateInteractions,
   validateReducedMotionPolicy,
@@ -132,6 +133,9 @@ export function buildDesignSystems({ root, dist }) {
   interactionsDoc.bindings = bindingsDoc.bindings
   const interactionsCss = readFileSync(join(sourceDir, 'interactions', 'interactions.css'), 'utf8').replace(/\r\n/g, '\n')
   const interactionsJs = readFileSync(join(sourceDir, 'interactions', 'interactions.js'), 'utf8').replace(/\r\n/g, '\n')
+  const motionsDoc = readJson(join(sourceDir, 'motions', 'motions.json'), 'motions/motions.json')
+  const motionsCss = readFileSync(join(sourceDir, 'motions', 'motions.css'), 'utf8').replace(/\r\n/g, '\n')
+  const motionsJs = readFileSync(join(sourceDir, 'motions', 'motions.js'), 'utf8').replace(/\r\n/g, '\n')
   const rubricDoc = readJson(join(sourceDir, 'rubrics', 'ux-review.json'), 'rubrics/ux-review.json')
   validateRubric(rubricDoc, errors)
   const templatesDoc = readJson(join(sourceDir, 'templates', 'templates.json'), 'templates.json')
@@ -183,6 +187,18 @@ export function buildDesignSystems({ root, dist }) {
   const interactionClasses = interactionResult.ownClasses
   const interactionIds = interactionResult.ids
 
+  // 动效库：与交互库独立校验。它的类并入同一份 ts-* 契约（模板可同时使用两者），
+  // 但根属性、id 与运行时都各自独立，互不引用。
+  const motionResult = validateMotions(
+    motionsDoc,
+    motionsCss,
+    motionsJs,
+    { vars: representativeManifest.vars ?? [], componentClasses },
+    errors,
+  )
+  const motionClasses = motionResult.ownClasses
+  const motionIds = motionResult.ids
+
   for (const id of styleIds) {
     const dir = join(stylesRoot, id)
     const meta = readJson(join(dir, 'meta.json'), `${id}/meta.json`)
@@ -198,7 +214,14 @@ export function buildDesignSystems({ root, dist }) {
     let manifest = null
     if (styleErrors.length === 0) {
       try {
-        manifest = buildManifest(tokens, { icons: iconNames, componentClasses, interactionClasses, interactionIds })
+        manifest = buildManifest(tokens, {
+          icons: iconNames,
+          componentClasses,
+          interactionClasses: [...interactionClasses, ...motionClasses],
+          interactionIds,
+          motionClasses,
+          motionIds,
+        })
       } catch (err) {
         styleErrors.push(`manifest 生成失败：${err.message}`)
       }
@@ -212,7 +235,7 @@ export function buildDesignSystems({ root, dist }) {
       manifest,
       componentCatalog,
       styleErrors,
-      new Set(interactionClasses),
+      new Set([...interactionClasses, ...motionClasses]),
     )
     const templateIds = templates.map((t) => t.id)
     for (const template of templates) {
@@ -227,7 +250,7 @@ export function buildDesignSystems({ root, dist }) {
         manifest ?? { vars: [] },
         componentCatalog,
         styleErrors,
-        new Set(interactionClasses),
+        new Set([...interactionClasses, ...motionClasses]),
       )
     }
 
@@ -245,6 +268,8 @@ export function buildDesignSystems({ root, dist }) {
       templateBodies,
       componentClasses,
       templateIds,
+      motionClasses,
+      motionIds,
     })
   }
 
@@ -288,6 +313,9 @@ export function buildDesignSystems({ root, dist }) {
       interactionsCss: publishShared(outRoot, 'interactions.css', interactionsCss),
       interactionsJs: publishShared(outRoot, 'interactions.js', interactionsJs),
       interactions: publishShared(outRoot, 'interactions.json', JSON.stringify(interactionsDoc, null, 2).replace(/\r\n/g, '\n') + '\n'),
+      motionsCss: publishShared(outRoot, 'motions.css', motionsCss),
+      motionsJs: publishShared(outRoot, 'motions.js', motionsJs),
+      motions: publishShared(outRoot, 'motions.json', JSON.stringify(motionsDoc, null, 2).replace(/\r\n/g, '\n') + '\n'),
       templates: publishShared(outRoot, 'templates.json', JSON.stringify(templates, null, 2).replace(/\r\n/g, '\n') + '\n'),
       icons: 'icons.json',
       tokens: 'tokens.css',
@@ -309,9 +337,16 @@ export function buildDesignSystems({ root, dist }) {
         components: (componentsDoc.components ?? []).length,
         templates: Object.keys(templates).length,
         interactions: (interactionsDoc.interactions ?? []).length,
+        motions: (motionsDoc.motions ?? []).length,
       },
       templates: style.templates.map((t) => ({ id: t.id, name: t.name, device: t.device })),
       interactions: (interactionsDoc.interactions ?? []).map((it) => ({
+        id: it.id,
+        name: it.name,
+        category: it.category,
+        requiresScript: it.requiresScript,
+      })),
+      motions: (motionsDoc.motions ?? []).map((it) => ({
         id: it.id,
         name: it.name,
         category: it.category,

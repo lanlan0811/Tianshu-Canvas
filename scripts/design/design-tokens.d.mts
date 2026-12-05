@@ -35,6 +35,8 @@ export interface DesignManifest {
   componentClasses: string[]
   interactionClasses: string[]
   interactionIds: string[]
+  motionClasses: string[]
+  motionIds: string[]
   resolvedSemantic: Record<string, SemanticEntry>
 }
 
@@ -54,7 +56,7 @@ export function flattenDarkSemantic(tokens: Tokens): TokenVar[]
 export function tokensToCss(tokens: Tokens): string
 export function buildManifest(
   tokens: Tokens,
-  options: { icons: string[]; componentClasses: string[]; interactionClasses?: string[]; interactionIds?: string[] },
+  options: { icons: string[]; componentClasses: string[]; interactionClasses?: string[]; interactionIds?: string[]; motionClasses?: string[]; motionIds?: string[] },
 ): DesignManifest
 export function luminance(hex: string): number
 export function parseHex(hex: string): number[] | null

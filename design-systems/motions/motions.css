@@ -1,0 +1,280 @@
+/* 天枢画布动效库样式。
+   只允许使用 --ts-* 变量；全风格共享同一份，差异全部来自 token。
+   与交互库完全独立：动效只管「怎么动」，交互只管「怎么响应操作」。
+   类名统一 ts-m- 前缀。 */
+
+/* ---------- enter-blur：模糊上浮入场 ---------- */
+
+.ts-m-enter {
+  animation: ts-m-enter-key var(--m-duration, 0.8s) ease-out var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-enter-key {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--m-y, 20px));
+    filter: blur(var(--m-blur, 0));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* ---------- stagger：子项错峰入场 ---------- */
+
+.ts-m-stagger {
+  display: contents;
+}
+
+.ts-m-stagger__item {
+  animation: ts-m-stagger-key var(--m-duration, 0.7s) ease-out backwards;
+  animation-delay: calc(var(--m-step, 80ms) * var(--m-index, 0));
+}
+
+@keyframes ts-m-stagger-key {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--m-y, 16px));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 只给前 12 项排入延迟，避免长列表末尾等待过久。 */
+.ts-m-stagger__item:nth-child(1) { --m-index: 0; }
+.ts-m-stagger__item:nth-child(2) { --m-index: 1; }
+.ts-m-stagger__item:nth-child(3) { --m-index: 2; }
+.ts-m-stagger__item:nth-child(4) { --m-index: 3; }
+.ts-m-stagger__item:nth-child(5) { --m-index: 4; }
+.ts-m-stagger__item:nth-child(6) { --m-index: 5; }
+.ts-m-stagger__item:nth-child(7) { --m-index: 6; }
+.ts-m-stagger__item:nth-child(8) { --m-index: 7; }
+.ts-m-stagger__item:nth-child(9) { --m-index: 8; }
+.ts-m-stagger__item:nth-child(10) { --m-index: 9; }
+.ts-m-stagger__item:nth-child(11) { --m-index: 10; }
+.ts-m-stagger__item:nth-child(n+12) { --m-index: 11; }
+
+/* ---------- rise-in：滚动入场上浮 ---------- */
+
+.ts-m-rise {
+  transition: opacity var(--ts-motion-base) var(--ts-motion-easing), transform var(--ts-motion-base) var(--ts-motion-easing);
+}
+
+/* 只有脚本就绪（--armed）时才允许初始位移，无脚本时内容保持可见。 */
+.ts-m-rise--armed {
+  opacity: 0;
+  transform: translateY(var(--m-y, 30px));
+}
+
+.ts-m-rise--visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- press-ripple：按钮径向扩散 ---------- */
+
+.ts-m-ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ts-m-ripple::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 150%;
+  aspect-ratio: 1;
+  border-radius: var(--ts-radius-full);
+  background: var(--ts-color-action-primary-hover);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.36s ease-out, opacity 0.1s ease;
+}
+
+@media (hover: hover) {
+  .ts-m-ripple:hover::after {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ---------- clip-reveal：擦除式显现 ---------- */
+
+.ts-m-clip {
+  animation: ts-m-clip-key 0.9s cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-clip-key {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
+/* ---------- float-loop：循环漂浮 ---------- */
+
+.ts-m-float {
+  animation: ts-m-float-key var(--m-float-duration, 6s) ease-in-out infinite;
+}
+
+@keyframes ts-m-float-key {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-1 * var(--m-float, 8px)));
+  }
+}
+
+/* ---------- pulse-dot：呼吸状态点 ---------- */
+
+.ts-m-pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ts-radius-full);
+  background: var(--ts-color-status-success);
+  animation: ts-m-pulse-key 1.6s ease-in-out infinite;
+}
+
+@keyframes ts-m-pulse-key {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+/* ---------- shimmer：骨架微光 ---------- */
+
+.ts-m-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--ts-color-bg-sunken);
+}
+
+.ts-m-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--ts-color-bg-raised), transparent);
+  transform: translateX(-100%);
+  animation: ts-m-shimmer-key 1.4s ease-in-out infinite;
+}
+
+@keyframes ts-m-shimmer-key {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- disclose：高度展开收起 ---------- */
+
+.ts-m-disclose > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.ts-m-disclose > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ts-m-disclose__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--ts-motion-base) var(--ts-motion-easing), opacity var(--ts-motion-base) var(--ts-motion-easing);
+}
+
+.ts-m-disclose[open] .ts-m-disclose__body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.ts-m-disclose__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------- marquee：无限横向滚动 ---------- */
+
+.ts-m-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.ts-m-marquee__track {
+  display: flex;
+  width: max-content;
+  gap: var(--ts-space-4);
+  animation: ts-m-marquee-key var(--m-marquee-duration, 30s) linear infinite;
+}
+
+.ts-m-marquee:hover .ts-m-marquee__track,
+.ts-m-marquee:focus-within .ts-m-marquee__track,
+.ts-m-paused .ts-m-marquee__track {
+  animation-play-state: paused;
+}
+
+@keyframes ts-m-marquee-key {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(-50% - var(--ts-space-2)));
+  }
+}
+
+/* ---------- 暂停与减少动效 ---------- */
+
+/* 页面级暂停（如「暂停演示」按钮）：所有循环动效同时停下。 */
+.ts-m-paused .ts-m-float,
+.ts-m-paused .ts-m-pulse,
+.ts-m-paused .ts-m-shimmer::after,
+.ts-m-paused .ts-m-marquee__track {
+  animation-play-state: paused;
+}
+
+/* 减少动效：缩短到 0.01ms 而不是删除，animationend / transitionend 仍会触发。 */
+@media (prefers-reduced-motion: reduce) {
+  .ts-m-enter,
+  .ts-m-stagger__item,
+  .ts-m-clip {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+  }
+
+  .ts-m-float,
+  .ts-m-pulse,
+  .ts-m-shimmer::after,
+  .ts-m-marquee__track {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+
+  .ts-m-ripple::after,
+  .ts-m-rise,
+  .ts-m-disclose__body {
+    transition-duration: 0.01ms;
+  }
+
+  .ts-m-rise--armed {
+    opacity: 1;
+    transform: none;
+  }
+}

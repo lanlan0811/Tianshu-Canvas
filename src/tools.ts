@@ -62,7 +62,7 @@ import {
   loadCustomSummaries,
   removeCustomStyle,
 } from './designCustom.js'
-import { applyProjectStyle, currentStyleId, interactionDocument, templateDocument } from './designOps.js'
+import { applyProjectStyle, currentStyleId, interactionDocument, motionDocument, templateDocument } from './designOps.js'
 import { extractTokens } from './extract.js'
 import { inlineAssets } from './inlineAssets.js'
 import { InvalidInputError, isSafeId, newPageId } from './ids.js'
@@ -688,7 +688,27 @@ function formatInteractionList(style: ResolvedStyle): string {
   const lines = [...byCat.entries()].map(([cat, items]) => `  ${cat}：${items.join('、')}`)
   return (
     `交互库（${ids.length}）：用 data-ts-* 标记 + 交互 ts-* 类声明，写入时自动注入共享运行时。\n${lines.join('\n')}\n` +
-    `  取骨架与用法：canvas_style（action=interaction, interaction_id=<id>）。\n\n`
+    `  取骨架与用法：canvas_style（action=interaction, interaction_id=<id>）。\n\n` +
+    formatMotionList(style)
+  )
+}
+
+/** 动效库清单（独立于交互库）。 */
+function formatMotionList(style: ResolvedStyle): string {
+  const ids = style.manifest.motionIds ?? []
+  if (ids.length === 0) return ''
+  const byCat = new Map<string, string[]>()
+  for (const id of ids) {
+    const entry = style.motions.catalog[id]
+    if (!entry) continue
+    const list = byCat.get(entry.category) ?? []
+    list.push(`${id}（${entry.name}）`)
+    byCat.set(entry.category, list)
+  }
+  const lines = [...byCat.entries()].map(([cat, items]) => `  ${cat}：${items.join('、')}`)
+  return (
+    `动效库（${ids.length}，独立于交互库）：用 data-ts-m-* 标记 + ts-m- 类声明，写入时按需注入动效样式与运行时。\n${lines.join('\n')}\n` +
+    `  取骨架与用法：canvas_style（action=motion, motion_id=<id>）。动效只管怎么动，交互只管怎么响应操作，两者不要混用。\n\n`
   )
 }
 
@@ -951,6 +971,35 @@ async function canvasStyle(call: ToolCall): Promise<ToolResult> {
       }
     }
 
+    if (action === 'motion') {
+      const styleId = str(call.args.style_id) ?? currentStyleId(call.cwd)
+      if (!styleId || styleId === 'free') {
+        return { content: 'motion 需要已锁定的风格，或显式传 style_id（动效库随风格提供）。', isError: true }
+      }
+      const motionId = str(call.args.motion_id)
+      if (!motionId) {
+        const style = resolveDesignStyle(call.cwd, styleId)
+        const available = style ? Object.keys(style.motions.catalog).join(' / ') : ''
+        return { content: `motion 需要 motion_id。可选：${available}`, isError: true }
+      }
+      const doc = motionDocument(call.cwd, styleId, motionId)
+      if (!doc) {
+        return { content: `未知的动效模式：${motionId}。用 canvas_style（action=get）查看动效清单。`, isError: true }
+      }
+      const struct = doc.requiredStructure.length ? `必需结构:\n${doc.requiredStructure.map((s) => `  - ${s}`).join('\n')}\n` : ''
+      const attrs = doc.requiredAttrs.length ? `必需属性:\n${doc.requiredAttrs.map((s) => `  - ${s}`).join('\n')}\n` : ''
+      return {
+        content:
+          `动效「${doc.name}」（${motionId}，分类 ${doc.category}）\n` +
+          `根标记：${doc.rootAttr}${doc.requiresScript ? '（需要脚本，写入时自动注入动效运行时）' : '（纯 CSS，无需脚本）'}\n` +
+          `减少动效策略：${doc.reducedMotion === 'disable' ? '关闭（内容直接呈现终态）' : '缩短到 0.01ms'}\n` +
+          `用到类：${doc.classes.join(' ')}\n${struct}${attrs}` +
+          `行为：${doc.api}\n\n` +
+          `骨架（把它放进页面，按需改文案/数量；写入时工具会注入动效样式与运行时）：\n\n${doc.skeletonHtml}\n\n` +
+          `注意：动效库与交互库相互独立——不要用动效类实现点击/开合，也不要用交互根属性驱动动效。`,
+      }
+    }
+
     if (action === 'interaction') {
       const styleId = str(call.args.style_id) ?? currentStyleId(call.cwd)
       if (!styleId || styleId === 'free') {
@@ -979,7 +1028,7 @@ async function canvasStyle(call: ToolCall): Promise<ToolResult> {
       }
     }
 
-    return { content: `未知的 action：${action}。可选：list / get / set / template / interaction / prototype / direction / brief / codegen。`, isError: true }
+    return { content: `未知的 action：${action}。可选：list / get / set / template / interaction / motion / prototype / direction / brief / codegen。`, isError: true }
   } catch (err) {
     return { content: reportError(err), isError: true }
   }
@@ -2109,19 +2158,20 @@ export const tools: TpiTool[] = [
         properties: {
           action: {
             type: 'string',
-            enum: ['list', 'get', 'set', 'template', 'interaction', 'prototype', 'direction', 'brief', 'codegen'],
+            enum: ['list', 'get', 'set', 'template', 'interaction', 'motion', 'prototype', 'direction', 'brief', 'codegen'],
             description:
               'list=列出可选风格与当前状态；get=查看某风格的 token/组件类/图标名/交互清单；' +
               'prototype=列出原型或用 prototype_id 读完整 HTML；direction=列出方向或用 direction_id 读原创示例；brief=读取或用 brief 对象保存 page_id 的简报；' +
               'set=锁定或切换风格；template=取 dashboard/landing 模板的完整 HTML，可直接传给 canvas_upsert_page；' +
               'interaction=取某个交互模式（tabs/modal/drawer 等）的骨架 HTML 与用法，可直接放进页面；' +
+              'motion=取某个动效模式（enter-blur/stagger/rise-in 等）的骨架与用法；动效库与交互库相互独立，不要混用；' +
               'codegen=导出生产代码（**必须先问用户要哪种目标**，不要自行假定）',
           },
           style_id: {
             type: 'string',
             description: '风格 id（set/get/template/interaction/codegen 使用），内置或自定义均可；free 表示解除锁定',
           },
-          template_id: { type: 'string', description: 'action=template 时使用：模板 id（如 dashboard / landing）' },
+          template_id: { type: 'string', description: 'action=template 时使用：模板 id（如 dashboard / landing / showcase）' },
           prototype_id: { type: 'string', description: 'prototype：中性原型 ID，省略列出所有摘要；指定后返回完整 HTML、内容要求及响应式说明' },
           direction_id: { type: 'string', enum: ['editorial-narrative', 'product-evidence', 'brand-poster', 'operate-instrument', 'read-reference', 'experience-gallery'], description: 'direction：视觉方向 ID；省略列出摘要。方向与风格、原型分别选择' },
           brief: {
@@ -2138,6 +2188,7 @@ export const tools: TpiTool[] = [
                 required: ['confirmed', 'directionId', 'reason'], additionalProperties: false },
             }, additionalProperties: false,
           },
+          motion_id: { type: 'string', description: 'action=motion 时使用：动效模式 id（如 enter-blur / stagger / rise-in / press-ripple / clip-reveal / float-loop / pulse-dot / shimmer / disclose / marquee）' },
           interaction_id: {
             type: 'string',
             description: 'action=interaction 时使用：交互模式 id（如 tabs / modal / drawer / dropdown / accordion / toast / tooltip / loading-skeleton / progress / form-validation / segmented / switch / stepper / pagination / sortable-table / date-picker / scroll-progress / sticky-header / scroll-reveal / tilt-card / mobile-nav / copy-code / toc-outline）',

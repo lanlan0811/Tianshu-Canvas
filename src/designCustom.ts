@@ -20,7 +20,7 @@ import { resolveStyleAsset } from './designAssets.js'
 import { projectDir, withProjectTransaction, type ProjectTransaction } from './project.js'
 import { buildManifest, tokensToCss, type DesignManifest } from '../scripts/design/design-tokens.mjs'
 import { auditForbidden, validateTokens } from '../scripts/design/design-validate.mjs'
-import type { DesignIconSet, DesignInteraction, DesignInteractionLibrary, DesignStyleSummary, DesignTemplate, ResolvedStyle } from './design.js'
+import type { DesignIconSet, DesignInteraction, DesignInteractionLibrary, DesignMotion, DesignMotionLibrary, DesignStyleSummary, DesignTemplate, ResolvedStyle } from './design.js'
 
 export const LIBRARY_DIR_NAME = 'library'
 
@@ -84,13 +84,15 @@ function sharedAssets(builtinDir: string, builtinId: string, iconStyle: DesignIc
   templates: Record<string, DesignTemplate>
   icons: DesignIconSet
   interactions: DesignInteractionLibrary
+  motions: DesignMotionLibrary
 } {
   const dir = join(builtinDir, 'styles', builtinId)
   const componentsCss = readFileSync(resolveStyleAsset(dir, builtinDir, 'components'), 'utf8')
   const templates = readJson(resolveStyleAsset(dir, builtinDir, 'templates'), 'templates.json') as Record<string, DesignTemplate>
   const raw = readJson(join(dir, 'icons.json'), 'icons.json') as { viewBox: string; icons: Record<string, string> }
   const interactions = readInteractionLibrary(dir, builtinDir)
-  return { componentsCss, templates, icons: { viewBox: raw.viewBox, stroke: iconStyle, icons: raw.icons }, interactions }
+  const motions = readMotionLibrary(dir, builtinDir)
+  return { componentsCss, templates, icons: { viewBox: raw.viewBox, stroke: iconStyle, icons: raw.icons }, interactions, motions }
 }
 
 /** 读取内置风格的交互库产物（与 design.ts 的同名逻辑一致，避免循环依赖而各自实现）。 */
@@ -116,11 +118,34 @@ function readInteractionLibrary(dir: string, builtinDir: string): DesignInteract
   }
 }
 
-/** 校验：自定义 token 必须覆盖共享 CSS（组件/交互）与模板里引用的全部 --ts-* 变量。 */
-function assertCoversSharedVars(manifest: DesignManifest, componentsCss: string, templates: Record<string, DesignTemplate>, interactionsCss: string, errors: string[]): void {
+/** 读取内置风格的动效库产物（与 design.ts 的同名逻辑一致，避免循环依赖而各自实现）。 */
+function readMotionLibrary(dir: string, builtinDir: string): DesignMotionLibrary {
+  const empty: DesignMotionLibrary = { css: '', js: '', catalog: {}, rootAttrs: [] }
+  try {
+    const doc = readJson(resolveStyleAsset(dir, builtinDir, 'motions'), 'motions.json') as { motions?: DesignMotion[] }
+    const catalog: Record<string, DesignMotion> = {}
+    const rootAttrs: string[] = []
+    for (const entry of doc.motions ?? []) {
+      catalog[entry.id] = entry
+      if (entry.rootAttr) rootAttrs.push(entry.rootAttr)
+    }
+    return {
+      css: readFileSync(resolveStyleAsset(dir, builtinDir, 'motionsCss'), 'utf8'),
+      js: readFileSync(resolveStyleAsset(dir, builtinDir, 'motionsJs'), 'utf8'),
+      catalog,
+      rootAttrs,
+    }
+  } catch {
+    return empty
+  }
+}
+
+/** 校验：自定义 token 必须覆盖共享 CSS（组件/交互/动效）与模板里引用的全部 --ts-* 变量。 */
+function assertCoversSharedVars(manifest: DesignManifest, componentsCss: string, templates: Record<string, DesignTemplate>, interactionsCss: string, errors: string[], motionsCss = ''): void {
   const known = new Set(manifest.vars)
   const needed = collectVars(componentsCss)
   for (const v of collectVars(interactionsCss)) needed.add(v)
+  for (const v of collectVars(motionsCss)) needed.add(v)
   for (const tpl of Object.values(templates)) for (const v of collectVars(tpl.html)) needed.add(v)
   const missing = [...needed].filter((v) => !known.has(v))
   if (missing.length) {
@@ -217,6 +242,7 @@ export function compileCustomStyle(cwd: string, id: string, builtinDir: string, 
     icons: shared.icons,
     templates,
     interactions: shared.interactions,
+    motions: shared.motions,
   }
 }
 
@@ -355,8 +381,8 @@ export function createCustomStyle(
         })
       : null
   if (manifest) {
-    const { componentsCss, templates, interactions } = sharedAssets(builtinDir, contract.builtinId, iconStyle as DesignIconSet['stroke'])
-    assertCoversSharedVars(manifest, componentsCss, templates, interactions.css, errors)
+    const { componentsCss, templates, interactions, motions } = sharedAssets(builtinDir, contract.builtinId, iconStyle as DesignIconSet['stroke'])
+    assertCoversSharedVars(manifest, componentsCss, templates, interactions.css, errors, motions.css)
     // 与内置风格变量名集合逐项对齐（自定义值自由，但名字必须全覆盖）。
     const builtinManifest = readJson(
       join(builtinDir, 'styles', contract.builtinId, 'tokens.manifest.json'),

@@ -22,6 +22,8 @@ export interface SiteAssets {
   componentsCss?: string
   interactionsCss?: string
   interactionsJs?: string
+  motionsCss?: string
+  motionsJs?: string
 }
 
 function escapeHtml(s: string): string {
@@ -43,12 +45,20 @@ export function sharedLinkTags(assets: SiteAssets, prefix: string): string {
   if (assets.componentsCss !== undefined) tags.push(`  <link rel="stylesheet" href="${prefix}/components.css">\n`)
   if (assets.interactionsCss !== undefined) tags.push(`  <link rel="stylesheet" href="${prefix}/interactions.css">\n`)
   if (assets.interactionsJs !== undefined) tags.push(`  <script src="${prefix}/interactions.js" defer></script>\n`)
+  if (assets.motionsCss !== undefined) tags.push(`  <link rel="stylesheet" href="${prefix}/motions.css">\n`)
+  if (assets.motionsJs !== undefined) tags.push(`  <script src="${prefix}/motions.js" defer></script>\n`)
   return tags.join('')
 }
 
 /** 判断页面用到了交互库（决定导出站是否需要一个共享 interactions.js）。 */
 export function pageUsesInteractions(html: string): boolean {
-  return /\bdata-ts-[a-z0-9-]+\b/.test(html) || /\bts-i-[a-z0-9-]+\b/.test(html)
+  /* 排除 data-ts-m-*：那是动效库的根属性，不能把动效误判成交互。 */
+  return /\bdata-ts-(?!m-)[a-z0-9-]+\b/.test(html) || /\bts-i-[a-z0-9-]+\b/.test(html)
+}
+
+/** 判断页面用到了动效库（决定导出站是否需要 motions.css / motions.js）。 */
+export function pageUsesMotions(html: string): boolean {
+  return /\bdata-ts-m-[a-z0-9-]+\b/.test(html) || /\bts-m-[a-z0-9-]+\b/.test(html)
 }
 
 /**

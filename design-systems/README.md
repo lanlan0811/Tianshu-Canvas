@@ -2,7 +2,7 @@
 
 本目录是「天枢画布设计系统」的源数据，构建期编译到 `dist/design/`，随插件分发。
 
-- 先按内容选择原创原型与视觉方向，营销页面默认双首屏选稿；已有品牌和指定布局优先。token 风格可单独选择（苹果风 / 谷歌风 / Claude 风 / 天枢原创 / 芭比风 / NERV 风 / 极简风 / 天枢·砚 / 天枢·雾 / 天枢·麦 / 天枢·霞光 / Gemini 风 / 自由发挥）。
+- 先按内容选择原创原型与视觉方向，营销页面默认双首屏选稿；已有品牌和指定布局优先。token 风格可单独选择（苹果风 / 谷歌风 / Claude 风 / 天枢原创 / 芭比风 / NERV 风 / 极简风 / 天枢·砚 / 天枢·雾 / 天枢·麦 / 天枢·霞光 / Gemini 风 / DSH 风 / 自由发挥）。
 - 风格以**项目级**锁定，写入 `project.json` 的 `design` 字段。
 - 写入页面时工具自动把 `tokens.css`、`components.css` 与使用到的图标内联进 HTML。
 - 原型运行在严格 CSP 的 iframe 中（`default-src 'none'`），因此**禁止外链**：样式必须内联，图标由 `data-icon` 占位后在写入时展开。
@@ -18,9 +18,13 @@ design-systems/
 │  ├─ components.json         组件契约（26 个组件，全部风格共享）
 │  └─ components.css          组件样式（只使用 --ts-* 变量，全部风格共享）
 ├─ interactions/
-│  ├─ interactions.json       交互库契约（25 个交互模式，全部风格共享）
+│  ├─ interactions.json       交互库契约（26 个交互模式，全部风格共享）
 │  ├─ interactions.css        交互样式（只使用 --ts-* 变量，全部风格共享）
 │  └─ interactions.js         单一共享运行时（原生 JS，存在性守卫）
+├─ motions/                   独立动效库（与交互库互不引用）
+│  ├─ motions.json            动效契约（10 个动效模式）
+│  ├─ motions.css             动效样式（ts-m- 前缀，只用 --ts-* 变量）
+│  └─ motions.js              轻量运行时（仅 rise-in 滚动入场与暂停需要脚本）
 ├─ templates/
 │  ├─ dashboard.html          数据看板骨架（body 片段）
 │  └─ landing.html            落地页骨架（body 片段）
@@ -34,7 +38,7 @@ design-systems/
 
 ## interactions（交互库）
 
-- 25 个模式：tabs / modal / drawer / dropdown / accordion / toast / tooltip / loading-skeleton /
+- 26 个模式：tabs / modal / drawer / dropdown / split-button / accordion / toast / tooltip / loading-skeleton /
   progress / form-validation / segmented / switch / stepper / pagination / sortable-table / date-picker /
   scroll-progress / sticky-header / hero-glow / carousel / scroll-reveal / tilt-card / mobile-nav / copy-code / toc-outline。
 - 声明式：页面用 `data-ts-*` 根标记 + 交互 `ts-*` 类；写入时工具按「页面是否用到」决定是否注入
@@ -42,6 +46,18 @@ design-systems/
 - **复用**组件目录已有类（`ts-tabs`/`ts-tab`/`ts-dialog`/`ts-toast`/`ts-switch`/`ts-progress`/`ts-table`），
   交互独有结构/状态类统一用 `ts-i-` 前缀，避免与组件契约冲突。
 - 运行时沙箱约束：禁 `fetch`/XHR、禁本地存储/cookie、不外链；构建期强制校验。
+
+## motions（动效库，独立于交互库）
+
+- 10 个模式：enter-blur（模糊上浮入场）/ stagger（子项错峰）/ rise-in（滚动入场）/
+  press-ripple（按钮径向扩散）/ clip-reveal（擦除显现）/ float-loop（循环漂浮）/
+  pulse-dot（呼吸状态点）/ shimmer（骨架微光）/ disclose（高度展开）/ marquee（无限横向滚动）。
+- **职责边界**：动效只管「怎么动」，交互只管「怎么响应操作」。动效根属性固定
+  `data-ts-m-*`、类名固定 `ts-m-`，校验器拒绝动效条目里出现交互根属性或 `ts-i-` 类。
+- 声明式：页面用 `data-ts-m-*` 根标记 + `ts-m-*` 类；写入时按需注入 `motions.css`，
+  只有用到需要脚本的动效（rise-in / 暂停）时才注入 `motions.js`。
+- 取用：`canvas_style（action=motion, motion_id=<id>）`；清单随 `action=get` 一起返回。
+- 减少动效：`motions.css` 统一缩短到 0.01ms（rise-in 直接呈现终态），不删除动画事件。
 
 ## tokens.json 约定
 
@@ -61,7 +77,7 @@ design-systems/
 
 构建期会拒绝：缺字段、语义引用不可解析、非 `--ts-` 前缀变量、对比度不足（正文 < 4.5）、
 组件类与 CSS 不一致、模板引用未知类/图标/token、模板含外链或脚本、跨风格 key 集合不一致。
-交互库另有校验：条目必须 25 个且 id 唯一、类名 `ts-` 前缀且在 CSS 中定义、复用类必须存在于组件契约、
+交互库另有校验：条目必须 26 个且 id 唯一；动效库条目 class 必须 `ts-m-` 前缀、根属性必须 `data-ts-m-*`、不得引用交互类、类名 `ts-` 前缀且在 CSS 中定义、复用类必须存在于组件契约、
 骨架只用已声明类、`interactions.css` 变量必须已定义、`interactions.js` 禁 `fetch`/XHR/本地存储/cookie/外链/`</script`。
 
 ## 原创原型与视觉方向

@@ -17,7 +17,7 @@ import { ensureServer } from './server.js'
 import { resolveDesignStyle, stripDesign } from './design.js'
 import { currentStyleId } from './designOps.js'
 import { rewriteNavLinks } from './nav.js'
-import { injectBeforeHeadClose, navHomeHtml, pageUsesInteractions, sharedLinkTags, type SiteAssets, type SitePage } from './site.js'
+import { injectBeforeHeadClose, navHomeHtml, pageUsesInteractions, pageUsesMotions, sharedLinkTags, type SiteAssets, type SitePage } from './site.js'
 
 export type ExportKind = 'png' | 'zip' | 'both'
 
@@ -393,6 +393,7 @@ export async function exportZip(cwd: string): Promise<ExportFile> {
     : {}
 
   let needsInteractions = false
+  let needsMotions = false
   for (let i = 0; i < project.nodes.length; i++) {
     const node = project.nodes[i]!
     const raw = readPageHtml(cwd, node.id)
@@ -402,11 +403,20 @@ export async function exportZip(cwd: string): Promise<ExportFile> {
     if (style && pageUsesInteractions(html)) {
       needsInteractions = true
     }
+    if (style && pageUsesMotions(html)) {
+      needsMotions = true
+    }
     pages[i]!.html = html
   }
   if (style && needsInteractions) {
     assets.interactionsCss = style.interactions.css
     assets.interactionsJs = style.interactions.js
+  }
+  if (style && needsMotions) {
+    assets.motionsCss = style.motions.css
+    /* 纯 CSS 动效不需要脚本；只有存在 requiresScript 的动效时才带运行时。 */
+    const scripted = Object.values(style.motions.catalog).some((m) => m.requiresScript)
+    if (scripted) assets.motionsJs = style.motions.js
   }
 
   const entries: ZipEntry[] = []
@@ -422,6 +432,8 @@ export async function exportZip(cwd: string): Promise<ExportFile> {
     if (assets.componentsCss !== undefined) entries.push({ name: 'assets/components.css', data: Buffer.from(assets.componentsCss, 'utf8') })
     if (assets.interactionsCss !== undefined) entries.push({ name: 'assets/interactions.css', data: Buffer.from(assets.interactionsCss, 'utf8') })
     if (assets.interactionsJs !== undefined) entries.push({ name: 'assets/interactions.js', data: Buffer.from(assets.interactionsJs, 'utf8') })
+    if (assets.motionsCss !== undefined) entries.push({ name: 'assets/motions.css', data: Buffer.from(assets.motionsCss, 'utf8') })
+    if (assets.motionsJs !== undefined) entries.push({ name: 'assets/motions.js', data: Buffer.from(assets.motionsJs, 'utf8') })
   }
   entries.push({ name: 'project.json', data: Buffer.from(JSON.stringify(project, null, 2), 'utf8') })
   entries.push({ name: 'overview.html', data: Buffer.from(galleryHtml(cwd), 'utf8') })

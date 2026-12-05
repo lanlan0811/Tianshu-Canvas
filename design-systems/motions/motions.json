@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "sharedClasses": [
+    "ts-m-paused"
+  ],
+  "note": "动效库：与交互库完全独立。动效只负责「怎么动」（入场、循环、擦除、呼吸、微光、展开），交互负责「怎么响应操作」。声明式根标记 data-ts-m-* + ts-m- 类；全风格共享，差异来自 token。",
+  "motions": [
+    {
+      "id": "enter-blur",
+      "name": "模糊上浮入场",
+      "category": "entrance",
+      "classes": [
+        "ts-m-enter"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-enter",
+      "requiredStructure": [
+        "<div class=\"ts-m-enter\" data-ts-m-enter>…</div>（页面加载即播放，适合首屏标题、副文案与 CTA 分组）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-y:24px;--m-blur:10px;--m-delay:0.15s;--m-duration:0.9s\" 控制位移、模糊、延迟与时长"
+      ],
+      "api": "加载时从「下移 + 模糊 + 透明」过渡到静止清晰（ease-out，backwards 填充）。多组元素用递增的 --m-delay 形成节奏；减少动效时缩短到 0.01ms 并直接呈现终态。",
+      "skeletonHtml": "<div class=\"ts-m-enter\" data-ts-m-enter style=\"--m-y:24px;--m-blur:10px;--m-delay:0s\">\n  <h1>标题</h1>\n</div>\n<div class=\"ts-m-enter\" data-ts-m-enter style=\"--m-y:20px;--m-blur:8px;--m-delay:0.15s\">\n  <p>副文案</p>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "stagger",
+      "name": "子项错峰入场",
+      "category": "entrance",
+      "classes": [
+        "ts-m-stagger",
+        "ts-m-stagger__item"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-stagger",
+      "requiredStructure": [
+        "<div class=\"ts-m-stagger\" data-ts-m-stagger>",
+        "每个子项 <div class=\"ts-m-stagger__item\">…</div>，最多 12 项自动获得递增延迟"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-step:90ms\" 控制步长（默认 80ms）；--m-y 控制每个子项的上移距离"
+      ],
+      "api": "对前 12 个 ts-m-stagger__item 依次施加入场上浮，步长 --m-step；超过 12 项后不再累加，避免长列表末尾等待过久。",
+      "skeletonHtml": "<div class=\"ts-m-stagger\" data-ts-m-stagger style=\"--m-step:80ms\">\n  <div class=\"ts-m-stagger__item\">第一项</div>\n  <div class=\"ts-m-stagger__item\">第二项</div>\n  <div class=\"ts-m-stagger__item\">第三项</div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "rise-in",
+      "name": "滚动入场上浮",
+      "category": "entrance",
+      "classes": [
+        "ts-m-rise",
+        "ts-m-rise--armed",
+        "ts-m-rise--visible"
+      ],
+      "requiresScript": true,
+      "rootAttr": "data-ts-m-rise",
+      "requiredStructure": [
+        "<div class=\"ts-m-rise\" data-ts-m-rise>…</div>（进入视口才播放，可重复使用于每个区块）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-y:30px\" 控制上浮距离"
+      ],
+      "api": "运行时先加 ts-m-rise--armed（此时才允许初始位移，无脚本时内容保持可见），IntersectionObserver 进入视口后加 ts-m-rise--visible 并只触发一次。减少动效时不武装，内容直接可见。",
+      "skeletonHtml": "<section>\n  <div class=\"ts-m-rise\" data-ts-m-rise>\n    <h2>区块标题</h2>\n    <p>区块内容</p>\n  </div>\n</section>",
+      "reducedMotion": "disable"
+    },
+    {
+      "id": "press-ripple",
+      "name": "按钮径向扩散",
+      "category": "feedback",
+      "classes": [
+        "ts-m-ripple"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-ripple",
+      "requiredStructure": [
+        "<button class=\"ts-btn ts-btn--primary ts-m-ripple\" data-ts-m-ripple>…</button>（给任意可悬停按钮加上即可）"
+      ],
+      "requiredAttrs": [
+        "按钮需 overflow:hidden（ts-m-ripple 已设置）与 isolation:isolate，保证扩散层不盖住文字"
+      ],
+      "api": "悬停时从按钮中心扩散一层 150% 宽度的圆形高亮（transform scale 0→1，0.36s ease-out），透明度 0.1s 先行；键盘聚焦不触发。减少动效时只保留底色变化。",
+      "skeletonHtml": "<button class=\"ts-btn ts-btn--primary ts-m-ripple\" data-ts-m-ripple type=\"button\">开始使用</button>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "clip-reveal",
+      "name": "擦除式显现",
+      "category": "entrance",
+      "classes": [
+        "ts-m-clip"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-clip",
+      "requiredStructure": [
+        "<div class=\"ts-m-clip\" data-ts-m-clip>…</div>（文字或单行提示，从左向右擦出）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-delay:0.2s\" 控制开始时间"
+      ],
+      "api": "用 clip-path: inset(0 100% 0 0) 过渡到 inset(0)，像打字机一样从左擦出，不改变布局宽度。减少动效时直接完整显示。",
+      "skeletonHtml": "<p class=\"ts-m-clip\" data-ts-m-clip>描述你想要构建的内容</p>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "float-loop",
+      "name": "循环漂浮",
+      "category": "ambient",
+      "classes": [
+        "ts-m-float"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-float",
+      "requiredStructure": [
+        "<div class=\"ts-m-float\" data-ts-m-float>…</div>（装饰性图形或示意卡片）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-float:8px;--m-float-duration:6s\" 控制幅度与周期"
+      ],
+      "api": "沿 Y 轴做 0 → -8px → 0 的无限往返漂浮，ease-in-out。纯装饰，不承载信息；页面被 data-ts-m-pausable 暂停时一起停下。",
+      "skeletonHtml": "<div class=\"ts-m-float\" data-ts-m-float aria-hidden=\"true\">\n  <div class=\"ts-card\">示意</div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "pulse-dot",
+      "name": "呼吸状态点",
+      "category": "feedback",
+      "classes": [
+        "ts-m-pulse"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-pulse",
+      "requiredStructure": [
+        "<span class=\"ts-m-pulse\" data-ts-m-pulse aria-hidden=\"true\"></span>（放在状态文字旁的圆点）"
+      ],
+      "requiredAttrs": [
+        "状态文字本身要给读屏可读的文本（如「进行中」），圆点仅作视觉提示"
+      ],
+      "api": "圆点做透明度与缩放的呼吸循环（1.6s），表示「进行中」。仅视觉提示，不单独承载状态语义；减少动效时保持静态圆点。",
+      "skeletonHtml": "<span class=\"ts-row\"><span class=\"ts-m-pulse\" data-ts-m-pulse aria-hidden=\"true\"></span><span>进行中</span></span>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "shimmer",
+      "name": "骨架微光",
+      "category": "feedback",
+      "classes": [
+        "ts-m-shimmer"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-shimmer",
+      "requiredStructure": [
+        "<div class=\"ts-m-shimmer\" data-ts-m-shimmer aria-hidden=\"true\"></div>（骨架占位块，通常配 aria-busy 容器）"
+      ],
+      "requiredAttrs": [
+        "外层容器用 aria-busy=\"true\" 表达加载中，骨架本身 aria-hidden"
+      ],
+      "api": "一条比骨架更亮的高光从左向右扫过（1.4s 循环），表达加载中；减少动效时只保留静态底色。",
+      "skeletonHtml": "<div aria-busy=\"true\">\n  <div class=\"ts-m-shimmer\" data-ts-m-shimmer aria-hidden=\"true\" style=\"height:14px;border-radius:6px\"></div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "disclose",
+      "name": "高度展开收起",
+      "category": "feedback",
+      "classes": [
+        "ts-m-disclose",
+        "ts-m-disclose__body",
+        "ts-m-disclose__inner"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-disclose",
+      "requiredStructure": [
+        "<details class=\"ts-m-disclose\" data-ts-m-disclose>",
+        "<summary> 作为触发行，紧接 <div class=\"ts-m-disclose__body\"><div class=\"ts-m-disclose__inner\">…</div></div>"
+      ],
+      "requiredAttrs": [
+        "必须使用原生 <details>/<summary>，保证无脚本可用；body 内再包一层 inner 才能正确测量高度"
+      ],
+      "api": "用 grid-template-rows 从 0fr 过渡到 1fr 实现平滑展开（不固定高度），同时淡入内容；收起时反向。原生 details 语义与键盘行为保持不变。",
+      "skeletonHtml": "<details class=\"ts-m-disclose\" data-ts-m-disclose>\n  <summary>工具调用详情</summary>\n  <div class=\"ts-m-disclose__body\"><div class=\"ts-m-disclose__inner\">展开后的内容</div></div>\n</details>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "marquee",
+      "name": "无限横向滚动",
+      "category": "ambient",
+      "classes": [
+        "ts-m-marquee",
+        "ts-m-marquee__track"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-marquee",
+      "requiredStructure": [
+        "<div class=\"ts-m-marquee\" data-ts-m-marquee>",
+        "<div class=\"ts-m-marquee__track\"> 内放两组完全相同的内容（第二组 aria-hidden），实现无缝循环"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-marquee-duration:30s\" 控制周期；悬停自动暂停"
+      ],
+      "api": "轨道从 0 平移到 -50% 后无限循环；内容复制两份保证接缝不可见。悬停暂停，键盘聚焦也要能暂停（专业读者需要停留阅读）。减少动效时停止动画并允许横向滚动。",
+      "skeletonHtml": "<div class=\"ts-m-marquee\" data-ts-m-marquee style=\"--m-marquee-duration:30s\">\n  <div class=\"ts-m-marquee__track\">\n    <div class=\"ts-row\"><span class=\"ts-badge\">插件</span><span class=\"ts-badge\">技能</span><span class=\"ts-badge\">界面</span></div>\n    <div class=\"ts-row\" aria-hidden=\"true\"><span class=\"ts-badge\">插件</span><span class=\"ts-badge\">技能</span><span class=\"ts-badge\">界面</span></div>\n  </div>\n</div>",
+      "reducedMotion": "shorten"
+    }
+  ]
+}

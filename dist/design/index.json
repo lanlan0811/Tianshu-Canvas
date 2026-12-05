@@ -31,8 +31,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -48,6 +49,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -73,6 +79,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -201,6 +213,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -233,8 +307,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -250,6 +325,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -275,6 +355,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -403,6 +489,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -435,8 +583,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -452,6 +601,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -477,6 +631,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -605,6 +765,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -637,8 +859,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -654,6 +877,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -679,6 +907,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -807,6 +1041,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -839,8 +1135,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -856,6 +1153,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -881,6 +1183,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -1009,6 +1317,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -1041,8 +1411,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -1058,6 +1429,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -1083,6 +1459,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -1211,6 +1593,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -1243,8 +1687,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -1260,6 +1705,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -1285,6 +1735,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -1413,6 +1869,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -1445,8 +1963,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -1462,6 +1981,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -1487,6 +2011,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -1615,6 +2145,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -1647,8 +2239,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -1664,6 +2257,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -1689,6 +2287,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -1817,6 +2421,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -1849,8 +2515,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -1866,6 +2533,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -1891,6 +2563,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -2019,6 +2697,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -2051,8 +2791,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -2068,6 +2809,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -2093,6 +2839,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -2221,6 +2973,68 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     },
@@ -2254,8 +3068,9 @@
       "counts": {
         "icons": 77,
         "components": 26,
-        "templates": 3,
-        "interactions": 25
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
       },
       "templates": [
         {
@@ -2271,6 +3086,11 @@
         {
           "id": "showcase",
           "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
           "device": "desktop"
         }
       ],
@@ -2296,6 +3116,12 @@
         {
           "id": "dropdown",
           "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
           "category": "navigation",
           "requiresScript": true
         },
@@ -2424,6 +3250,345 @@
           "name": "大纲侧栏",
           "category": "navigation",
           "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        }
+      ]
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DSH 风",
+      "tagline": "近黑玻璃、深空蓝、胶囊按钮、逐段入场",
+      "description": "近黑画布上铺半透明玻璃面板与细描边，主操作是一枚纯白胶囊按钮，深空蓝只作链接与焦点；标题 0.22em 大字距眉标、Montserrat 大标题，配合模糊上浮入场与循环演示动效，适合 AI Agent 发布会、开发者产品页与暗色营销站。",
+      "tags": [
+        "dark",
+        "glass",
+        "pill",
+        "ai"
+      ],
+      "swatches": [
+        "#0a0a0a",
+        "#141414",
+        "#4d6bfe",
+        "#ffffff"
+      ],
+      "fonts": {
+        "sans": "'DM Sans', system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+        "display": "'Montserrat', 'DM Sans', system-ui, 'Noto Sans SC', 'PingFang SC', sans-serif",
+        "mono": "'Fragment Mono', 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+      },
+      "iconStyle": {
+        "strokeWidth": 1.3,
+        "linecap": "round",
+        "linejoin": "round"
+      },
+      "counts": {
+        "icons": 77,
+        "components": 26,
+        "templates": 4,
+        "interactions": 26,
+        "motions": 10
+      },
+      "templates": [
+        {
+          "id": "dashboard",
+          "name": "数据看板",
+          "device": "desktop"
+        },
+        {
+          "id": "landing",
+          "name": "落地页",
+          "device": "desktop"
+        },
+        {
+          "id": "showcase",
+          "name": "模型发布页",
+          "device": "desktop"
+        },
+        {
+          "id": "product-launch",
+          "name": "产品发布页",
+          "device": "desktop"
+        }
+      ],
+      "interactions": [
+        {
+          "id": "tabs",
+          "name": "标签页",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "modal",
+          "name": "模态弹窗",
+          "category": "overlay",
+          "requiresScript": true
+        },
+        {
+          "id": "drawer",
+          "name": "抽屉",
+          "category": "overlay",
+          "requiresScript": true
+        },
+        {
+          "id": "dropdown",
+          "name": "下拉菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "split-button",
+          "name": "分裂按钮",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "accordion",
+          "name": "折叠面板",
+          "category": "navigation",
+          "requiresScript": false
+        },
+        {
+          "id": "toast",
+          "name": "轻提示",
+          "category": "feedback",
+          "requiresScript": true
+        },
+        {
+          "id": "tooltip",
+          "name": "提示气泡",
+          "category": "feedback",
+          "requiresScript": true
+        },
+        {
+          "id": "loading-skeleton",
+          "name": "骨架屏",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "progress",
+          "name": "进度条",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "form-validation",
+          "name": "表单校验",
+          "category": "form",
+          "requiresScript": true
+        },
+        {
+          "id": "segmented",
+          "name": "分段控件",
+          "category": "form",
+          "requiresScript": true
+        },
+        {
+          "id": "switch",
+          "name": "开关",
+          "category": "form",
+          "requiresScript": true
+        },
+        {
+          "id": "stepper",
+          "name": "步骤条",
+          "category": "form",
+          "requiresScript": true
+        },
+        {
+          "id": "pagination",
+          "name": "分页",
+          "category": "data",
+          "requiresScript": true
+        },
+        {
+          "id": "sortable-table",
+          "name": "可排序表格",
+          "category": "data",
+          "requiresScript": true
+        },
+        {
+          "id": "date-picker",
+          "name": "日期选择",
+          "category": "data",
+          "requiresScript": true
+        },
+        {
+          "id": "scroll-progress",
+          "name": "滚动进度",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "hero-glow",
+          "name": "首屏光晕",
+          "category": "feedback",
+          "requiresScript": true
+        },
+        {
+          "id": "sticky-header",
+          "name": "吸顶头部",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "carousel",
+          "name": "卡片轮播",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "scroll-reveal",
+          "name": "视口渐显",
+          "category": "feedback",
+          "requiresScript": true
+        },
+        {
+          "id": "tilt-card",
+          "name": "倾斜卡片",
+          "category": "feedback",
+          "requiresScript": true
+        },
+        {
+          "id": "mobile-nav",
+          "name": "移动端菜单",
+          "category": "navigation",
+          "requiresScript": true
+        },
+        {
+          "id": "copy-code",
+          "name": "代码复制",
+          "category": "data",
+          "requiresScript": true
+        },
+        {
+          "id": "toc-outline",
+          "name": "大纲侧栏",
+          "category": "navigation",
+          "requiresScript": true
+        }
+      ],
+      "motions": [
+        {
+          "id": "enter-blur",
+          "name": "模糊上浮入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "stagger",
+          "name": "子项错峰入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rise-in",
+          "name": "滚动入场上浮",
+          "category": "entrance",
+          "requiresScript": true
+        },
+        {
+          "id": "press-ripple",
+          "name": "按钮径向扩散",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "clip-reveal",
+          "name": "擦除式显现",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "float-loop",
+          "name": "循环漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "pulse-dot",
+          "name": "呼吸状态点",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "shimmer",
+          "name": "骨架微光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "disclose",
+          "name": "高度展开收起",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee",
+          "name": "无限横向滚动",
+          "category": "ambient",
+          "requiresScript": false
         }
       ]
     }

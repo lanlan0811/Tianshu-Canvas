@@ -417,7 +417,7 @@ export function validateTemplateHtml(label, html, template, allClasses, iconSet,
 
 export function validateInteractions(interactionsDoc, interactionsCss, interactionsJs, manifest, errors, warnings) {
   if (interactionsDoc?.schema !== 1) errors.push('interactions.schema 必须是 1')
-  const expected = 25
+  const expected = 26
   const list = interactionsDoc?.interactions ?? []
   if (list.length !== expected) errors.push(`交互条目必须为 ${expected} 个，当前 ${list.length}`)
 
@@ -680,6 +680,80 @@ export function validateStateContract(components, componentsCss, errors) {
       errors.push(`components.css 使用了未声明的 ts- 类：${className}（状态请用伪类/属性表达，不要新增状态类）`)
     }
   }
+}
+
+/**
+ * 动效库校验：与交互库同级的独立契约。
+ *
+ * 动效与交互的分工是硬边界：动效只管「怎么动」，交互只管「怎么响应操作」，
+ * 因此这里额外拒绝 `data-ts-` 根属性与 `ts-i-` 类（防止两个库互相侵入）。
+ */
+export function validateMotions(motionsDoc, motionsCss, motionsJs, manifest, errors) {
+  if (motionsDoc?.schema !== 1) errors.push('motions.schema 必须是 1')
+  const list = Array.isArray(motionsDoc?.motions) ? motionsDoc.motions : []
+  if (list.length === 0) errors.push('动效库至少需要一条动效')
+  const defined = definedClasses(motionsCss)
+  const allClasses = new Set(motionsDoc?.sharedClasses ?? [])
+  for (const className of allClasses) {
+    if (!className.startsWith('ts-m-')) errors.push(`动效共享类必须以 ts-m- 开头：${className}`)
+    if (!defined.has(className)) errors.push(`动效共享类在 motions.css 中没有定义：.${className}`)
+  }
+  const ids = new Set()
+  const rootAttrs = new Set()
+  for (const entry of list) {
+    if (!entry.id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.id)) errors.push(`动效 id 不合法：${entry.id}`)
+    if (ids.has(entry.id)) errors.push(`动效 id 重复：${entry.id}`)
+    ids.add(entry.id)
+    if (!/^data-ts-m-[a-z0-9-]+$/.test(entry.rootAttr ?? '')) errors.push(`动效 ${entry.id} 的 rootAttr 必须是 data-ts-m-*：${entry.rootAttr}`)
+    if (rootAttrs.has(entry.rootAttr)) errors.push(`动效 rootAttr 重复：${entry.rootAttr}`)
+    rootAttrs.add(entry.rootAttr)
+    if (typeof entry.requiresScript !== 'boolean') errors.push(`动效 ${entry.id} 的 requiresScript 必须是布尔`)
+    if (!entry.skeletonHtml || String(entry.skeletonHtml).trim() === '') errors.push(`动效 ${entry.id} 缺少 skeletonHtml`)
+    if (!['shorten', 'disable'].includes(entry.reducedMotion)) errors.push(`动效 ${entry.id} 的 reducedMotion 只能是 shorten / disable`)
+    if (!Array.isArray(entry.classes) || entry.classes.length === 0) {
+      errors.push(`动效 ${entry.id} 缺少 classes`)
+      continue
+    }
+    for (const className of entry.classes) {
+      if (!className.startsWith('ts-m-')) errors.push(`动效 ${entry.id} 的类名必须以 ts-m- 开头：${className}`)
+      if (allClasses.has(className)) errors.push(`动效类名重复：${className}`)
+      allClasses.add(className)
+      if (!defined.has(className)) errors.push(`动效类在 motions.css 中没有定义：.${className}`)
+    }
+    for (const match of String(entry.skeletonHtml).matchAll(CLASS_ATTR)) {
+      for (const cls of (match[1] ?? match[2] ?? '').split(/\s+/).filter(Boolean)) {
+        if (cls.startsWith('ts-m-') && !allClasses.has(cls)) errors.push(`动效 ${entry.id} 的骨架使用了未声明的动效类：${cls}`)
+      }
+    }
+    // 职责边界：动效骨架不得带交互根属性或交互独有类。
+    if (/\bdata-ts-(?!m-)[a-z]/.test(String(entry.skeletonHtml))) errors.push(`动效 ${entry.id} 的骨架含交互根属性（data-ts-*），动效库不得承担交互职责`)
+    for (const cls of entry.classes) if (cls.startsWith('ts-i-')) errors.push(`动效 ${entry.id} 使用了交互类 ${cls}；动效库不得承担交互职责`)
+    auditForbidden(`动效 ${entry.id}`, String(entry.skeletonHtml), errors)
+  }
+
+  for (const name of cssVars(motionsCss)) {
+    if (!manifest.vars.includes(name)) errors.push(`motions.css 使用了未定义的变量：${name}`)
+  }
+  auditForbidden('motions.css', motionsCss, errors)
+  if (!/prefers-reduced-motion/.test(motionsCss)) errors.push('motions.css 缺少 prefers-reduced-motion 块')
+
+  const forbiddenApis = [
+    ['fetch', /fetch\s*\(/],
+    ['XMLHttpRequest', /XMLHttpRequest/],
+    ['localStorage', /localStorage/],
+    ['sessionStorage', /sessionStorage/],
+    ['document.cookie', /document\s*\.\s*cookie/],
+  ]
+  for (const [label, pattern] of forbiddenApis) {
+    if (pattern.test(motionsJs)) errors.push(`motions.js 使用了沙箱禁用的能力：${label}`)
+  }
+  if (/https?:\/\//.test(motionsJs)) errors.push('motions.js 含外链 URL')
+  if (/<\/script/i.test(motionsJs)) errors.push('motions.js 含 </script（内联注入会截断脚本）')
+  if (/<script|<style/i.test(motionsJs)) errors.push('motions.js 含 <script/<style 标签')
+
+  const componentSet = new Set(manifest.componentClasses)
+  const ownClasses = [...allClasses].filter((c) => !componentSet.has(c))
+  return { allClasses, ownClasses, ids: [...ids], rootAttrs: [...rootAttrs] }
 }
 
 export function validateConsistency(styles, errors) {

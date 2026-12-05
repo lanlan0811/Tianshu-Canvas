@@ -91,3 +91,11 @@ export function validateReducedMotionPolicy(interactionsCss: string, errors: str
 export function validateRubric(doc: unknown, errors: string[]): void
 
 export { buildManifest }
+
+export function validateMotions(
+  motionsDoc: unknown,
+  motionsCss: string,
+  motionsJs: string,
+  manifest: { vars: string[]; componentClasses: string[] },
+  errors: string[],
+): { allClasses: Set<string>; ownClasses: string[]; ids: string[]; rootAttrs: string[] }
