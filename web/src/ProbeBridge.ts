@@ -31,6 +31,8 @@ export interface ProbeHandlers {
   ) => void
   /** 页面内点击了链接：请求画布跳转到对应页面节点。 */
   onNavigate?: (pageId: string, nav: { href: string | null; nav: string | null; xpath: string }) => void
+  /** iframe 内按下/松开空格（编辑态转发，用于空格平移）。 */
+  onSpace?: (pageId: string, down: boolean) => void
 }
 
 /** pageId ↔ iframe contentWindow 双向映射。 */
@@ -98,6 +100,11 @@ export function useProbeBridge(handlers: ProbeHandlers): void {
         case '__vd_request_navigate': {
           const p = data.payload as { href?: string | null; nav?: string | null; xpath?: string } | null
           if (p) h.onNavigate?.(pageId, { href: p.href ?? null, nav: p.nav ?? null, xpath: p.xpath ?? '' })
+          break
+        }
+        case '__vd_space': {
+          const p = data.payload as { down?: boolean } | null
+          if (typeof p?.down === 'boolean') h.onSpace?.(pageId, p.down)
           break
         }
         default:

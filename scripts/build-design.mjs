@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import { join, relative, resolve, sep } from 'node:path'
 import { buildManifest, tokensToCss } from './design/design-tokens.mjs'
 import { buildPrototypeLibrary } from './build-prototypes.mjs'
+import { validateArtStyles } from './design/art-validate.mjs'
 import {
   auditForbidden,
   validateComponents,
@@ -199,6 +200,26 @@ export function buildDesignSystems({ root, dist }) {
   const motionClasses = motionResult.ownClasses
   const motionIds = motionResult.ids
 
+  // 独立装饰风格库：只做纹理/构图/构件，全静态、必须带作用域；
+  // 它不进入 token 风格的 manifest，也不改变 13 套 token 风格的同构约束。
+  const artDir = join(sourceDir, 'art-styles')
+  const artDoc = readJson(join(artDir, 'index.json'), 'art-styles/index.json')
+  const artCssById = {}
+  for (const entry of artDoc.artStyles ?? []) {
+    const file = join(artDir, `${entry.id}.css`)
+    if (!existsSync(file)) continue
+    artCssById[entry.id] = readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
+  }
+  const artResult = validateArtStyles(artDoc, artCssById, representativeManifest, errors)
+  // 目录里多出来的 CSS 必须登记，避免死文件被误认为生效。
+  if (existsSync(artDir)) {
+    for (const entry of readdirSync(artDir, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.css')) continue
+      const id = entry.name.slice(0, -'.css'.length)
+      if (!artResult.ids.includes(id)) errors.push(`art-styles/${entry.name} 未在 index.json 中登记（会被忽略）`)
+    }
+  }
+
   for (const id of styleIds) {
     const dir = join(stylesRoot, id)
     const meta = readJson(join(dir, 'meta.json'), `${id}/meta.json`)
@@ -357,6 +378,11 @@ export function buildDesignSystems({ root, dist }) {
 
   // 评审量表与设计系统同生命周期：运行时只读 dist/design/rubrics/。
   writeJson(join(outRoot, 'rubrics', 'ux-review.json'), rubricDoc)
+
+  // 独立装饰风格库：与 token 风格分开存放，不并入 dist/design/index.json，
+  // 因此不会触发 13 套 token 风格的同构断言。
+  writeJson(join(outRoot, 'art-styles', 'index.json'), artDoc)
+  for (const [id, css] of Object.entries(artCssById)) writeText(join(outRoot, 'art-styles', `${id}.css`), css)
 
   // 组件契约（裁剪版）：只保留运行时判定状态覆盖需要的字段。
   // 不放 example/slots/variants——那些是给人看的，进包只会变大并暴露示例 HTML。

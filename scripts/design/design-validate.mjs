@@ -50,6 +50,7 @@ const CSS_RESOURCE = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]+))\s*\)|@import\s+(
 const INLINE = /^(?:data:|blob:|about:|#)/i
 const ICON_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const ALLOWED_ICON_TAGS = new Set(['path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'g'])
+const MOTION_TRIGGERS = ['load', 'hover', 'scroll', 'loop', 'interaction']
 
 export function findBlockedResources(html) {
   const found = new Set()
@@ -708,6 +709,10 @@ export function validateMotions(motionsDoc, motionsCss, motionsJs, manifest, err
     if (rootAttrs.has(entry.rootAttr)) errors.push(`动效 rootAttr 重复：${entry.rootAttr}`)
     rootAttrs.add(entry.rootAttr)
     if (typeof entry.requiresScript !== 'boolean') errors.push(`动效 ${entry.id} 的 requiresScript 必须是布尔`)
+    /* 触发方式是可选字段；存在时必须是枚举值，便于 canvas_style 与文档给出准确预期。 */
+    if (entry.trigger !== undefined && !MOTION_TRIGGERS.includes(entry.trigger)) {
+      errors.push(`动效 ${entry.id} 的 trigger 只能是 ${MOTION_TRIGGERS.join(' / ')}：${entry.trigger}`)
+    }
     if (!entry.skeletonHtml || String(entry.skeletonHtml).trim() === '') errors.push(`动效 ${entry.id} 缺少 skeletonHtml`)
     if (!['shorten', 'disable'].includes(entry.reducedMotion)) errors.push(`动效 ${entry.id} 的 reducedMotion 只能是 shorten / disable`)
     if (!Array.isArray(entry.classes) || entry.classes.length === 0) {

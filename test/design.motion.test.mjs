@@ -29,15 +29,17 @@ test('真实动效库通过契约校验', () => {
   assert.deepEqual(motionErrors(doc, css, js), [])
 })
 
-test('动效库 10 个模式，id 唯一，全部 ts-m- 前缀与 data-ts-m-* 根属性', () => {
-  assert.equal(doc.motions.length, 10)
+test('动效库 45 个模式，id 唯一，全部 ts-m- 前缀与 data-ts-m-* 根属性', () => {
+  assert.equal(doc.motions.length, 45)
   const ids = new Set()
+  const triggers = new Set(['load', 'hover', 'scroll', 'loop', 'interaction'])
   for (const entry of doc.motions) {
     assert.ok(!ids.has(entry.id), `动效 id 重复：${entry.id}`)
     ids.add(entry.id)
     assert.match(entry.rootAttr, /^data-ts-m-/)
     for (const cls of entry.classes) assert.ok(cls.startsWith('ts-m-'), `${entry.id} 的类 ${cls} 不是 ts-m- 前缀`)
     assert.ok(['shorten', 'disable'].includes(entry.reducedMotion))
+    assert.ok(triggers.has(entry.trigger), `${entry.id} 的 trigger 非法：${entry.trigger}`)
     assert.ok(entry.skeletonHtml.length > 0)
   }
 })
@@ -84,6 +86,31 @@ test('负例：非法 rootAttr 与重复 id 必须报错', () => {
   const errors = motionErrors(broken, css, js)
   assert.ok(errors.some((e) => e.includes('data-ts-m-*')))
   assert.ok(errors.some((e) => e.includes('重复')))
+})
+
+test('负例：非法 trigger 与重复 rootAttr 必须报错', () => {
+  const broken = JSON.parse(JSON.stringify(doc))
+  broken.motions[0].trigger = 'click'
+  broken.motions[1].rootAttr = broken.motions[0].rootAttr
+  const errors = motionErrors(broken, css, js)
+  assert.ok(errors.some((e) => e.includes('trigger')))
+  assert.ok(errors.some((e) => e.includes('rootAttr 重复')))
+})
+
+test('注入链路：只写根属性、不写类也能识别（view-fade 纯 CSS 注入，不带运行时）', async () => {
+  const { tools } = await loadPlugin(pathToFileURL(join(root, 'dist', 'index.mjs')).href)
+  const cwd = mkdtempSync(join(tmpdir(), 'tsc-motion-root-'))
+  try {
+    await tools.canvas_style.execute({ input: { action: 'set', style_id: 'deepseek-harness' }, cwd })
+    const html = '<html><head></head><body><section data-ts-m-view-fade>滚动淡现</section></body></html>'
+    const r = await tools.canvas_upsert_page.execute({ input: { html, title: '根属性页' }, cwd })
+    const id = r.content.match(/id=([\w-]+)/)[1]
+    const saved = readFileSync(join(cwd, '.tianshu-canvas', 'pages', `${id}.html`), 'utf8')
+    assert.ok(saved.includes('<style id="tianshu-motions"'), '只用根属性也应注入动效样式')
+    assert.ok(!saved.includes('<script id="tianshu-motions"'), '滚动时间线是纯 CSS，不应注入运行时')
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
 })
 
 test('注入链路：只用动效的页面注入 motions.css；纯 CSS 动效不注入运行时', async () => {
@@ -133,7 +160,7 @@ test('canvas_style action=motion 取骨架，未知 id 报错', async () => {
     const bad = await tools.canvas_style.execute({ input: { action: 'motion', motion_id: 'nope' }, cwd })
     assert.equal(bad.isError, true)
     const list = await tools.canvas_style.execute({ input: { action: 'get' }, cwd })
-    assert.match(list.content, /动效库（10，独立于交互库）/)
+    assert.match(list.content, /动效库（45，独立于交互库）/)
   } finally {
     rmSync(cwd, { recursive: true, force: true })
   }

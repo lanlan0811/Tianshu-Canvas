@@ -9,6 +9,7 @@
 
 import { lintHtml } from '../lint.js'
 import type { DesignManifest } from '../design.js'
+import { artClassList } from '../artStyles.js'
 
 export interface ContractUsage {
   /** 页面里出现过的 --ts-* 变量。 */
@@ -58,10 +59,11 @@ export function collectUsage(html: string, manifest: DesignManifest | null): Con
   const classes = new Set(collectClasses(html))
   const knownVars = new Set(manifest?.vars ?? [])
   const interactionClasses = new Set(manifest?.interactionClasses ?? [])
-  // 合法类 = 组件类 ∪ 交互类（两者都是 ts-* 契约的一部分）。
-  const knownClasses = new Set([...(manifest?.componentClasses ?? []), ...interactionClasses])
+  // 合法类 = 组件类 ∪ 交互类 ∪ 装饰类（装饰风格独立于 token，但同属 ts-* 契约）。
+  const knownClasses = new Set([...(manifest?.componentClasses ?? []), ...interactionClasses, ...artClassList()])
   const usedInteractions = [...classes].filter((c) => interactionClasses.has(c))
-  const hasMarker = /\bdata-ts-[a-z0-9-]+\b/.test(html)
+  /* 排除 data-ts-m-*（动效）与 data-ts-as-*（装饰）：它们不依赖交互运行时。 */
+  const hasMarker = /\bdata-ts-(?!m-|as-)[a-z0-9-]+\b/.test(html)
   const injected = /id="tianshu-interactions"/.test(html)
   return {
     vars: [...vars].sort(),
@@ -96,7 +98,7 @@ export function renderTestFile(input: { styleId: string | null; usage: ContractU
   const manifest = input.manifest
   const styleLabel = input.styleId ?? 'free'
   const vars = JSON.stringify(manifest ? [...manifest.vars].sort() : [], null, 2)
-  const classes = JSON.stringify(manifest ? [...new Set([...manifest.componentClasses, ...(manifest.interactionClasses ?? [])])].sort() : [], null, 2)
+  const classes = JSON.stringify(manifest ? [...new Set([...manifest.componentClasses, ...(manifest.interactionClasses ?? []), ...artClassList()])].sort() : [], null, 2)
   const locked = manifest !== null
   return `// 由 Tianshu-Canvas 生成的设计契约测试。直接改下面的常量即可维护。
 // 运行：node --test design.audit.test.mjs
@@ -139,7 +141,7 @@ test('风格标识一致', { skip: requiresStyle }, () => {
 })
 
 test('用到交互时必须带运行时', () => {
-  const hasMarker = /\\bdata-ts-[a-z0-9-]+\\b/.test(html)
+  const hasMarker = /\\bdata-ts-(?!m-|as-)[a-z0-9-]+\\b/.test(html)
   const injected = /id="tianshu-interactions"/.test(html)
   assert.ok(!hasMarker || injected, '页面用到交互但缺少注入的运行时（交互不会生效）')
 })

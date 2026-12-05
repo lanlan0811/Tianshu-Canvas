@@ -33,7 +33,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -274,6 +274,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -309,7 +519,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -550,6 +760,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -585,7 +1005,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -826,6 +1246,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -861,7 +1491,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -1102,6 +1732,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -1137,7 +1977,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -1378,6 +2218,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -1413,7 +2463,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -1654,6 +2704,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -1689,7 +2949,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -1930,6 +3190,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -1965,7 +3435,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -2206,6 +3676,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -2241,7 +3921,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -2482,6 +4162,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -2517,7 +4407,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -2758,6 +4648,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -2793,7 +4893,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -3034,6 +5134,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -3070,7 +5380,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -3311,6 +5621,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]
@@ -3347,7 +5867,7 @@
         "components": 26,
         "templates": 4,
         "interactions": 26,
-        "motions": 10
+        "motions": 45
       },
       "templates": [
         {
@@ -3588,6 +6108,216 @@
           "id": "marquee",
           "name": "无限横向滚动",
           "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "fade-in",
+          "name": "淡入",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-up",
+          "name": "上滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-left",
+          "name": "左滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "slide-right",
+          "name": "右滑入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "zoom-in",
+          "name": "放大入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "flip-in",
+          "name": "翻转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "rotate-in",
+          "name": "旋转入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "iris-in",
+          "name": "圆形展开",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "wipe-down",
+          "name": "向下擦除",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "skew-in",
+          "name": "斜切入场",
+          "category": "entrance",
+          "requiresScript": false
+        },
+        {
+          "id": "shake",
+          "name": "错误抖动",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "bounce-soft",
+          "name": "轻弹跳",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "wiggle",
+          "name": "轻微摇摆",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "jelly",
+          "name": "果冻回弹",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "pop",
+          "name": "弹出强调",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "flash",
+          "name": "高亮闪烁",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "ripple-loop",
+          "name": "循环扩散环",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "border-shimmer",
+          "name": "描边扫光",
+          "category": "feedback",
+          "requiresScript": false
+        },
+        {
+          "id": "float-x",
+          "name": "横向漂浮",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "sway",
+          "name": "钟摆摇摆",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "breathe",
+          "name": "呼吸缩放",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "spin-slow",
+          "name": "慢速旋转",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-shift",
+          "name": "渐变流动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "blob-morph",
+          "name": "有机形变",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "glow-pulse",
+          "name": "光晕呼吸",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "wave-bars",
+          "name": "声波柱",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "marquee-y",
+          "name": "无限纵向滚动",
+          "category": "ambient",
+          "requiresScript": false
+        },
+        {
+          "id": "view-fade",
+          "name": "滚入淡现",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-slide",
+          "name": "滚入上滑",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-scale",
+          "name": "滚入缩放",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "view-blur",
+          "name": "滚入去模糊",
+          "category": "scroll",
+          "requiresScript": false
+        },
+        {
+          "id": "tracking-in",
+          "name": "字距收紧",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "word-mask",
+          "name": "逐词遮罩上浮",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "underline-draw",
+          "name": "下划线描画",
+          "category": "text",
+          "requiresScript": false
+        },
+        {
+          "id": "gradient-text-flow",
+          "name": "渐变文字流动",
+          "category": "text",
           "requiresScript": false
         }
       ]

@@ -52,8 +52,8 @@ export function sharedLinkTags(assets: SiteAssets, prefix: string): string {
 
 /** 判断页面用到了交互库（决定导出站是否需要一个共享 interactions.js）。 */
 export function pageUsesInteractions(html: string): boolean {
-  /* 排除 data-ts-m-*：那是动效库的根属性，不能把动效误判成交互。 */
-  return /\bdata-ts-(?!m-)[a-z0-9-]+\b/.test(html) || /\bts-i-[a-z0-9-]+\b/.test(html)
+  /* 排除 data-ts-m-*（动效）与 data-ts-as-*（装饰）：它们都不依赖交互运行时。 */
+  return /\bdata-ts-(?!m-|as-)[a-z0-9-]+\b/.test(html) || /\bts-i-[a-z0-9-]+\b/.test(html)
 }
 
 /** 判断页面用到了动效库（决定导出站是否需要 motions.css / motions.js）。 */

@@ -139,6 +139,8 @@ export interface DesignMotion {
   classes: string[]
   requiresScript: boolean
   rootAttr: string
+  /** 触发方式（load / hover / scroll / loop / interaction）；旧条目可能缺省。 */
+  trigger?: string
   requiredStructure: string[]
   requiredAttrs: string[]
   api: string
@@ -567,7 +569,7 @@ function detectMotions(html: string, style: ResolvedStyle): string[] {
   for (const id of style.manifest.motionIds ?? []) {
     const entry = lib.catalog[id]
     if (!entry) continue
-    let hit = entry.rootAttr ? new RegExp('\b' + entry.rootAttr + '(?=[\s=>])').test(masked) : false
+    let hit = entry.rootAttr ? new RegExp('\\b' + entry.rootAttr + '(?=[\\s=>])').test(masked) : false
     if (!hit) hit = (entry.classes ?? []).some((c) => ownClasses.has(c) && classUsedIn(masked, c))
     if (hit) used.push(id)
   }

@@ -73,7 +73,7 @@ const shell = readFileSync(resolve(root, 'web/index.html'), 'utf8')
 writeFileSync(resolve(distWeb, 'index.html'), shell)
 
 // 断言关键产物存在
-for (const f of ['index.mjs', 'web/index.html', 'web/canvas.js', 'web/canvas.css', 'design/index.json']) {
+for (const f of ['index.mjs', 'web/index.html', 'web/canvas.js', 'web/canvas.css', 'design/index.json', 'design/art-styles/index.json']) {
   if (!existsSync(resolve(dist, f))) {
     console.error(`build: 缺少产物 dist/${f}`)
     process.exit(1)

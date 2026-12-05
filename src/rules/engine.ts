@@ -66,6 +66,7 @@ export interface RunOptions {
 export function buildContext(html: string, manifest: DesignManifest | null, mode: SurfaceMode | null): RuleContext {
   let masked = html
     .replace(/<!--tianshu-ds:start[^>]*-->[\s\S]*?<!--tianshu-ds:end-->/g, mask)
+    .replace(/<!--tianshu-art:start[^>]*-->[\s\S]*?<!--tianshu-art:end-->/g, mask)
     .replace(/<script\b[\s\S]*?<\/script>/gi, mask)
     .replace(/<!--[\s\S]*?-->/g, mask)
   masked = maskUrls(masked)

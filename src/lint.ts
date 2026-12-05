@@ -9,6 +9,7 @@
  */
 import { findBlockedResources } from './resources.js'
 import { resolveDesignStyle, type DesignManifest } from './design.js'
+import { artClassList, detectArtMarkers } from './artStyles.js'
 import { prototypeClasses } from './prototypes.js'
 import type { SurfaceMode } from './modes.js'
 import { getRule, ruleIds } from './rules/registry.js'
@@ -37,7 +38,7 @@ import {
   maskUrls,
 } from './cssParse.js'
 
-export type LintRule = 'color' | 'font' | 'spacing' | 'radius' | 'icon' | 'component' | 'interaction' | 'motion' | 'token' | 'resource'
+export type LintRule = 'color' | 'font' | 'spacing' | 'radius' | 'icon' | 'component' | 'interaction' | 'motion' | 'art' | 'token' | 'resource'
 
 export interface LintFinding {
   rule: string
@@ -83,16 +84,19 @@ export interface LintReport {
 
 const MAX_FINDINGS = 40
 
-const RULES: LintRule[] = ['color', 'font', 'spacing', 'radius', 'icon', 'component', 'interaction', 'motion', 'token', 'resource']
+const RULES: LintRule[] = ['color', 'font', 'spacing', 'radius', 'icon', 'component', 'interaction', 'motion', 'art', 'token', 'resource']
 
 /**
  * 风格规则的编辑期档位。判据同 register 里的 RuleTier：
  * 只有「机械、无歧义、在编辑点就能改对」的才 immediate——
- * 资源被 CSP 拦截属于输出坏掉，其余八条都是设计系统漂移。
+ * 资源被 CSP 拦截属于输出坏掉，其余都是设计系统漂移。
  */
 const IMMEDIATE_STYLE_RULES = new Set<LintRule>([
-  'resource', 'color', 'font', 'spacing', 'radius', 'icon', 'component', 'interaction', 'motion', 'token',
+  'resource', 'color', 'font', 'spacing', 'radius', 'icon', 'component', 'interaction', 'motion', 'art', 'token',
 ])
+
+/** 装饰类全集：页面用到 ts-as-* 时用于合法性判断（读不到产物时为空集）。 */
+const artClassSet = new Set(artClassList())
 
 function nearest<T extends number>(values: T[], target: number): T[] {
   const sorted = [...values].sort((a, b) => Math.abs(a - target) - Math.abs(b - target))
@@ -164,8 +168,18 @@ export function lintHtml(html: string, styleId: string | null, cwd?: string, opt
     }
   }
 
+  // 掩码：注入块（含装饰块）、脚本、注释、url()、data:
+  let masked = html
+    .replace(/<!--tianshu-ds:start[^>]*-->[\s\S]*?<!--tianshu-ds:end-->/g, mask)
+    .replace(/<!--tianshu-art:start[^>]*-->[\s\S]*?<!--tianshu-art:end-->/g, mask)
+    .replace(/<script\b[\s\S]*?<\/script>/gi, mask)
+    .replace(/<!--[\s\S]*?-->/g, mask)
+  masked = maskUrls(masked)
+
   if (!style || !runStyle) {
     // 风格不可用时只查了资源与工艺规则，报告里不能显示成按某个风格检查过。
+    // 装饰标记与注入块与 token 风格无关，仍要检查（自由发挥时 art 不会注入，但非法类依然要报）。
+    reportArt(html, masked, (rule, offset, message) => add(rule, offset, message))
     suppressed += runDetector(html, index, style, options, add)
     return finalize(null, style?.summary.name)
   }
@@ -173,20 +187,13 @@ export function lintHtml(html: string, styleId: string | null, cwd?: string, opt
   const manifest = style.manifest
   const varSet = new Set(manifest.vars)
   const iconSet = new Set(manifest.iconNames)
-  // 交互库独有类也是合法 ts-* 类，与组件类合并，避免误报「组件目录无此类」。
-  const classSet = new Set([...manifest.componentClasses, ...(manifest.interactionClasses ?? [])])
+  // 交互库独有类与装饰库类也是合法 ts-* 类，与组件类合并，避免误报「组件目录无此类」。
+  const classSet = new Set([...manifest.componentClasses, ...(manifest.interactionClasses ?? []), ...artClassSet])
   const compositionClasses = new Set(prototypeClasses())
   const interactionClassSet = new Set(manifest.interactionClasses ?? [])
   const familySet = new Set(manifest.fontFamilies.map((f) => f.split(',')[0]!.trim().replace(/^['"]|['"]$/g, '').toLowerCase()))
   const spacing = new Set(manifest.spacing)
   const radius = new Set(manifest.radius)
-
-  // 掩码：注入块、脚本、注释、url()、data:
-  let masked = html
-    .replace(/<!--tianshu-ds:start[^>]*-->[\s\S]*?<!--tianshu-ds:end-->/g, mask)
-    .replace(/<script\b[\s\S]*?<\/script>/gi, mask)
-    .replace(/<!--[\s\S]*?-->/g, mask)
-  masked = maskUrls(masked)
 
   // 1) 变量引用（整份 HTML，排除已掩码区域）
   for (const match of masked.matchAll(VAR_REF)) {
@@ -283,6 +290,10 @@ export function lintHtml(html: string, styleId: string | null, cwd?: string, opt
     }
   }
 
+  // 6.6) 装饰风格：标记与注入块必须匹配；非法类与多标记直接报错。
+  //     注入块被掩码，所以「是否已注入」用原始 html 判断（与交互/动效一致）。
+  reportArt(html, masked, add)
+
   // 7) 工艺规则（AI 套路 / 通用质量问题）。契约审计显式关闭。
   suppressed += runDetector(html, index, style, options, add)
 
@@ -338,6 +349,35 @@ function hasMotionInjection(html: string): boolean {
   return /id="tianshu-motions"/.test(html)
 }
 
+/**
+ * 装饰风格检查（与 token 风格是否锁定无关）：
+ *  - 一页最多一种页面级标记；
+ *  - 有标记就必须有注入的装饰样式块；
+ *  - ts-as-* 类必须来自装饰目录。
+ */
+function reportArt(
+  html: string,
+  masked: string,
+  add: (rule: string, offset: number, message: string) => void,
+): void {
+  const markers = detectArtMarkers(html)
+  const injected = /id="tianshu-art"/.test(html)
+  if (markers.length > 1) {
+    add('art', 0, `一页最多使用一种页面级装饰标记，当前出现 ${markers.length} 种：${markers.join('、')}；请只保留一种，其余改用项目级锁定。`)
+  }
+  if (markers.length > 0 && !injected) {
+    add('art', 0, `用到装饰标记（${markers.slice(0, 6).join('、')}）但缺少装饰样式块；请用 canvas_upsert_page 重新写入（需先锁定 token 风格）以自动注入`)
+  }
+  for (const match of masked.matchAll(CLASS_ATTR)) {
+    const value = match[1] ?? match[2] ?? ''
+    for (const cls of value.split(/\s+/).filter(Boolean)) {
+      if (cls.startsWith('ts-as-') && !artClassSet.has(cls)) {
+        add('art', match.index ?? 0, `装饰类不在装饰风格目录中：${cls}；用 canvas_style（action=art）查看可用类`)
+      }
+    }
+  }
+}
+
 /** 掩码后的页面正文里用到了哪些动效（命中 data-ts-m-* 根属性或动效独有类）。 */
 /** 动效根属性：来自风格 manifest 的动效模式 id 对应的 rootAttr 无法直接查，
     统一按 data-ts-m-* 约定匹配（与交互的 data-ts-* 前缀天然区分）。 */
@@ -347,7 +387,7 @@ function motionRoots(_style: { motions: { rootAttrs: string[] } }): string[] {
 
 function usedMotions(masked: string, motionClasses: Set<string>, roots: string[]): string[] {
   const out = new Set<string>()
-  for (const root of roots) if (new RegExp('\b' + root + '(?=[\s=>])').test(masked)) out.add(root)
+  for (const root of roots) if (new RegExp('\\b' + root + '(?=[\\s=>])').test(masked)) out.add(root)
   for (const match of masked.matchAll(CLASS_ATTR)) {
     const value = match[1] ?? match[2] ?? ''
     for (const cls of value.split(/\s+/).filter(Boolean)) {

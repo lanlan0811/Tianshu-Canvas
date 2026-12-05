@@ -82,6 +82,21 @@ button {
   height: 100%;
 }
 
+/* 空格平移覆盖层：位于画布 wrapper 内、节点与 iframe 之上，但低于顶栏/侧栏/缩放坞
+   （它们在外层 .app 上，z-index 更高）。只在按住空格时渲染，松开即移除。 */
+.pan-catcher {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: grab;
+  touch-action: none;
+  background: transparent;
+}
+
+.pan-catcher:active {
+  cursor: grabbing;
+}
+
 .sketch-defs {
   position: absolute;
   width: 0;

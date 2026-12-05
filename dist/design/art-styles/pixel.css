@@ -1,0 +1,85 @@
+/* 像素风：硬边像素网格、阶梯阴影、扫描线与像素角标。
+   只用 --ts-* 变量；本地尺寸变量统一 --as- 前缀，避免进入 token 契约。
+   所有选择器都限定在 [data-ts-as-pixel] / [data-ts-as-project="pixel"] 作用域内。 */
+
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) {
+  --as-pixel-cell: var(--ts-space-2);
+  --as-pixel-step: var(--ts-border-thick);
+}
+
+/* 像素网格底：横竖硬边线，模拟低分辨率棋盘。 */
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) .ts-as-pixel-grid {
+  background-color: var(--ts-color-bg-surface);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      var(--ts-color-border-subtle) 0 var(--ts-border-hairline),
+      transparent var(--ts-border-hairline) var(--as-pixel-cell)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--ts-color-border-subtle) 0 var(--ts-border-hairline),
+      transparent var(--ts-border-hairline) var(--as-pixel-cell)
+    );
+}
+
+/* 扫描线：横向等距细线，像 CRT 屏幕。 */
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) .ts-as-pixel-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    var(--ts-color-bg-sunken) 0 var(--ts-border-hairline),
+    transparent var(--ts-border-hairline) calc(var(--ts-space-1) * 2)
+  );
+}
+
+/* 像素框：直角硬边框 + 阶梯阴影（多段偏移、零模糊）。 */
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) .ts-as-pixel-frame {
+  border: var(--as-pixel-step) solid var(--ts-color-border-strong);
+  border-radius: var(--ts-radius-none);
+  box-shadow:
+    var(--as-pixel-step) var(--as-pixel-step) 0 0 var(--ts-color-border-default),
+    calc(var(--as-pixel-step) * 2) calc(var(--as-pixel-step) * 2) 0 0 var(--ts-color-bg-sunken);
+}
+
+/* 像素角标：四角方块，用背景层画出来。 */
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) .ts-as-pixel-corner {
+  position: relative;
+}
+
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) .ts-as-pixel-corner::before,
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) .ts-as-pixel-corner::after {
+  content: "";
+  position: absolute;
+  width: var(--as-pixel-cell);
+  height: var(--as-pixel-cell);
+  background: var(--ts-color-action-primary);
+  box-shadow:
+    calc(var(--as-pixel-cell) * -1 + var(--ts-border-hairline)) 0 0 var(--ts-color-action-primary),
+    0 calc(var(--as-pixel-cell) * -1 + var(--ts-border-hairline)) 0 var(--ts-color-action-primary);
+  pointer-events: none;
+}
+
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) .ts-as-pixel-corner::before {
+  top: 0;
+  left: 0;
+}
+
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) .ts-as-pixel-corner::after {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+
+/* 像素徽标：等宽字、大写、硬边框。 */
+:where([data-ts-as-pixel], [data-ts-as-project="pixel"]) .ts-as-pixel-badge {
+  display: inline-block;
+  padding: 0 var(--ts-space-2);
+  border: var(--ts-border-thin) solid var(--ts-color-border-strong);
+  border-radius: var(--ts-radius-none);
+  background: var(--ts-color-bg-raised);
+  color: var(--ts-color-text-primary);
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-fs-xs);
+  letter-spacing: var(--ts-tracking-wide);
+  text-transform: uppercase;
+}

@@ -1,0 +1,69 @@
+/* 构成主义：粗黑分割线、斜切色块、大字重、红黑几何构件。
+   只用 --ts-* 变量；本地尺寸变量统一 --as- 前缀。
+   所有选择器都限定在 [data-ts-as-constructivist] / [data-ts-as-project="constructivist"] 作用域内。 */
+
+:where([data-ts-as-constructivist], [data-ts-as-project="constructivist"]) {
+  --as-construct-bar: var(--ts-border-thick);
+}
+
+/* 粗分割线：贯穿的实心横条。 */
+:where([data-ts-as-constructivist], [data-ts-as-project="constructivist"]) .ts-as-constructivist-rule {
+  height: var(--as-construct-bar);
+  border: 0;
+  background: var(--ts-color-text-primary);
+}
+
+/* 斜切色块：右缘用 clip-path 切出对角。 */
+:where([data-ts-as-constructivist], [data-ts-as-project="constructivist"]) .ts-as-constructivist-slash {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--ts-space-8)) 100%, 0 100%);
+  background: var(--ts-color-action-primary);
+  color: var(--ts-color-action-primary-text);
+  padding: var(--ts-space-3) var(--ts-space-6);
+}
+
+/* 构成标题：超大字重、紧字距、全大写感的短句。 */
+:where([data-ts-as-constructivist], [data-ts-as-project="constructivist"]) .ts-as-constructivist-title {
+  font-family: var(--ts-font-display);
+  font-weight: var(--ts-weight-bold);
+  font-size: var(--ts-fs-4xl);
+  line-height: var(--ts-lh-tight);
+  letter-spacing: var(--ts-tracking-tight);
+  text-transform: uppercase;
+  border-left: var(--as-construct-bar) solid var(--ts-color-text-primary);
+  padding-left: var(--ts-space-4);
+}
+
+/* 几何构件：实心圆。 */
+:where([data-ts-as-constructivist], [data-ts-as-project="constructivist"]) .ts-as-constructivist-circle {
+  display: inline-block;
+  width: var(--ts-space-10);
+  height: var(--ts-space-10);
+  border-radius: var(--ts-radius-full);
+  background: var(--ts-color-action-primary);
+}
+
+/* 几何构件：实心三角。 */
+:where([data-ts-as-constructivist], [data-ts-as-project="constructivist"]) .ts-as-constructivist-triangle {
+  display: inline-block;
+  width: var(--ts-space-8);
+  height: var(--ts-space-8);
+  background: var(--ts-color-text-primary);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* 构成卡片：直角、粗描边、无阴影。 */
+:where([data-ts-as-constructivist], [data-ts-as-project="constructivist"]) .ts-as-constructivist-block {
+  border: var(--as-construct-bar) solid var(--ts-color-text-primary);
+  border-radius: var(--ts-radius-none);
+  background: var(--ts-color-bg-surface);
+  box-shadow: none;
+}
+
+/* 网格底纹：斜向双色条纹。 */
+:where([data-ts-as-constructivist], [data-ts-as-project="constructivist"]) .ts-as-constructivist-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--ts-color-bg-sunken) 0 var(--ts-space-2),
+    transparent var(--ts-space-2) calc(var(--ts-space-2) * 2)
+  );
+}

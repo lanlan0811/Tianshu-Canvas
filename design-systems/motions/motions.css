@@ -240,14 +240,718 @@
   }
 }
 
+/* ---------- fade-in：纯淡入 ---------- */
+
+.ts-m-fade-in {
+  animation: ts-m-fade-in-key var(--m-duration, 0.7s) ease-out var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-fade-in-key {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ---------- slide-up：上滑入场 ---------- */
+
+.ts-m-slide-up {
+  animation: ts-m-slide-up-key var(--m-duration, 0.7s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-slide-up-key {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--m-y, 32px));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- slide-left：从右向左滑入 ---------- */
+
+.ts-m-slide-left {
+  animation: ts-m-slide-left-key var(--m-duration, 0.7s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-slide-left-key {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--m-x, 32px));
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ---------- slide-right：从左向右滑入 ---------- */
+
+.ts-m-slide-right {
+  animation: ts-m-slide-right-key var(--m-duration, 0.7s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-slide-right-key {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--m-x, 32px)));
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ---------- zoom-in：放大入场 ---------- */
+
+.ts-m-zoom-in {
+  animation: ts-m-zoom-in-key var(--m-duration, 0.6s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-zoom-in-key {
+  0% {
+    opacity: 0;
+    transform: scale(var(--m-scale, 0.9));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- flip-in：翻转入场 ---------- */
+
+.ts-m-flip-in {
+  animation: ts-m-flip-in-key var(--m-duration, 0.8s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+  transform-style: preserve-3d;
+}
+
+@keyframes ts-m-flip-in-key {
+  0% {
+    opacity: 0;
+    transform: perspective(800px) rotateY(90deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(800px) rotateY(0deg);
+  }
+}
+
+/* ---------- rotate-in：旋转入场 ---------- */
+
+.ts-m-rotate-in {
+  animation: ts-m-rotate-in-key var(--m-duration, 0.7s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-rotate-in-key {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--m-rotate, -4deg)) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* ---------- iris-in：圆形展开 ---------- */
+
+.ts-m-iris-in {
+  animation: ts-m-iris-in-key var(--m-duration, 0.8s) ease-out var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-iris-in-key {
+  0% {
+    opacity: 0;
+    clip-path: circle(0% at 50% 50%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: circle(150% at 50% 50%);
+  }
+}
+
+/* ---------- wipe-down：向下擦出 ---------- */
+
+.ts-m-wipe-down {
+  animation: ts-m-wipe-down-key var(--m-duration, 0.7s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-wipe-down-key {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
+/* ---------- skew-in：斜切入场 ---------- */
+
+.ts-m-skew-in {
+  animation: ts-m-skew-in-key var(--m-duration, 0.7s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-skew-in-key {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--m-y, 12px)) skewX(var(--m-skew, -6deg));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) skewX(0deg);
+  }
+}
+
+/* ---------- shake：错误抖动 ---------- */
+
+.ts-m-shake {
+  animation: ts-m-shake-key var(--m-duration, 0.4s) ease-in-out var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-shake-key {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(calc(-1 * var(--ts-space-1))); }
+  30% { transform: translateX(var(--ts-space-1)); }
+  45% { transform: translateX(calc(-1 * var(--ts-space-1))); }
+  60% { transform: translateX(var(--ts-space-1)); }
+  75% { transform: translateX(calc(-1 * var(--ts-space-1))); }
+}
+
+/* ---------- bounce-soft：轻弹跳 ---------- */
+
+.ts-m-bounce-soft {
+  animation: ts-m-bounce-soft-key var(--m-duration, 0.7s) cubic-bezier(0.28, 0.84, 0.42, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-bounce-soft-key {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(calc(-1 * var(--m-bounce, 10px))); }
+  65% { transform: translateY(var(--ts-space-1)); }
+  85% { transform: translateY(calc(-1 * var(--ts-space-1) / 2)); }
+}
+
+/* ---------- wiggle：轻微摇摆 ---------- */
+
+.ts-m-wiggle {
+  animation: ts-m-wiggle-key var(--m-duration, 0.5s) ease-in-out var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-wiggle-key {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(3deg); }
+  40% { transform: rotate(-3deg); }
+  60% { transform: rotate(2deg); }
+  80% { transform: rotate(-2deg); }
+}
+
+/* ---------- jelly：果冻回弹 ---------- */
+
+.ts-m-jelly {
+  animation: ts-m-jelly-key var(--m-duration, 0.5s) ease-in-out var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-jelly-key {
+  0%, 100% { transform: scale(1, 1); }
+  25% { transform: scale(1.12, 0.88); }
+  50% { transform: scale(0.92, 1.08); }
+  75% { transform: scale(1.02, 0.98); }
+}
+
+/* ---------- pop：弹出强调 ---------- */
+
+.ts-m-pop {
+  animation: ts-m-pop-key var(--m-duration, 0.4s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-pop-key {
+  0% { opacity: 0; transform: scale(0.7); }
+  70% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- flash：高亮闪烁（覆盖层，不覆盖元素自身背景） ---------- */
+
+.ts-m-flash {
+  position: relative;
+}
+
+.ts-m-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ts-color-status-warning-bg);
+  opacity: 0;
+  pointer-events: none;
+  animation: ts-m-flash-key var(--m-duration, 0.6s) ease-in-out var(--m-delay, 0s);
+}
+
+@keyframes ts-m-flash-key {
+  0%, 100% { opacity: 0; }
+  25%, 75% { opacity: 0.6; }
+  50% { opacity: 0.15; }
+}
+
+/* ---------- ripple-loop：循环扩散环 ---------- */
+
+.ts-m-ripple-loop {
+  display: inline-block;
+  width: var(--m-ring-size, var(--ts-space-10));
+  height: var(--m-ring-size, var(--ts-space-10));
+  border: var(--ts-border-thin) solid var(--ts-color-status-info);
+  border-radius: var(--ts-radius-full);
+  animation: ts-m-ripple-loop-key 1.8s ease-out infinite;
+}
+
+@keyframes ts-m-ripple-loop-key {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* ---------- border-shimmer：描边扫光 ---------- */
+
+.ts-m-border-shimmer {
+  position: relative;
+  border-radius: var(--ts-radius-md);
+}
+
+.ts-m-border-shimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--ts-border-thin);
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, transparent 0 65%, var(--ts-color-action-primary) 85%, transparent 100%);
+  -webkit-mask: linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: ts-m-border-shimmer-key 2.4s linear infinite;
+}
+
+@keyframes ts-m-border-shimmer-key {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ---------- float-x：横向漂浮 ---------- */
+
+.ts-m-float-x {
+  animation: ts-m-float-x-key var(--m-float-duration, 5s) ease-in-out infinite;
+}
+
+@keyframes ts-m-float-x-key {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(calc(-1 * var(--m-float-x, 10px))); }
+}
+
+/* ---------- sway：钟摆摇摆 ---------- */
+
+.ts-m-sway {
+  transform-origin: top center;
+  animation: ts-m-sway-key 6s ease-in-out infinite;
+}
+
+@keyframes ts-m-sway-key {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+
+/* ---------- breathe：呼吸缩放 ---------- */
+
+.ts-m-breathe {
+  animation: ts-m-breathe-key 4s ease-in-out infinite;
+}
+
+@keyframes ts-m-breathe-key {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(var(--m-breathe, 1.03));
+  }
+}
+
+/* ---------- spin-slow：慢速旋转 ---------- */
+
+.ts-m-spin-slow {
+  animation: ts-m-spin-slow-key var(--m-spin-duration, 12s) linear infinite;
+}
+
+@keyframes ts-m-spin-slow-key {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ---------- gradient-shift：渐变流动 ---------- */
+
+.ts-m-gradient-shift {
+  background-image: linear-gradient(120deg, var(--ts-color-brand-100), var(--ts-color-brand-300), var(--ts-color-brand-100));
+  background-size: 200% 200%;
+  animation: ts-m-gradient-shift-key 10s ease-in-out infinite;
+}
+
+@keyframes ts-m-gradient-shift-key {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ---------- blob-morph：有机形变 ---------- */
+
+.ts-m-blob-morph {
+  background: var(--ts-color-brand-300);
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  animation: ts-m-blob-morph-key 8s ease-in-out infinite alternate;
+}
+
+@keyframes ts-m-blob-morph-key {
+  0% {
+    border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+    transform: rotate(0deg);
+  }
+  100% {
+    border-radius: 58% 42% 37% 63% / 59% 56% 44% 41%;
+    transform: rotate(6deg);
+  }
+}
+
+/* ---------- glow-pulse：光晕呼吸 ---------- */
+
+.ts-m-glow-pulse {
+  position: relative;
+  isolation: isolate;
+}
+
+.ts-m-glow-pulse::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--ts-space-1));
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle, var(--ts-color-brand-300), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  animation: ts-m-glow-pulse-key 2.6s ease-in-out infinite;
+}
+
+@keyframes ts-m-glow-pulse-key {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.35; }
+}
+
+/* ---------- wave-bars：声波柱 ---------- */
+
+.ts-m-wave-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--ts-space-1);
+  height: var(--m-wave-height, var(--ts-space-10));
+}
+
+.ts-m-wave__bar {
+  display: block;
+  width: var(--ts-space-1);
+  height: 100%;
+  border-radius: var(--ts-radius-full);
+  background: var(--ts-color-action-primary);
+  transform-origin: bottom center;
+  animation: ts-m-wave-key 1.2s ease-in-out infinite;
+}
+
+.ts-m-wave__bar:nth-child(2) { animation-delay: 0.12s; }
+.ts-m-wave__bar:nth-child(3) { animation-delay: 0.24s; }
+.ts-m-wave__bar:nth-child(4) { animation-delay: 0.36s; }
+.ts-m-wave__bar:nth-child(5) { animation-delay: 0.48s; }
+.ts-m-wave__bar:nth-child(6) { animation-delay: 0.6s; }
+.ts-m-wave__bar:nth-child(7) { animation-delay: 0.72s; }
+
+@keyframes ts-m-wave-key {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+/* ---------- marquee-y：无限纵向滚动 ---------- */
+
+.ts-m-marquee-y {
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent, currentColor 10%, currentColor 90%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, currentColor 10%, currentColor 90%, transparent);
+}
+
+.ts-m-marquee-y__track {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ts-space-2);
+  animation: ts-m-marquee-y-key var(--m-marquee-duration, 20s) linear infinite;
+}
+
+.ts-m-marquee-y:hover .ts-m-marquee-y__track,
+.ts-m-marquee-y:focus-within .ts-m-marquee-y__track,
+.ts-m-paused .ts-m-marquee-y__track {
+  animation-play-state: paused;
+}
+
+@keyframes ts-m-marquee-y-key {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(calc(-50% - var(--ts-space-1))); }
+}
+
+/* ---------- view-*：滚动驱动入场（纯 CSS，不支持时保持可见） ---------- */
+
+@supports (animation-timeline: view()) {
+  .ts-m-view-fade,
+  .ts-m-view-slide,
+  .ts-m-view-scale,
+  .ts-m-view-blur {
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+
+  .ts-m-view-fade { animation-name: ts-m-view-fade-key; }
+
+  .ts-m-view-slide { animation-name: ts-m-view-slide-key; }
+
+  .ts-m-view-scale { animation-name: ts-m-view-scale-key; }
+
+  .ts-m-view-blur { animation-name: ts-m-view-blur-key; }
+}
+
+@keyframes ts-m-view-fade-key {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes ts-m-view-slide-key {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--m-y, 24px));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ts-m-view-scale-key {
+  0% {
+    opacity: 0;
+    transform: scale(var(--m-scale, 0.94));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ts-m-view-blur-key {
+  0% {
+    opacity: 0;
+    filter: blur(var(--m-blur, 8px));
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* ---------- tracking-in：字距收紧 ---------- */
+
+.ts-m-tracking-in {
+  animation: ts-m-tracking-in-key var(--m-duration, 0.8s) cubic-bezier(0.19, 1, 0.22, 1) var(--m-delay, 0s) backwards;
+}
+
+@keyframes ts-m-tracking-in-key {
+  0% {
+    opacity: 0;
+    letter-spacing: var(--m-tracking, 0.25em);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: normal;
+  }
+}
+
+/* ---------- word-mask：逐词遮罩上浮 ---------- */
+
+.ts-m-word-mask {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ts-space-1);
+}
+
+.ts-m-word-mask__word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.ts-m-word-mask__word > span {
+  display: inline-block;
+  animation: ts-m-word-mask-key var(--m-duration, 0.7s) cubic-bezier(0.19, 1, 0.22, 1) backwards;
+  animation-delay: calc(var(--m-step, 90ms) * var(--m-word-index, 0));
+}
+
+.ts-m-word-mask__word:nth-child(1) { --m-word-index: 0; }
+.ts-m-word-mask__word:nth-child(2) { --m-word-index: 1; }
+.ts-m-word-mask__word:nth-child(3) { --m-word-index: 2; }
+.ts-m-word-mask__word:nth-child(4) { --m-word-index: 3; }
+.ts-m-word-mask__word:nth-child(5) { --m-word-index: 4; }
+.ts-m-word-mask__word:nth-child(6) { --m-word-index: 5; }
+.ts-m-word-mask__word:nth-child(7) { --m-word-index: 6; }
+.ts-m-word-mask__word:nth-child(n+8) { --m-word-index: 7; }
+
+@keyframes ts-m-word-mask-key {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- underline-draw：下划线描画 ---------- */
+
+.ts-m-underline-draw {
+  padding-bottom: var(--ts-space-1);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% var(--ts-border-thin);
+  animation: ts-m-underline-draw-key var(--m-duration, 0.9s) ease-out var(--m-delay, 0s) forwards;
+}
+
+@keyframes ts-m-underline-draw-key {
+  0% { background-size: 0% var(--ts-border-thin); }
+  100% { background-size: 100% var(--ts-border-thin); }
+}
+
+/* ---------- gradient-text-flow：渐变文字流动 ---------- */
+
+.ts-m-gradient-text-flow {
+  background-image: linear-gradient(90deg, var(--ts-color-brand-500), var(--ts-color-brand-300), var(--ts-color-brand-500));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: ts-m-gradient-text-flow-key 6s linear infinite;
+}
+
+@keyframes ts-m-gradient-text-flow-key {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
 /* ---------- 暂停与减少动效 ---------- */
 
 /* 页面级暂停（如「暂停演示」按钮）：所有循环动效同时停下。 */
 .ts-m-paused .ts-m-float,
 .ts-m-paused .ts-m-pulse,
 .ts-m-paused .ts-m-shimmer::after,
-.ts-m-paused .ts-m-marquee__track {
+.ts-m-paused .ts-m-marquee__track,
+.ts-m-paused .ts-m-ripple-loop,
+.ts-m-paused .ts-m-border-shimmer::before,
+.ts-m-paused .ts-m-float-x,
+.ts-m-paused .ts-m-sway,
+.ts-m-paused .ts-m-breathe,
+.ts-m-paused .ts-m-spin-slow,
+.ts-m-paused .ts-m-gradient-shift,
+.ts-m-paused .ts-m-blob-morph,
+.ts-m-paused .ts-m-glow-pulse::after,
+.ts-m-paused .ts-m-wave__bar,
+.ts-m-paused .ts-m-marquee-y__track,
+.ts-m-paused .ts-m-gradient-text-flow {
   animation-play-state: paused;
+}
+
+/* 减少动效：缩短到 0.01ms 而不是删除，animationend / transitionend 仍会触发。 */
+@media (prefers-reduced-motion: reduce) {
+  .ts-m-enter,
+  .ts-m-stagger__item,
+  .ts-m-clip,
+  .ts-m-fade-in,
+  .ts-m-slide-up,
+  .ts-m-slide-left,
+  .ts-m-slide-right,
+  .ts-m-zoom-in,
+  .ts-m-flip-in,
+  .ts-m-rotate-in,
+  .ts-m-iris-in,
+  .ts-m-wipe-down,
+  .ts-m-skew-in,
+  .ts-m-shake,
+  .ts-m-bounce-soft,
+  .ts-m-wiggle,
+  .ts-m-jelly,
+  .ts-m-pop,
+  .ts-m-flash::after,
+  .ts-m-tracking-in,
+  .ts-m-word-mask__word > span,
+  .ts-m-underline-draw {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+  }
+
+  .ts-m-float,
+  .ts-m-pulse,
+  .ts-m-shimmer::after,
+  .ts-m-marquee__track,
+  .ts-m-ripple-loop,
+  .ts-m-border-shimmer::before,
+  .ts-m-float-x,
+  .ts-m-sway,
+  .ts-m-breathe,
+  .ts-m-spin-slow,
+  .ts-m-gradient-shift,
+  .ts-m-blob-morph,
+  .ts-m-glow-pulse::after,
+  .ts-m-wave__bar,
+  .ts-m-marquee-y__track,
+  .ts-m-gradient-text-flow {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+
+  /* 滚动时间线在减少动效时退回文档时间线并瞬间完成，直接呈现终态。 */
+  .ts-m-view-fade,
+  .ts-m-view-slide,
+  .ts-m-view-scale,
+  .ts-m-view-blur {
+    animation-timeline: auto;
+    animation-duration: 0.01ms;
+  }
+
+  .ts-m-ripple::after,
+  .ts-m-rise,
+  .ts-m-disclose__body {
+    transition-duration: 0.01ms;
+  }
+
+  .ts-m-rise--armed {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* 减少动效：缩短到 0.01ms 而不是删除，animationend / transitionend 仍会触发。 */

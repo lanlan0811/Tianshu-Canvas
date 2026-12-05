@@ -54,6 +54,7 @@ import {
   stripDesign,
   type ResolvedStyle,
 } from './design.js'
+import { injectArtStyle } from './artStyles.js'
 import {
   compileCustomStyle,
   createCustomStyle,
@@ -62,7 +63,8 @@ import {
   loadCustomSummaries,
   removeCustomStyle,
 } from './designCustom.js'
-import { applyProjectStyle, currentStyleId, interactionDocument, motionDocument, templateDocument } from './designOps.js'
+import { applyProjectArtStyle, applyProjectStyle, currentArtStyleId, currentStyleId, interactionDocument, motionDocument, templateDocument } from './designOps.js'
+import { artStyleIds, artStyleSummary, loadArtCatalog, readArtCss } from './artStyles.js'
 import { extractTokens } from './extract.js'
 import { inlineAssets } from './inlineAssets.js'
 import { InvalidInputError, isSafeId, newPageId } from './ids.js'
@@ -197,7 +199,7 @@ async function canvasOpen(call: ToolCall): Promise<ToolResult> {
       `新营销页面默认同一内容生成两个结构与排版不同的首屏供选，用户明确选择后保存 brief 并原位深化；应用按任务选 prototype。已有品牌、指定布局与风格优先。\n` +
       `工作区：${call.cwd}\n` +
       `项目文件：${projectFile(call.cwd)}\n` +
-      `操作提示：空格+拖拽 或 中键拖拽 平移；Ctrl+滚轮 缩放；普通滚轮 平移。`,
+      `操作提示：空格+左键拖拽（任意位置，含节点与页面内）或 中键拖拽 平移；Ctrl+滚轮 缩放；普通滚轮 平移。`,
   }
 }
 
@@ -323,7 +325,11 @@ async function canvasUpsertPage(call: ToolCall): Promise<ToolResult> {
       if (nav.unresolved.length) navNote = `\n注意：这些链接未匹配到页面，已原样保留（若目标页稍后创建会自动补齐）：${nav.unresolved.slice(0, 8).join('、')}。`
     }
     const injection = preparedHtml !== undefined ? injectDesign(preparedHtml, project.design?.styleId ?? null, call.cwd) : null
-    const pageHtml = injection ? injection.html : preparedHtml
+    // 装饰风格依赖 token 风格：项目已锁定 token 风格才注入 art 块。
+    const artInjection = injection
+      ? { html: project.design?.styleId ? injectArtStyle(injection.html, project.artStyle?.id ?? null, project.design.styleId) : injectArtStyle(injection.html, null, null) }
+      : null
+    const pageHtml = artInjection ? artInjection.html : preparedHtml
     if (pageHtml !== undefined) assertHtmlSize(pageHtml)
     const previousHtml = existing && pageHtml !== undefined ? readPageHtml(call.cwd, id, tx) : null
     const htmlChanged = pageHtml !== undefined && pageHtml !== previousHtml
@@ -460,6 +466,16 @@ async function canvasGetState(call: ToolCall): Promise<ToolResult> {
     } catch {
       /* 记忆不是权威数据 */
     }
+  }
+  const artId = project.artStyle?.id ?? null
+  if (artId && styleId !== null) {
+    const artSummary = artStyleSummary(artId)
+    sections.push(
+      `装饰风格：${artSummary ? `${artSummary.name}（${artId}）` : `未知（${artId}）`}，已项目级锁定；页面级强调可在任意元素加 data-ts-as-${artId}（每页最多一种）。` +
+        (artSummary ? `可用类：${artSummary.classes.join(' ')}。` : ''),
+    )
+  } else if (artId && styleId === null) {
+    sections.push('装饰风格：项目里残留了装饰风格锁定，但 token 风格已解除；装饰风格不会注入，请重新锁定 token 风格或 canvas_style（action=art, art_style_id=free, set_current=true）清除。')
   }
 
   if (project.nodes.length === 0) {
@@ -603,13 +619,90 @@ async function canvasArrange(call: ToolCall): Promise<ToolResult> {
 }
 
 // ---------------------------------------------------------------------------
-// canvas_style（list / get / set / template）
+// canvas_style（list / get / set / template / art）
 // ---------------------------------------------------------------------------
+
+/** 装饰风格清单与用法（action=art 的 list 分支）。 */
+function formatArtList(cwd: string): string {
+  const catalog = loadArtCatalog()
+  const currentArt = currentArtStyleId(cwd)
+  const tokenStyle = currentStyleId(cwd)
+  const lines = catalog.artStyles.map(
+    (s) => `- ${s.name}（${s.id}）：${s.tagline}\n  类 ${s.classes.join(' ')}`,
+  )
+  return (
+    `${catalog.notice}\n\n可选装饰风格（项目级锁定；只做纹理/构图/构件，不改 token）：\n${lines.join('\n')}\n\n` +
+    `当前：${currentArt ? `已锁定 ${artStyleSummary(currentArt)?.name ?? currentArt}（${currentArt}）` : '未锁定装饰风格'}\n` +
+    `token 风格：${tokenStyle ? `${designStyleSummary(cwd, tokenStyle)?.name ?? tokenStyle}（${tokenStyle}）` : '自由发挥（未锁定）'}\n` +
+    `锁定：canvas_style（action=art, art_style_id=<id>, set_current=true）；解除：art_style_id=free, set_current=true。\n` +
+    `页面级用法：在任意元素上加 data-ts-as-<id>（每页最多一种），写入页面时自动注入该装饰风格。\n` +
+    `装饰风格依赖 token 风格（颜色全部来自 --ts-* 变量）：未锁定 token 风格时不会注入，请先 canvas_style（action=set）锁定一套 token 风格。`
+  )
+}
+
+/** 单套装饰风格的用法、骨架与类清单（action=art 的 get 分支）。 */
+function artStyleDocument(cwd: string, id: string): string | null {
+  const summary = artStyleSummary(id)
+  if (!summary) return null
+  const css = readArtCss(id) ?? ''
+  const tokenStyle = currentStyleId(cwd)
+  const skeletonLines = summary.classes.map((c) => `  .${c}`).join('\n')
+  const sample = summary.classes
+    .slice(0, 3)
+    .map((c) => `<div class="ts-card ${c}">…</div>`)
+    .join('\n')
+  return (
+    `装饰风格「${summary.name}」（${id}）\n` +
+    `${summary.description}\n\n` +
+    `根标记：${summary.rootAttr}（页面级，任意元素，每页最多一种）；项目级锁定会写 <html data-ts-as-project="${id}">\n` +
+    `类（${summary.classes.length}）：\n${skeletonLines}\n\n` +
+    `骨架示例（放进页面即可；写入时工具会自动注入 tianshu-art 样式块）：\n\n${sample}\n\n` +
+    `token 风格：${tokenStyle ? `${designStyleSummary(cwd, tokenStyle)?.name ?? tokenStyle}（${tokenStyle}）` : '未锁定（装饰风格需要先锁定 token 风格才能生效）'}\n` +
+    `与 token 风格的组合建议：先用 action=set 锁定 token 风格（决定颜色/字体/圆角），再用本装饰风格补齐纹理与构件；不要用装饰类替代组件类。\n` +
+    `CSS 约束：只使用 --ts-* 变量与 --as-* 局部变量，全静态（无动画），不得出现裸 hex、外链或 url()。` +
+    (css.length ? '' : '\n警告：装饰风格 CSS 产物缺失，请重新 npm run build。')
+  )
+}
+
+async function canvasArt(call: ToolCall): Promise<ToolResult> {
+  const rawId = str(call.args.art_style_id)
+  const setCurrent = call.args.set_current === true
+  if (!rawId) return { content: formatArtList(call.cwd) }
+  if (rawId === 'free') {
+    if (!setCurrent) return { content: '解除装饰风格锁定需要同时传 set_current=true（避免只想查用法却意外解锁）。', isError: true }
+    const result = applyProjectArtStyle(call.cwd, null)
+    const { url } = await ensureServer(call.cwd)
+    return {
+      content: `已解除装饰风格锁定：重写 ${result.pagesUpdated} 个页面以移除装饰样式与 data-ts-as-project 属性。\n画布 URL：${url}${navigationNotice(result.warnings)}`,
+    }
+  }
+  if (!artStyleIds().includes(rawId)) {
+    return { content: `未知的装饰风格：${rawId}。可选：${artStyleIds().join(' / ')}；用 action=art 查看清单。`, isError: true }
+  }
+  if (setCurrent) {
+    if (!currentStyleId(call.cwd)) {
+      return {
+        content:
+          '装饰风格需要 token 风格：请先用 canvas_style（action=set, style_id=<id>）锁定一套 token 风格，' +
+          '再锁定装饰风格（它的颜色全部来自 --ts-* 变量，未锁定时会悬空）。',
+        isError: true,
+      }
+    }
+    const result = applyProjectArtStyle(call.cwd, rawId)
+    const { url } = await ensureServer(call.cwd)
+    return {
+      content: `已锁定装饰风格「${result.name}」（${rawId}）：重写 ${result.pagesUpdated} 个页面（画布会自动刷新）。\n画布 URL：${url}${navigationNotice(result.warnings)}`,
+    }
+  }
+  const doc = artStyleDocument(call.cwd, rawId)
+  return doc ? { content: doc } : { content: `未知的装饰风格：${rawId}`, isError: true }
+}
 
 function formatStyleList(cwd: string): string {
   const catalog = loadDesignCatalog(cwd)
   if (catalog.styles.length === 0) return '当前构建不包含任何设计风格。'
   const current = currentStyleId(cwd)
+  const currentArt = currentArtStyleId(cwd)
   const lines = catalog.styles.map((s) => {
     const templates = s.templates.map((t) => t.name).join(' / ')
     const tag = isBuiltinStyle(s.id) ? '内置' : '自定义'
@@ -620,8 +713,10 @@ function formatStyleList(cwd: string): string {
   })
   return (
     `${catalog.notice}\n\n可选设计风格（项目级锁定）：\n${lines.join('\n')}\n\n` +
-    `当前：${current ? `已锁定 ${designStyleSummary(cwd, current)?.name ?? current}（${current}）` : '自由发挥（未锁定）'}\n` +
+    `当前：${current ? `已锁定 ${designStyleSummary(cwd, current)?.name ?? current}（${current}）` : '自由发挥（未锁定）'}` +
+    `${currentArt ? `；装饰风格 ${artStyleSummary(currentArt)?.name ?? currentArt}（${currentArt}）` : ''}\n` +
     `锁定/切换：canvas_style（action=set, style_id=<id>）；回到自由发挥：style_id=free。\n` +
+    `装饰风格（纹理/构图/构件，独立于 token）：canvas_style（action=art）查看与锁定；需先锁定 token 风格。\n` +
     `风格控制 token 外观；新营销页面默认先双首屏选稿，用 direction / prototype 读取内容匹配的构图与原型；不必先按风格名提问。`
   )
 }
@@ -951,6 +1046,8 @@ async function canvasStyle(call: ToolCall): Promise<ToolResult> {
       }
     }
 
+    if (action === 'art') return await canvasArt(call)
+
     if (action === 'codegen') return await canvasCodegen(call)
 
     if (action === 'template') {
@@ -988,15 +1085,27 @@ async function canvasStyle(call: ToolCall): Promise<ToolResult> {
       }
       const struct = doc.requiredStructure.length ? `必需结构:\n${doc.requiredStructure.map((s) => `  - ${s}`).join('\n')}\n` : ''
       const attrs = doc.requiredAttrs.length ? `必需属性:\n${doc.requiredAttrs.map((s) => `  - ${s}`).join('\n')}\n` : ''
+      const triggerLabel: Record<string, string> = {
+        load: '页面加载即播放（无需操作）',
+        hover: '悬停触发',
+        scroll: '滚动进入视口触发',
+        loop: '无限循环',
+        interaction: '交互触发（点击/开合等；重播需页面脚本重新加类）',
+      }
+      const triggerNote =
+        doc.trigger === 'loop' || doc.trigger === 'load' || doc.trigger === 'scroll'
+          ? '\n该动效不是点击触发，抓帧审计（canvas_audit action=motion）只适用于交互触发；请以 CSS 与真实预览为准。'
+          : ''
       return {
         content:
           `动效「${doc.name}」（${motionId}，分类 ${doc.category}）\n` +
           `根标记：${doc.rootAttr}${doc.requiresScript ? '（需要脚本，写入时自动注入动效运行时）' : '（纯 CSS，无需脚本）'}\n` +
+          `触发方式：${triggerLabel[doc.trigger] ?? doc.trigger}（trigger=${doc.trigger}）\n` +
           `减少动效策略：${doc.reducedMotion === 'disable' ? '关闭（内容直接呈现终态）' : '缩短到 0.01ms'}\n` +
           `用到类：${doc.classes.join(' ')}\n${struct}${attrs}` +
           `行为：${doc.api}\n\n` +
           `骨架（把它放进页面，按需改文案/数量；写入时工具会注入动效样式与运行时）：\n\n${doc.skeletonHtml}\n\n` +
-          `注意：动效库与交互库相互独立——不要用动效类实现点击/开合，也不要用交互根属性驱动动效。`,
+          `注意：动效库与交互库相互独立——不要用动效类实现点击/开合，也不要用交互根属性驱动动效。${triggerNote}`,
       }
     }
 
@@ -1028,7 +1137,7 @@ async function canvasStyle(call: ToolCall): Promise<ToolResult> {
       }
     }
 
-    return { content: `未知的 action：${action}。可选：list / get / set / template / interaction / motion / prototype / direction / brief / codegen。`, isError: true }
+    return { content: `未知的 action：${action}。可选：list / get / set / template / interaction / motion / art / prototype / direction / brief / codegen。`, isError: true }
   } catch (err) {
     return { content: reportError(err), isError: true }
   }
@@ -2152,24 +2261,33 @@ export const tools: TpiTool[] = [
   {
     definition: {
       name: 'canvas_style',
-      description: '管理设计风格，按需读取原创原型和视觉方向，保存页面简报及用户确认，读取模板与交互或导出代码。营销页面默认先出两个不同首屏，用户选择后深化；已有品牌与锁定风格优先',
+      description: '管理设计风格，按需读取原创原型和视觉方向，保存页面简报及用户确认，读取模板与交互，查看与锁定装饰风格，或导出代码。营销页面默认先出两个不同首屏，用户选择后深化；已有品牌与锁定风格优先',
       input_schema: {
         type: 'object',
         properties: {
           action: {
             type: 'string',
-            enum: ['list', 'get', 'set', 'template', 'interaction', 'motion', 'prototype', 'direction', 'brief', 'codegen'],
+            enum: ['list', 'get', 'set', 'template', 'interaction', 'motion', 'art', 'prototype', 'direction', 'brief', 'codegen'],
             description:
               'list=列出可选风格与当前状态；get=查看某风格的 token/组件类/图标名/交互清单；' +
               'prototype=列出原型或用 prototype_id 读完整 HTML；direction=列出方向或用 direction_id 读原创示例；brief=读取或用 brief 对象保存 page_id 的简报；' +
               'set=锁定或切换风格；template=取 dashboard/landing 模板的完整 HTML，可直接传给 canvas_upsert_page；' +
               'interaction=取某个交互模式（tabs/modal/drawer 等）的骨架 HTML 与用法，可直接放进页面；' +
-              'motion=取某个动效模式（enter-blur/stagger/rise-in 等）的骨架与用法；动效库与交互库相互独立，不要混用；' +
+              'motion=取某个动效模式（enter-blur/fade-in/slide-up/zoom-in/shake/ripple-loop/float-x/view-fade/tracking-in 等，共 45 种）的骨架与用法；动效库与交互库相互独立，不要混用；' +
+              'art=装饰风格（像素/构成主义/等高线/工业/抽象艺术）的清单、用法与项目级锁定；只做纹理与构件、不改 token，且必须先锁定 token 风格；' +
               'codegen=导出生产代码（**必须先问用户要哪种目标**，不要自行假定）',
           },
           style_id: {
             type: 'string',
             description: '风格 id（set/get/template/interaction/codegen 使用），内置或自定义均可；free 表示解除锁定',
+          },
+          art_style_id: {
+            type: 'string',
+            description: 'action=art 时使用：装饰风格 id（pixel / constructivist / contour / industrial / abstract），free 表示解除锁定；省略则列出全部与当前状态',
+          },
+          set_current: {
+            type: 'boolean',
+            description: 'action=art 时使用：true 表示项目级锁定（全量重写页面）；省略或 false 只查看用法，不改项目',
           },
           template_id: { type: 'string', description: 'action=template 时使用：模板 id（如 dashboard / landing / showcase）' },
           prototype_id: { type: 'string', description: 'prototype：中性原型 ID，省略列出所有摘要；指定后返回完整 HTML、内容要求及响应式说明' },
@@ -2188,7 +2306,7 @@ export const tools: TpiTool[] = [
                 required: ['confirmed', 'directionId', 'reason'], additionalProperties: false },
             }, additionalProperties: false,
           },
-          motion_id: { type: 'string', description: 'action=motion 时使用：动效模式 id（如 enter-blur / stagger / rise-in / press-ripple / clip-reveal / float-loop / pulse-dot / shimmer / disclose / marquee）' },
+          motion_id: { type: 'string', description: 'action=motion 时使用：动效模式 id（如 enter-blur / fade-in / slide-up / zoom-in / shake / ripple-loop / float-x / view-fade / tracking-in 等，共 45 种；完整清单见 action=get）' },
           interaction_id: {
             type: 'string',
             description: 'action=interaction 时使用：交互模式 id（如 tabs / modal / drawer / dropdown / accordion / toast / tooltip / loading-skeleton / progress / form-validation / segmented / switch / stepper / pagination / sortable-table / date-picker / scroll-progress / sticky-header / scroll-reveal / tilt-card / mobile-nav / copy-code / toc-outline）',

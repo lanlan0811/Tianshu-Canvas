@@ -75,6 +75,12 @@ export interface ProjectDesign {
   updatedAt: number
 }
 
+/** 项目级装饰风格锁定（独立于 token 风格；缺省表示未锁定）。 */
+export interface ProjectArtStyle {
+  id: string
+  updatedAt: number
+}
+
 /**
  * 元素批注：用户在画布上给某个元素钉一句话，AI 批量读取后逐条修改。
  * `textContent` 与探针 payload 口径一致（trim、200 字），用于确认元素未被脚本改写。
@@ -97,6 +103,8 @@ export interface Project {
   nodes: PageNode[]
   edges: Edge[]
   design?: ProjectDesign
+  /** 项目级装饰风格（只影响纹理/构图，不改变 token）。 */
+  artStyle?: ProjectArtStyle
   comments?: Comment[]
   /** Optional page-local design intent, keyed only by existing page IDs. */
   pageBriefs?: Record<string, PageBrief>
@@ -159,6 +167,8 @@ function inspectProject(cwd: string): ProjectInspection {
   const project: Project = { version: 1, viewport: normalizeViewport(obj.viewport), nodes, edges }
   const design = normalizeDesign(obj.design)
   if (design) project.design = design
+  const artStyle = normalizeArtStyle(obj.artStyle)
+  if (artStyle) project.artStyle = artStyle
   const rawComments = Array.isArray(obj.comments) ? obj.comments : []
   const comments = rawComments.map(normalizeComment).filter((c): c is Comment => c !== null)
   if (comments.length > 0) project.comments = comments
@@ -497,6 +507,15 @@ function normalizeDesign(v: unknown): ProjectDesign | null {
   if (typeof o.styleId !== 'string' || o.styleId.trim() === '') return null
   const updatedAt = typeof o.updatedAt === 'number' && Number.isFinite(o.updatedAt) ? o.updatedAt : 0
   return { styleId: o.styleId.trim(), updatedAt }
+}
+
+/** 归一化装饰风格锁定；id 必须是 kebab、时间戳有限，否则整条丢弃（不阻塞其它写入）。 */
+function normalizeArtStyle(v: unknown): ProjectArtStyle | null {
+  if (!v || typeof v !== 'object') return null
+  const o = v as Record<string, unknown>
+  if (typeof o.id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(o.id)) return null
+  const updatedAt = typeof o.updatedAt === 'number' && Number.isFinite(o.updatedAt) ? o.updatedAt : 0
+  return { id: o.id, updatedAt }
 }
 
 /** 归一化单条批注；字段缺失或不合法时返回 null（整条丢弃）。 */

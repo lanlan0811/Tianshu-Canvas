@@ -1,0 +1,78 @@
+/* 工业风：警示斜纹、铆钉/网格底板、等宽标注、硬边框与标签。
+   只用 --ts-* 变量；本地尺寸变量统一 --as- 前缀。
+   所有选择器都限定在 [data-ts-as-industrial] / [data-ts-as-project="industrial"] 作用域内。 */
+
+:where([data-ts-as-industrial], [data-ts-as-project="industrial"]) {
+  --as-industrial-stripe: var(--ts-space-2);
+  --as-industrial-rivet: var(--ts-space-1);
+}
+
+/* 警示斜纹带。 */
+:where([data-ts-as-industrial], [data-ts-as-project="industrial"]) .ts-as-industrial-hazard {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--ts-color-status-warning) 0 var(--as-industrial-stripe),
+    var(--ts-color-status-warning-bg) var(--as-industrial-stripe) calc(var(--as-industrial-stripe) * 2)
+  );
+  height: var(--ts-space-3);
+}
+
+/* 铆钉底板：四角小圆点。 */
+:where([data-ts-as-industrial], [data-ts-as-project="industrial"]) .ts-as-industrial-rivets {
+  position: relative;
+  border: var(--ts-border-thin) solid var(--ts-color-border-strong);
+  border-radius: var(--ts-radius-sm);
+  background-color: var(--ts-color-bg-raised);
+  background-image:
+    radial-gradient(circle, var(--ts-color-border-strong) 0 var(--as-industrial-rivet), transparent var(--as-industrial-rivet)),
+    radial-gradient(circle, var(--ts-color-border-strong) 0 var(--as-industrial-rivet), transparent var(--as-industrial-rivet));
+  background-size: 100% 100%, 100% 100%;
+  background-position: var(--ts-space-2) var(--ts-space-2), calc(100% - var(--ts-space-2)) calc(100% - var(--ts-space-2));
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* 网格底板：细密方格。 */
+:where([data-ts-as-industrial], [data-ts-as-project="industrial"]) .ts-as-industrial-mesh {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      var(--ts-color-border-subtle) 0 var(--ts-border-hairline),
+      transparent var(--ts-border-hairline) var(--ts-space-4)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--ts-color-border-subtle) 0 var(--ts-border-hairline),
+      transparent var(--ts-border-hairline) var(--ts-space-4)
+    );
+}
+
+/* 等宽标注：小号等宽字 + 字母间隔，像设备铭牌。 */
+:where([data-ts-as-industrial], [data-ts-as-project="industrial"]) .ts-as-industrial-label {
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-fs-xs);
+  letter-spacing: var(--ts-tracking-wide);
+  text-transform: uppercase;
+  color: var(--ts-color-text-secondary);
+  border-bottom: var(--ts-border-thin) solid var(--ts-color-border-default);
+  padding-bottom: var(--ts-space-1);
+}
+
+/* 工业标签：黑底白字的硬边挂牌。 */
+:where([data-ts-as-industrial], [data-ts-as-project="industrial"]) .ts-as-industrial-tag {
+  display: inline-block;
+  padding: 0 var(--ts-space-2);
+  border-radius: var(--ts-radius-none);
+  background: var(--ts-color-bg-inverse);
+  color: var(--ts-color-text-inverse);
+  font-family: var(--ts-font-mono);
+  font-size: var(--ts-fs-xs);
+  letter-spacing: var(--ts-tracking-wide);
+}
+
+/* 工业面板：直角、双线边框、无阴影。 */
+:where([data-ts-as-industrial], [data-ts-as-project="industrial"]) .ts-as-industrial-panel {
+  border: var(--ts-border-thin) solid var(--ts-color-border-strong);
+  border-radius: var(--ts-radius-none);
+  box-shadow: inset 0 0 0 var(--ts-border-hairline) var(--ts-color-border-subtle);
+  background: var(--ts-color-bg-surface);
+}

@@ -38,7 +38,7 @@ const PACKAGE_INSTALL_FIELDS = new Set([
 // 验收文档一卷只附本版：旧版记录对应的是旧原包，不能当作新版验收材料打包。
 export const PACKAGE_ENTRIES = [
   'tianshu.plugin.json', 'dist', 'skills', 'LICENSE', 'THIRD-PARTY-NOTICES.md',
-  'docs/permissions-and-dependencies.md', 'docs/review-1.1.3-acceptance.md',
+  'docs/permissions-and-dependencies.md', 'docs/review-1.2.0-acceptance.md',
 ]
 
 function digest(bytes) {

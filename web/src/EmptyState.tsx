@@ -42,7 +42,7 @@ export function EmptyState() {
         <p className="empty-state__desc">在对话里让天枢生成原型，页面会贴到这块画布上。</p>
 
         <div className="empty-state__shortcuts" aria-label="常用快捷键">
-          <ShortcutRow keys={<><Keycap>空格</Keycap><Keycap>拖动</Keycap></>} label="平移画布" />
+          <ShortcutRow keys={<><Keycap>空格</Keycap><Keycap>左键拖动</Keycap></>} label="任意位置平移画布" />
           <ShortcutRow keys={<><Keycap>Ctrl</Keycap><PointerKeycap>滚轮</PointerKeycap></>} label="缩放" />
           <ShortcutRow keys={<PointerKeycap>滚轮</PointerKeycap>} label="平移" />
           <ShortcutRow keys={<PointerKeycap>点击</PointerKeycap>} label="选中元素（Ctrl 点击选最内层）" />

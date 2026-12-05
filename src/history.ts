@@ -84,6 +84,12 @@ export function diffProjects(before: Project, after: Project, htmlBytes: Map<str
     changes.push({ kind: 'style.set', id: afterStyle ?? '', field: 'styleId', detail: beforeStyle ?? '' })
   }
 
+  const beforeArt = before.artStyle?.id ?? null
+  const afterArt = after.artStyle?.id ?? null
+  if (beforeArt !== afterArt) {
+    changes.push({ kind: 'art.style', id: afterArt ?? '', field: 'artStyle', detail: beforeArt ?? '' })
+  }
+
   const beforeComments = new Map((before.comments ?? []).map((comment) => [comment.id, comment]))
   const afterComments = new Map((after.comments ?? []).map((comment) => [comment.id, comment]))
   for (const [id, comment] of afterComments) {

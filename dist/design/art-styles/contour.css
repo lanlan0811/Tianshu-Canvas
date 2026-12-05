@@ -1,0 +1,71 @@
+/* 等高线：重复线性/径向渐变叠出的地形纹理、色阶与细密描边。
+   只用 --ts-* 变量；本地尺寸变量统一 --as- 前缀。
+   所有选择器都限定在 [data-ts-as-contour] / [data-ts-as-project="contour"] 作用域内。 */
+
+:where([data-ts-as-contour], [data-ts-as-project="contour"]) {
+  --as-contour-gap: var(--ts-space-3);
+}
+
+/* 等高线底：四组不同角度的重复线性渐变叠出闭合曲线感。 */
+:where([data-ts-as-contour], [data-ts-as-project="contour"]) .ts-as-contour-lines {
+  background-color: var(--ts-color-bg-canvas);
+  background-image:
+    repeating-linear-gradient(
+      12deg,
+      var(--ts-color-border-subtle) 0 var(--ts-border-hairline),
+      transparent var(--ts-border-hairline) var(--as-contour-gap)
+    ),
+    repeating-linear-gradient(
+      -18deg,
+      var(--ts-color-border-subtle) 0 var(--ts-border-hairline),
+      transparent var(--ts-border-hairline) calc(var(--as-contour-gap) * 2)
+    ),
+    repeating-radial-gradient(
+      circle at 30% 20%,
+      var(--ts-color-border-subtle) 0 var(--ts-border-hairline),
+      transparent var(--ts-border-hairline) calc(var(--as-contour-gap) * 3)
+    );
+}
+
+/* 地形色阶：自上而下的分层色带。 */
+:where([data-ts-as-contour], [data-ts-as-project="contour"]) .ts-as-contour-terrace {
+  background-image: linear-gradient(
+    180deg,
+    var(--ts-color-brand-100) 0 25%,
+    var(--ts-color-bg-surface) 25% 50%,
+    var(--ts-color-bg-sunken) 50% 75%,
+    var(--ts-color-bg-raised) 75% 100%
+  );
+}
+
+/* 等高线卡片：细密描边 + 内层第二道描边（用 outline 叠出双线）。 */
+:where([data-ts-as-contour], [data-ts-as-project="contour"]) .ts-as-contour-card {
+  border: var(--ts-border-hairline) solid var(--ts-color-border-strong);
+  border-radius: var(--ts-radius-sm);
+  outline: var(--ts-border-hairline) solid var(--ts-color-border-subtle);
+  outline-offset: calc(var(--ts-space-1) * -1);
+  background: var(--ts-color-bg-surface);
+}
+
+/* 等高线标记：环形细线。 */
+:where([data-ts-as-contour], [data-ts-as-project="contour"]) .ts-as-contour-ring {
+  display: inline-block;
+  width: var(--ts-space-10);
+  height: var(--ts-space-10);
+  border: var(--ts-border-hairline) solid var(--ts-color-border-strong);
+  border-radius: var(--ts-radius-full);
+  box-shadow:
+    0 0 0 var(--ts-space-1) var(--ts-color-bg-surface),
+    0 0 0 calc(var(--ts-space-1) + var(--ts-border-hairline)) var(--ts-color-border-subtle);
+}
+
+/* 海拔标尺：左侧刻度线。 */
+:where([data-ts-as-contour], [data-ts-as-project="contour"]) .ts-as-contour-scale {
+  border-left: var(--ts-border-hairline) solid var(--ts-color-border-default);
+  background-image: repeating-linear-gradient(
+    0deg,
+    var(--ts-color-border-default) 0 var(--ts-border-hairline),
+    transparent var(--ts-border-hairline) calc(var(--as-contour-gap) * 2)
+  );
+  padding-left: var(--ts-space-3);
+}

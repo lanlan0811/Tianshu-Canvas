@@ -3,6 +3,29 @@
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 每个版本的详细发布说明见 `release/release-<版本>.md`。
 
+## [v1.2.0] - 2026-12-05
+
+次版本：动效库 10 → 45、新增独立装饰风格库（5 套）、空格+左键在画布任意位置平移；工具仍 9 个、项目格式 v1、权限不变。
+详细说明见 [release-1.2.0.md](release/release-1.2.0.md)，验证与边界见 [验收记录](docs/review-1.2.0-acceptance.md)。
+
+- **动效库 10 → 45（全 CSS，无新运行时）**：新增 35 种，覆盖 entrance（fade-in / slide-* / zoom-in /
+  flip-in / rotate-in / iris-in / wipe-down / skew-in）、feedback（shake / bounce-soft / wiggle / jelly /
+  pop / flash / ripple-loop / border-shimmer）、ambient（float-x / sway / breathe / spin-slow / gradient-shift /
+  blob-morph / glow-pulse / wave-bars / marquee-y）、scroll（view-fade / view-slide / view-scale / view-blur，
+  纯 CSS `animation-timeline: view()`）与 text（tracking-in / word-mask / underline-draw / gradient-text-flow）；
+  每条新增可选 `trigger`（load / hover / scroll / loop / interaction）并做构建期枚举校验。
+- **独立装饰风格库**：新增 `design-systems/art-styles/`（5 套：像素风 / 构成主义 / 等高线 / 工业 / 抽象艺术），
+  与 token 风格正交——只做纹理/构图/构件，颜色全部来自 `--ts-*`，**需先锁定 token 风格**；
+  项目级 `<html data-ts-as-project>` + 页面级 `data-ts-as-*`，注入块 `id="tianshu-art"` 幂等且导出保留。
+  `canvas_style` 新增 `action=art`（list / get / set / free）；`Project` 新增 `artStyle` 并做归一化；
+  历史记录新增 `art.style`。lint / 契约 / 漂移 / 导出 / 规则引擎全部隔离 `ts-as-*` 与 art 注入块。
+- **空格+左键在任意位置平移**：新增 `PanCatcher` 覆盖层（节点、连线与页面 iframe 上均可平移），
+  松开空格即恢复节点拖拽与元素选择；iframe 内空格由探针转发；视口照常持久化。
+- **修复**：`src/design.ts` 与 `src/lint.ts` 检测动效根属性的正则把 `\b`/`\s` 写成了退格与字母 s，
+  导致「只写根属性、不写类」的动效检测不到；自定义风格编译补上 `motionClasses/motionIds`，
+  内置动效在自定义风格下不再永不注入。
+- **验收**：类型检查、构建、串行全量测试、插件自检、原型检查全绿后发布 v1.2.0。
+
 ## [v1.1.3] - 2026-12-05
 
 次版本：新增第 13 套设计风格「DSH 风」、独立动效库（10 个动效）与 1 个交互模式，工具仍 9 个、项目格式 v1、权限不变。

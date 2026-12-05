@@ -14,6 +14,7 @@
       ],
       "requiresScript": false,
       "rootAttr": "data-ts-m-enter",
+      "trigger": "load",
       "requiredStructure": [
         "<div class=\"ts-m-enter\" data-ts-m-enter>…</div>（页面加载即播放，适合首屏标题、副文案与 CTA 分组）"
       ],
@@ -34,6 +35,7 @@
       ],
       "requiresScript": false,
       "rootAttr": "data-ts-m-stagger",
+      "trigger": "load",
       "requiredStructure": [
         "<div class=\"ts-m-stagger\" data-ts-m-stagger>",
         "每个子项 <div class=\"ts-m-stagger__item\">…</div>，最多 12 项自动获得递增延迟"
@@ -56,6 +58,7 @@
       ],
       "requiresScript": true,
       "rootAttr": "data-ts-m-rise",
+      "trigger": "scroll",
       "requiredStructure": [
         "<div class=\"ts-m-rise\" data-ts-m-rise>…</div>（进入视口才播放，可重复使用于每个区块）"
       ],
@@ -75,6 +78,7 @@
       ],
       "requiresScript": false,
       "rootAttr": "data-ts-m-ripple",
+      "trigger": "hover",
       "requiredStructure": [
         "<button class=\"ts-btn ts-btn--primary ts-m-ripple\" data-ts-m-ripple>…</button>（给任意可悬停按钮加上即可）"
       ],
@@ -94,6 +98,7 @@
       ],
       "requiresScript": false,
       "rootAttr": "data-ts-m-clip",
+      "trigger": "load",
       "requiredStructure": [
         "<div class=\"ts-m-clip\" data-ts-m-clip>…</div>（文字或单行提示，从左向右擦出）"
       ],
@@ -113,6 +118,7 @@
       ],
       "requiresScript": false,
       "rootAttr": "data-ts-m-float",
+      "trigger": "loop",
       "requiredStructure": [
         "<div class=\"ts-m-float\" data-ts-m-float>…</div>（装饰性图形或示意卡片）"
       ],
@@ -132,6 +138,7 @@
       ],
       "requiresScript": false,
       "rootAttr": "data-ts-m-pulse",
+      "trigger": "loop",
       "requiredStructure": [
         "<span class=\"ts-m-pulse\" data-ts-m-pulse aria-hidden=\"true\"></span>（放在状态文字旁的圆点）"
       ],
@@ -151,6 +158,7 @@
       ],
       "requiresScript": false,
       "rootAttr": "data-ts-m-shimmer",
+      "trigger": "loop",
       "requiredStructure": [
         "<div class=\"ts-m-shimmer\" data-ts-m-shimmer aria-hidden=\"true\"></div>（骨架占位块，通常配 aria-busy 容器）"
       ],
@@ -172,6 +180,7 @@
       ],
       "requiresScript": false,
       "rootAttr": "data-ts-m-disclose",
+      "trigger": "interaction",
       "requiredStructure": [
         "<details class=\"ts-m-disclose\" data-ts-m-disclose>",
         "<summary> 作为触发行，紧接 <div class=\"ts-m-disclose__body\"><div class=\"ts-m-disclose__inner\">…</div></div>"
@@ -193,6 +202,7 @@
       ],
       "requiresScript": false,
       "rootAttr": "data-ts-m-marquee",
+      "trigger": "loop",
       "requiredStructure": [
         "<div class=\"ts-m-marquee\" data-ts-m-marquee>",
         "<div class=\"ts-m-marquee__track\"> 内放两组完全相同的内容（第二组 aria-hidden），实现无缝循环"
@@ -202,6 +212,712 @@
       ],
       "api": "轨道从 0 平移到 -50% 后无限循环；内容复制两份保证接缝不可见。悬停暂停，键盘聚焦也要能暂停（专业读者需要停留阅读）。减少动效时停止动画并允许横向滚动。",
       "skeletonHtml": "<div class=\"ts-m-marquee\" data-ts-m-marquee style=\"--m-marquee-duration:30s\">\n  <div class=\"ts-m-marquee__track\">\n    <div class=\"ts-row\"><span class=\"ts-badge\">插件</span><span class=\"ts-badge\">技能</span><span class=\"ts-badge\">界面</span></div>\n    <div class=\"ts-row\" aria-hidden=\"true\"><span class=\"ts-badge\">插件</span><span class=\"ts-badge\">技能</span><span class=\"ts-badge\">界面</span></div>\n  </div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "fade-in",
+      "name": "淡入",
+      "category": "entrance",
+      "classes": [
+        "ts-m-fade-in"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-fade-in",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-fade-in\" data-ts-m-fade-in>…</div>（最克制的入场，适合图片、占位块与整块内容）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-delay:0.1s;--m-duration:0.6s\" 控制延迟与时长"
+      ],
+      "api": "加载时只做透明度 0→1 的过渡，不产生位移，适合不宜移动的整块内容或图片。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<figure class=\"ts-m-fade-in\" data-ts-m-fade-in style=\"--m-delay:0.1s\">\n  <div class=\"ts-card\">图片或内容</div>\n</figure>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "slide-up",
+      "name": "上滑入场",
+      "category": "entrance",
+      "classes": [
+        "ts-m-slide-up"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-slide-up",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-slide-up\" data-ts-m-slide-up>…</div>（从下方滑入并淡入）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-y:40px;--m-delay:0.1s\" 控制位移与延迟"
+      ],
+      "api": "从下方 --m-y（默认 32px）处滑入到原位，同时淡入；适合首屏标题组与卡片。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<section class=\"ts-m-slide-up\" data-ts-m-slide-up style=\"--m-y:32px\">\n  <h2>从下方进入</h2>\n</section>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "slide-left",
+      "name": "左滑入场",
+      "category": "entrance",
+      "classes": [
+        "ts-m-slide-left"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-slide-left",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-slide-left\" data-ts-m-slide-left>…</div>（从右侧向左滑入）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-x:40px\" 控制位移"
+      ],
+      "api": "从右侧 --m-x（默认 32px）处向左滑入到原位并淡入。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-slide-left\" data-ts-m-slide-left style=\"--m-x:32px\">\n  <p>从右侧进入的内容</p>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "slide-right",
+      "name": "右滑入场",
+      "category": "entrance",
+      "classes": [
+        "ts-m-slide-right"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-slide-right",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-slide-right\" data-ts-m-slide-right>…</div>（从左侧向右滑入）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-x:40px\" 控制位移"
+      ],
+      "api": "从左侧 --m-x（默认 32px）处向右滑入到原位并淡入。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-slide-right\" data-ts-m-slide-right style=\"--m-x:32px\">\n  <p>从左侧进入的内容</p>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "zoom-in",
+      "name": "放大入场",
+      "category": "entrance",
+      "classes": [
+        "ts-m-zoom-in"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-zoom-in",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-zoom-in\" data-ts-m-zoom-in>…</div>（从略小放大到原尺寸）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-scale:0.92\" 控制起始比例"
+      ],
+      "api": "从 --m-scale（默认 0.9）放大到 1 并淡入，适合弹窗内容与产品图。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-zoom-in\" data-ts-m-zoom-in style=\"--m-scale:0.9\">\n  <div class=\"ts-card\">放大的内容</div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "flip-in",
+      "name": "翻转入场",
+      "category": "entrance",
+      "classes": [
+        "ts-m-flip-in"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-flip-in",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-flip-in\" data-ts-m-flip-in>…</div>（绕 Y 轴翻转进入）"
+      ],
+      "requiredAttrs": [
+        "父容器需要 perspective（可在本元素 style 写 perspective:800px）"
+      ],
+      "api": "绕 Y 轴从 90deg 翻转到 0，同时淡入；用于强调单个卡片。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-flip-in\" data-ts-m-flip-in style=\"perspective:800px\">\n  <div class=\"ts-card\">翻转卡片</div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "rotate-in",
+      "name": "旋转入场",
+      "category": "entrance",
+      "classes": [
+        "ts-m-rotate-in"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-rotate-in",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-rotate-in\" data-ts-m-rotate-in>…</div>（轻微旋转并淡入）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-rotate:-6deg\" 控制起始角度"
+      ],
+      "api": "从 --m-rotate（默认 -4deg）旋转到 0 并淡入，克制但有动势。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-rotate-in\" data-ts-m-rotate-in style=\"--m-rotate:-4deg\">\n  <div class=\"ts-card\">旋转进入</div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "iris-in",
+      "name": "圆形展开",
+      "category": "entrance",
+      "classes": [
+        "ts-m-iris-in"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-iris-in",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-iris-in\" data-ts-m-iris-in>…</div>（用圆形裁切从中心展开）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-iris:75%\" 控制最终半径"
+      ],
+      "api": "用 clip-path: circle() 从中心向外展开并淡入，像镜头光圈打开。减少动效时直接完整显示。",
+      "skeletonHtml": "<div class=\"ts-m-iris-in\" data-ts-m-iris-in>\n  <div class=\"ts-card\">光圈展开</div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "wipe-down",
+      "name": "向下擦除",
+      "category": "entrance",
+      "classes": [
+        "ts-m-wipe-down"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-wipe-down",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-wipe-down\" data-ts-m-wipe-down>…</div>（从上向下擦出）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-delay:0.1s\" 控制开始时间"
+      ],
+      "api": "用 clip-path: inset(0 0 100% 0) 过渡到 inset(0)，从上向下擦出。减少动效时直接完整显示。",
+      "skeletonHtml": "<div class=\"ts-m-wipe-down\" data-ts-m-wipe-down>\n  <h2>向下擦出的标题</h2>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "skew-in",
+      "name": "斜切入场",
+      "category": "entrance",
+      "classes": [
+        "ts-m-skew-in"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-skew-in",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-skew-in\" data-ts-m-skew-in>…</div>（带斜切角度滑入）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-skew:-8deg\" 控制起始斜切"
+      ],
+      "api": "从斜切 --m-skew（默认 -6deg）与轻微位移回到正视位置，适合强调型标题。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-skew-in\" data-ts-m-skew-in style=\"--m-skew:-6deg\">\n  <h2>斜切入场</h2>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "shake",
+      "name": "错误抖动",
+      "category": "feedback",
+      "classes": [
+        "ts-m-shake"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-shake",
+      "trigger": "interaction",
+      "requiredStructure": [
+        "<div class=\"ts-m-shake\" data-ts-m-shake>…</div>（表单校验失败提示或错误徽标）"
+      ],
+      "requiredAttrs": [
+        "抖动只做视觉补充，错误原因必须同时有文字说明"
+      ],
+      "api": "元素在 0.4s 内左右抖动三次后停止；适合提交失败反馈。属交互触发，需要由页面脚本重新添加 class 才会再次播放。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-shake\" data-ts-m-shake role=\"alert\">请输入有效的邮箱地址</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "bounce-soft",
+      "name": "轻弹跳",
+      "category": "feedback",
+      "classes": [
+        "ts-m-bounce-soft"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-bounce-soft",
+      "trigger": "interaction",
+      "requiredStructure": [
+        "<div class=\"ts-m-bounce-soft\" data-ts-m-bounce-soft>…</div>（成功提示或新消息）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-bounce:10px\" 控制弹跳高度"
+      ],
+      "api": "先上跳 --m-bounce 再轻微回落，最后落定；用于新内容出现或操作成功。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-bounce-soft\" data-ts-m-bounce-soft>已保存</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "wiggle",
+      "name": "轻微摇摆",
+      "category": "feedback",
+      "classes": [
+        "ts-m-wiggle"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-wiggle",
+      "trigger": "interaction",
+      "requiredStructure": [
+        "<span class=\"ts-m-wiggle\" data-ts-m-wiggle aria-hidden=\"true\">…</span>（图标或小徽标）"
+      ],
+      "requiredAttrs": [
+        "只用于装饰性图标；不要作用在长文本上，避免阅读抖动"
+      ],
+      "api": "小角度左右摇摆两次后停止，适合强调图标或新功能提示。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<span class=\"ts-m-wiggle\" data-ts-m-wiggle aria-hidden=\"true\"><svg data-icon=\"bell\" class=\"ts-icon\"></svg></span>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "jelly",
+      "name": "果冻回弹",
+      "category": "feedback",
+      "classes": [
+        "ts-m-jelly"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-jelly",
+      "trigger": "interaction",
+      "requiredStructure": [
+        "<div class=\"ts-m-jelly\" data-ts-m-jelly>…</div>（按钮或卡片被点击后）"
+      ],
+      "requiredAttrs": [
+        "不要给整页容器套用；果冻形变会改变文字几何，只适合小面积元素"
+      ],
+      "api": "以轻微非等比缩放与斜切模拟果冻回弹，0.5s 后落定。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<button class=\"ts-btn ts-btn--primary ts-m-jelly\" data-ts-m-jelly type=\"button\">点我</button>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "pop",
+      "name": "弹出强调",
+      "category": "feedback",
+      "classes": [
+        "ts-m-pop"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-pop",
+      "trigger": "interaction",
+      "requiredStructure": [
+        "<span class=\"ts-m-pop\" data-ts-m-pop>…</span>（计数气泡或新徽标）"
+      ],
+      "requiredAttrs": [
+        "弹出结束后保持原尺寸；不要与 loop 类重复叠加"
+      ],
+      "api": "从 0.7 倍快速放大到 1.08 再回到 1，带一点过冲，适合计数变化与新徽标。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<span class=\"ts-badge ts-m-pop\" data-ts-m-pop>3 条新消息</span>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "flash",
+      "name": "高亮闪烁",
+      "category": "feedback",
+      "classes": [
+        "ts-m-flash"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-flash",
+      "trigger": "interaction",
+      "requiredStructure": [
+        "<div class=\"ts-m-flash\" data-ts-m-flash>…</div>（刚更新的列表行或区块）"
+      ],
+      "requiredAttrs": [
+        "闪烁最多两次；不要用于持续状态。状态变化同时要有文字或图标说明"
+      ],
+      "api": "背景在 0.6s 内高亮两次后恢复，提示「刚刚更新」。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-flash\" data-ts-m-flash>刚刚更新的内容</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "ripple-loop",
+      "name": "循环扩散环",
+      "category": "feedback",
+      "classes": [
+        "ts-m-ripple-loop"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-ripple-loop",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<span class=\"ts-m-ripple-loop\" data-ts-m-ripple-loop aria-hidden=\"true\"></span>（放在头像或状态点外圈）"
+      ],
+      "requiredAttrs": [
+        "核心信息必须在环之外有文字或图标表达，环只是视觉强调"
+      ],
+      "api": "圆形描边从内向外扩散并淡出，1.8s 无限循环，表示「正在广播 / 进行中」。减少动效时只保留静态圆环。",
+      "skeletonHtml": "<span class=\"ts-m-ripple-loop\" data-ts-m-ripple-loop aria-hidden=\"true\"></span>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "border-shimmer",
+      "name": "描边扫光",
+      "category": "feedback",
+      "classes": [
+        "ts-m-border-shimmer"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-border-shimmer",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-border-shimmer\" data-ts-m-border-shimmer>…</div>（推荐用于卡片、输入框与 CTA 容器）"
+      ],
+      "requiredAttrs": [
+        "元素需要有可见边框或圆角；扫光沿边框内侧绘制，不改变尺寸"
+      ],
+      "api": "用 conic-gradient 加遮罩在边框内侧旋转扫光，2.4s 无限循环，表达「可交互 / 高优先级」。减少动效时保留静态渐变描边。",
+      "skeletonHtml": "<div class=\"ts-card ts-m-border-shimmer\" data-ts-m-border-shimmer>\n  <strong>正在生成</strong>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "float-x",
+      "name": "横向漂浮",
+      "category": "ambient",
+      "classes": [
+        "ts-m-float-x"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-float-x",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-float-x\" data-ts-m-float-x>…</div>（装饰性图形或标签）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-float-x:10px;--m-float-duration:7s\" 控制幅度与周期"
+      ],
+      "api": "沿 X 轴做 0 → -10px → 0 的无限往返漂浮，适合背景装饰与松散排布的标签。减少动效时停止动画。",
+      "skeletonHtml": "<div class=\"ts-m-float-x\" data-ts-m-float-x aria-hidden=\"true\">\n  <span class=\"ts-badge\">装饰</span>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "sway",
+      "name": "钟摆摇摆",
+      "category": "ambient",
+      "classes": [
+        "ts-m-sway"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-sway",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-sway\" data-ts-m-sway>…</div>（悬挂式装饰、植物或指示牌）"
+      ],
+      "requiredAttrs": [
+        "默认以底部中心为轴；如需顶部悬挂，写 transform-origin: top center"
+      ],
+      "api": "以元素底部为轴做 ±1.6deg 的慢速摇摆，6s 循环。纯装饰，不承载阅读内容。减少动效时停止动画。",
+      "skeletonHtml": "<div class=\"ts-m-sway\" data-ts-m-sway aria-hidden=\"true\" style=\"transform-origin:top center\">\n  <span class=\"ts-badge\">NEW</span>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "breathe",
+      "name": "呼吸缩放",
+      "category": "ambient",
+      "classes": [
+        "ts-m-breathe"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-breathe",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-breathe\" data-ts-m-breathe>…</div>（头像、图标底座或装饰圆）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-breathe:1.04\" 控制最大缩放"
+      ],
+      "api": "在 1 与 --m-breathe（默认 1.03）之间做 4s 的呼吸缩放，同时轻微改变透明度。减少动效时停止动画。",
+      "skeletonHtml": "<div class=\"ts-m-breathe\" data-ts-m-breathe aria-hidden=\"true\">\n  <div class=\"ts-card\">呼吸</div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "spin-slow",
+      "name": "慢速旋转",
+      "category": "ambient",
+      "classes": [
+        "ts-m-spin-slow"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-spin-slow",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-spin-slow\" data-ts-m-spin-slow>…</div>（环形装饰、齿轮或加载徽标）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-spin-duration:12s\" 控制周期；不要用于含文字的容器"
+      ],
+      "api": "360deg 匀速旋转，12s 一圈。适合环形装饰与齿轮；减少动效时停止动画。",
+      "skeletonHtml": "<div class=\"ts-m-spin-slow\" data-ts-m-spin-slow aria-hidden=\"true\" style=\"--m-spin-duration:12s\">\n  <svg data-icon=\"refresh\" class=\"ts-icon\"></svg>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "gradient-shift",
+      "name": "渐变流动",
+      "category": "ambient",
+      "classes": [
+        "ts-m-gradient-shift"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-gradient-shift",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-gradient-shift\" data-ts-m-gradient-shift>…</div>（大面积背景或装饰带）"
+      ],
+      "requiredAttrs": [
+        "渐变使用语义色；如需不同色彩，覆盖 --m-grad-a / --m-grad-b 为 --ts-color-* 变量"
+      ],
+      "api": "背景渐变在 200% 宽度内缓慢平移，10s 循环，形成流动感。减少动效时停止动画并保持静态渐变。",
+      "skeletonHtml": "<div class=\"ts-m-gradient-shift\" data-ts-m-gradient-shift aria-hidden=\"true\" style=\"height:120px\"></div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "blob-morph",
+      "name": "有机形变",
+      "category": "ambient",
+      "classes": [
+        "ts-m-blob-morph"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-blob-morph",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-blob-morph\" data-ts-m-blob-morph aria-hidden=\"true\"></div>（色块或装饰底）"
+      ],
+      "requiredAttrs": [
+        "元素需要显式宽高；内部不要放需要精确对齐的内容"
+      ],
+      "api": "圆角比例在两组有机形状之间缓慢变化（8s），模拟液态色块。纯装饰；减少动效时停止动画。",
+      "skeletonHtml": "<div class=\"ts-m-blob-morph\" data-ts-m-blob-morph aria-hidden=\"true\" style=\"width:160px;height:160px\"></div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "glow-pulse",
+      "name": "光晕呼吸",
+      "category": "ambient",
+      "classes": [
+        "ts-m-glow-pulse"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-glow-pulse",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-glow-pulse\" data-ts-m-glow-pulse>…</div>（主按钮或重点卡片）"
+      ],
+      "requiredAttrs": [
+        "光晕使用语义色；不要同时使用多个发光容器，避免视觉噪音"
+      ],
+      "api": "外发光从 0 扩散到 12px 再收回，2.6s 循环，提示当前重点。减少动效时保留静态阴影。",
+      "skeletonHtml": "<button class=\"ts-btn ts-btn--primary ts-m-glow-pulse\" data-ts-m-glow-pulse type=\"button\">开始体验</button>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "wave-bars",
+      "name": "声波柱",
+      "category": "ambient",
+      "classes": [
+        "ts-m-wave-bars",
+        "ts-m-wave__bar"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-wave-bars",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-wave-bars\" data-ts-m-wave-bars aria-hidden=\"true\">",
+        "若干 <span class=\"ts-m-wave__bar\">，条形自身高度由样式决定，动画只改缩放"
+      ],
+      "requiredAttrs": [
+        "波形必须有文字状态（如「正在播放」）；条数建议 5–7 根"
+      ],
+      "api": "各柱依次做高度方向的缩放循环，形成声波起伏；每根柱子按 nth-child 获得不同延迟。减少动效时停止动画。",
+      "skeletonHtml": "<div class=\"ts-m-wave-bars\" data-ts-m-wave-bars aria-hidden=\"true\">\n  <span class=\"ts-m-wave__bar\"></span>\n  <span class=\"ts-m-wave__bar\"></span>\n  <span class=\"ts-m-wave__bar\"></span>\n  <span class=\"ts-m-wave__bar\"></span>\n  <span class=\"ts-m-wave__bar\"></span>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "marquee-y",
+      "name": "无限纵向滚动",
+      "category": "ambient",
+      "classes": [
+        "ts-m-marquee-y",
+        "ts-m-marquee-y__track"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-marquee-y",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<div class=\"ts-m-marquee-y\" data-ts-m-marquee-y>",
+        "<div class=\"ts-m-marquee-y__track\"> 内放两组完全相同的内容（第二组 aria-hidden）"
+      ],
+      "requiredAttrs": [
+        "容器必须有固定高度；可选 style=\"--m-marquee-duration:24s\" 控制周期"
+      ],
+      "api": "轨道从 0 上移到 -50% 后无缝循环，适合纵向榜单与滚动公告。悬停暂停。减少动效时停止动画并允许纵向滚动。",
+      "skeletonHtml": "<div class=\"ts-m-marquee-y\" data-ts-m-marquee-y style=\"height:160px\">\n  <div class=\"ts-m-marquee-y__track\">\n    <div class=\"ts-row\">第一行</div>\n    <div class=\"ts-row\">第二行</div>\n    <div class=\"ts-row\" aria-hidden=\"true\">第一行</div>\n    <div class=\"ts-row\" aria-hidden=\"true\">第二行</div>\n  </div>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "view-fade",
+      "name": "滚入淡现",
+      "category": "scroll",
+      "classes": [
+        "ts-m-view-fade"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-view-fade",
+      "trigger": "scroll",
+      "requiredStructure": [
+        "<div class=\"ts-m-view-fade\" data-ts-m-view-fade>…</div>（进入视口时淡入，纯 CSS 滚动时间线）"
+      ],
+      "requiredAttrs": [
+        "不支持 animation-timeline 的浏览器保持内容完全可见；无需脚本"
+      ],
+      "api": "用 CSS 滚动驱动动画（animation-timeline: view()）在进入视口时淡入。不支持时元素保持终态可见，不会隐形。减少动效时立即呈现终态。",
+      "skeletonHtml": "<section class=\"ts-m-view-fade\" data-ts-m-view-fade>\n  <h2>滚动淡现</h2>\n</section>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "view-slide",
+      "name": "滚入上滑",
+      "category": "scroll",
+      "classes": [
+        "ts-m-view-slide"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-view-slide",
+      "trigger": "scroll",
+      "requiredStructure": [
+        "<div class=\"ts-m-view-slide\" data-ts-m-view-slide>…</div>（进入视口时上滑并淡入）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-y:40px\" 控制位移；不支持滚动时间线时内容保持可见"
+      ],
+      "api": "滚动驱动动画：进入视口时从下方 --m-y 滑入并淡入。不支持时保持终态可见；减少动效时立即呈现终态。",
+      "skeletonHtml": "<section class=\"ts-m-view-slide\" data-ts-m-view-slide>\n  <p>滚动上滑</p>\n</section>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "view-scale",
+      "name": "滚入缩放",
+      "category": "scroll",
+      "classes": [
+        "ts-m-view-scale"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-view-scale",
+      "trigger": "scroll",
+      "requiredStructure": [
+        "<div class=\"ts-m-view-scale\" data-ts-m-view-scale>…</div>（进入视口时从略小放大）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-scale:0.94\" 控制起始比例；不支持滚动时间线时内容保持可见"
+      ],
+      "api": "滚动驱动动画：进入视口时从 --m-scale 放大到 1 并淡入。不支持时保持终态可见；减少动效时立即呈现终态。",
+      "skeletonHtml": "<figure class=\"ts-m-view-scale\" data-ts-m-view-scale>\n  <div class=\"ts-card\">滚动缩放</div>\n</figure>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "view-blur",
+      "name": "滚入去模糊",
+      "category": "scroll",
+      "classes": [
+        "ts-m-view-blur"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-view-blur",
+      "trigger": "scroll",
+      "requiredStructure": [
+        "<div class=\"ts-m-view-blur\" data-ts-m-view-blur>…</div>（进入视口时从模糊变清晰）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-blur:8px\" 控制起始模糊；不支持滚动时间线时内容保持清晰"
+      ],
+      "api": "滚动驱动动画：进入视口时从 blur(--m-blur) 变为清晰并淡入。不支持时保持终态可见；减少动效时立即呈现终态。",
+      "skeletonHtml": "<section class=\"ts-m-view-blur\" data-ts-m-view-blur>\n  <h2>滚动去模糊</h2>\n</section>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "tracking-in",
+      "name": "字距收紧",
+      "category": "text",
+      "classes": [
+        "ts-m-tracking-in"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-tracking-in",
+      "trigger": "load",
+      "requiredStructure": [
+        "<h1 class=\"ts-m-tracking-in\" data-ts-m-tracking-in>…</h1>（短标题或品牌字）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-tracking:0.3em\" 控制起始字距；只用于短文本"
+      ],
+      "api": "字距从 --m-tracking（默认 0.25em）收紧到正常并淡入，形成「对焦」效果。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<h1 class=\"ts-m-tracking-in\" data-ts-m-tracking-in style=\"--m-tracking:0.25em\">天枢</h1>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "word-mask",
+      "name": "逐词遮罩上浮",
+      "category": "text",
+      "classes": [
+        "ts-m-word-mask",
+        "ts-m-word-mask__word"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-word-mask",
+      "trigger": "load",
+      "requiredStructure": [
+        "<div class=\"ts-m-word-mask\" data-ts-m-word-mask>",
+        "每个词包一层 <span class=\"ts-m-word-mask__word\"><span>词</span></span>，共 1–8 个"
+      ],
+      "requiredAttrs": [
+        "外层词容器需要 overflow:hidden 才能形成遮罩；不要拆开中文语义"
+      ],
+      "api": "每个词从遮罩下方向上浮出，按 nth-child 递增延迟，像字幕逐词出现。减少动效时缩短到 0.01ms。",
+      "skeletonHtml": "<div class=\"ts-m-word-mask\" data-ts-m-word-mask>\n  <span class=\"ts-m-word-mask__word\"><span>逐词</span></span>\n  <span class=\"ts-m-word-mask__word\"><span>浮现</span></span>\n</div>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "underline-draw",
+      "name": "下划线描画",
+      "category": "text",
+      "classes": [
+        "ts-m-underline-draw"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-underline-draw",
+      "trigger": "load",
+      "requiredStructure": [
+        "<span class=\"ts-m-underline-draw\" data-ts-m-underline-draw>…</span>（单个短语或导航项）"
+      ],
+      "requiredAttrs": [
+        "可选 style=\"--m-delay:0.4s\" 控制开始时间；元素需为 inline 或 inline-block"
+      ],
+      "api": "下划线用背景渐变从左向右画满，0.9s 后停住。减少动效时直接显示完整下划线。",
+      "skeletonHtml": "<p>重点：<span class=\"ts-m-underline-draw\" data-ts-m-underline-draw style=\"--m-delay:0.3s\">更快的交付</span></p>",
+      "reducedMotion": "shorten"
+    },
+    {
+      "id": "gradient-text-flow",
+      "name": "渐变文字流动",
+      "category": "text",
+      "classes": [
+        "ts-m-gradient-text-flow"
+      ],
+      "requiresScript": false,
+      "rootAttr": "data-ts-m-gradient-text-flow",
+      "trigger": "loop",
+      "requiredStructure": [
+        "<span class=\"ts-m-gradient-text-flow\" data-ts-m-gradient-text-flow>…</span>（大标题或品牌字）"
+      ],
+      "requiredAttrs": [
+        "渐变使用语义色；不要用于正文长段落，避免阅读疲劳"
+      ],
+      "api": "文字剪影内渐变横向流动（6s 循环），产生金属/流光质感。减少动效时保留静态渐变文字。",
+      "skeletonHtml": "<h1 class=\"ts-m-gradient-text-flow\" data-ts-m-gradient-text-flow>流光标题</h1>",
       "reducedMotion": "shorten"
     }
   ]

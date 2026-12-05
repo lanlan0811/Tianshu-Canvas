@@ -22,9 +22,16 @@ design-systems/
 │  ├─ interactions.css        交互样式（只使用 --ts-* 变量，全部风格共享）
 │  └─ interactions.js         单一共享运行时（原生 JS，存在性守卫）
 ├─ motions/                   独立动效库（与交互库互不引用）
-│  ├─ motions.json            动效契约（10 个动效模式）
+│  ├─ motions.json            动效契约（45 个动效模式，含可选 trigger 触发方式）
 │  ├─ motions.css             动效样式（ts-m- 前缀，只用 --ts-* 变量）
 │  └─ motions.js              轻量运行时（仅 rise-in 滚动入场与暂停需要脚本）
+├─ art-styles/                独立装饰风格库（与 token 风格正交，页面级 + 项目级）
+│  ├─ index.json              装饰风格清单（5 套：id / rootAttr / 类 / 色板）
+│  ├─ pixel.css               像素风（硬边网格、阶梯阴影、扫描线）
+│  ├─ constructivist.css      构成主义（粗分割线、斜切色块、几何构件）
+│  ├─ contour.css             等高线（地形纹理、色阶、细密描边）
+│  ├─ industrial.css          工业（警示斜纹、铆钉、等宽铭牌）
+│  └─ abstract.css            抽象艺术（自由色块、超大圆弧、叠色）
 ├─ templates/
 │  ├─ dashboard.html          数据看板骨架（body 片段）
 │  └─ landing.html            落地页骨架（body 片段）
@@ -49,15 +56,40 @@ design-systems/
 
 ## motions（动效库，独立于交互库）
 
-- 10 个模式：enter-blur（模糊上浮入场）/ stagger（子项错峰）/ rise-in（滚动入场）/
-  press-ripple（按钮径向扩散）/ clip-reveal（擦除显现）/ float-loop（循环漂浮）/
-  pulse-dot（呼吸状态点）/ shimmer（骨架微光）/ disclose（高度展开）/ marquee（无限横向滚动）。
+- 45 个模式，分五类：
+  - entrance（10）：enter-blur（模糊上浮）/ stagger（子项错峰）/ clip-reveal（擦除显现）/
+    fade-in / slide-up / slide-left / slide-right / zoom-in / flip-in / rotate-in / iris-in / wipe-down / skew-in；
+  - feedback（10）：press-ripple（径向扩散）/ pulse-dot（呼吸状态点）/ shimmer（骨架微光）/
+    disclose（高度展开）/ shake / bounce-soft / wiggle / jelly / pop / flash / ripple-loop / border-shimmer；
+  - ambient（10）：float-loop（循环漂浮）/ marquee（横向滚动）/ float-x / sway / breathe / spin-slow /
+    gradient-shift / blob-morph / glow-pulse / wave-bars / marquee-y；
+  - scroll（5，纯 CSS）：rise-in（脚本滚动入场）+ view-fade / view-slide / view-scale / view-blur
+    （`animation-timeline: view()`，不支持时保持终态可见）；
+  - text（4）：tracking-in / word-mask / underline-draw / gradient-text-flow。
+- 每条可选 `trigger`（load / hover / scroll / loop / interaction），构建期校验枚举值；
+  `action=motion` 会显示触发方式，并注明抓帧审计只适用于交互触发。
 - **职责边界**：动效只管「怎么动」，交互只管「怎么响应操作」。动效根属性固定
   `data-ts-m-*`、类名固定 `ts-m-`，校验器拒绝动效条目里出现交互根属性或 `ts-i-` 类。
 - 声明式：页面用 `data-ts-m-*` 根标记 + `ts-m-*` 类；写入时按需注入 `motions.css`，
   只有用到需要脚本的动效（rise-in / 暂停）时才注入 `motions.js`。
 - 取用：`canvas_style（action=motion, motion_id=<id>）`；清单随 `action=get` 一起返回。
-- 减少动效：`motions.css` 统一缩短到 0.01ms（rise-in 直接呈现终态），不删除动画事件。
+- 减少动效：`motions.css` 统一缩短到 0.01ms（rise-in 直接呈现终态），不删除动画事件；
+  页面级暂停 `ts-m-paused` 覆盖全部循环类。
+
+## art-styles（装饰风格库，独立于 token 风格）
+
+- 5 套：pixel（像素风）/ constructivist（构成主义）/ contour（等高线）/ industrial（工业）/ abstract（抽象艺术）。
+- **与 token 风格正交**：装饰风格只做纹理、构图与构件，颜色全部取自已锁定 token 风格的 `--ts-*` 变量，
+  所以**必须先锁定 token 风格**；未锁定时不注入（避免变量悬空）。
+- 标记：页面级 `data-ts-as-<id>`（任意元素，每页最多一种）；项目级 `<html data-ts-as-project="<id>">`（工具写入）。
+  类统一 `ts-as-<id>-*`，全部在 `index.json` 登记。
+- **作用域硬约束**：每个选择器都必须以 `:where([data-ts-as-<id>], [data-ts-as-project="<id>"])` 开头，
+  构建期逐条校验，防止装饰泄漏到其它页面/项目。
+- 全静态（无动画）、无裸 hex、无外链、无 `url()`、无脚本；局部尺寸变量统一 `--as-*` 前缀。
+- 取用：`canvas_style（action=art）` 列清单，`action=art, art_style_id=<id>, set_current=true` 项目级锁定，
+  `art_style_id=free, set_current=true` 解除；注入块 `id="tianshu-art"` 独立于 ds 块，导出时保留。
+- 隔离：`ts-as-*` 计入合法类（lint / 契约 / 漂移）；lint 新增 `art` 规则（非法类、缺注入、双标记）；
+  `data-ts-as-*` 不会被误判为「缺交互运行时」；等高线/警示纹等装饰 CSS 被掩码，不会误报为作者页面样式。
 
 ## tokens.json 约定
 
@@ -79,6 +111,8 @@ design-systems/
 组件类与 CSS 不一致、模板引用未知类/图标/token、模板含外链或脚本、跨风格 key 集合不一致。
 交互库另有校验：条目必须 26 个且 id 唯一；动效库条目 class 必须 `ts-m-` 前缀、根属性必须 `data-ts-m-*`、不得引用交互类、类名 `ts-` 前缀且在 CSS 中定义、复用类必须存在于组件契约、
 骨架只用已声明类、`interactions.css` 变量必须已定义、`interactions.js` 禁 `fetch`/XHR/本地存储/cookie/外链/`</script`。
+装饰风格库由 `scripts/design/art-validate.mjs` 校验：id kebab 且唯一、rootAttr 与 id 一致、类 `ts-as-<id>-`
+前缀且与 CSS 一一对应、每条选择器都带作用域、只用已定义 `--ts-*` 与 `--as-*`、无裸 hex/外链/`url()`/脚本/动画。
 
 ## 原创原型与视觉方向
 

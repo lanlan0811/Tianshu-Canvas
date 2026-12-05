@@ -66,6 +66,14 @@ triggers:
   **不要**把检查清单原样念给用户，除非用户问。
 - 换风格用 `canvas_style set`：所有页面会被重写、画布自动刷新；告知用户即可。
   v1 只有项目级风格，不要给单页单独设风格。
+- **装饰风格（独立于 token 风格）**：`canvas_style`（action=art）查看 5 套装饰风格
+  （pixel / constructivist / contour / industrial / abstract），用
+  `action=art, art_style_id=<id>, set_current=true` 项目级锁定，`art_style_id=free, set_current=true` 解除。
+  它只做纹理/构图/构件，颜色全部来自 `--ts-*`，**必须先锁定 token 风格**；页面级强调在任意元素加
+  `data-ts-as-<id>`（每页最多一种）。装饰类 `ts-as-*` 只能在 action=art 返回的清单里取，不要自造。
+- **动效库（独立于交互库）**：`canvas_style`（action=motion, motion_id=<id>）取骨架（45 种，含
+  entrance / feedback / ambient / scroll / text 五类）；用 `data-ts-m-*` + `ts-m-*` 声明，按需注入。
+  动效只管「怎么动」，交互只管「怎么响应操作」，两者不要混用；不要自己写动效 JS。
 
 ### 自由发挥的审美底线
 
@@ -432,7 +440,7 @@ slug 歧义会**直接报错**，改用真实 id 或 `data-nav`。`edges`（画�
 | `canvas_upsert_page` | 新增页面，或更新已有页面（HTML / 标题 / 位置 / 尺寸）；`inline_assets` 可内联被拦资源 | 已 `canvas_open` 且已生成原型后；重命名、移动也用它 |
 | `canvas_get_state` | 读取页面列表、连线、用户当前选中项、画布 URL | 需要查看/确认，或用户选中元素后据此修改 |
 | `canvas_arrange` | 删除 / 复制页面、连线 / 取消连线（`action` 选择） | 编排画布、表达页面流程时 |
-| `canvas_style` | 列出 / 查看 / 锁定 / 切换设计风格，取模板或交互骨架 HTML，或 `action=codegen` 导出生产代码 | 用户没指定风格时先 list 再问；写页面前 get；需要骨架时 template / interaction；导出代码时**先问目标（多端再问技术栈）**再 codegen |
+| `canvas_style` | 列出 / 查看 / 锁定 / 切换设计风格，取模板或交互骨架 HTML，取装饰风格（`action=art`）与动效骨架（`action=motion`），或 `action=codegen` 导出生产代码 | 用户没指定风格时先 list 再问；写页面前 get；需要骨架时 template / interaction / motion / art；导出代码时**先问目标（多端再问技术栈）**再 codegen |
 | `canvas_check_style` | 只读检查页面是否符合当前风格 + 工艺规则（`action`: check / list_rules） | 每次写完页面后；用户问「为什么风格不统一」时；想列规则时用 `list_rules` |
 | `canvas_design_system` | 创建 / 查看 / 删除自定义设计系统；`extract` 反抽取；`import` 从仓库主题导入；`export` 品牌包 + DESIGN.md；`import_pack` 品牌包 | 用户要做「专属设计系统」时：问清配置后 create；要「照这个站点的风格」时 extract（先 dry_run）；要接入现有项目主题时 import；要交接/迁移时 export / import_pack |
 | `canvas_audit` | 设计 CI 与交付闸门：契约、可访问性、渲染工艺、状态、UX 三段评审、动效、视觉回归、漂移、渲染级反 slop、交付硬门禁（`action`: contract / a11y / quality / states / ux / motion / visual / baseline / drift / review / slop / gate） | 交付前跑**一次 `action=gate`**（它内部覆盖上述确定性检查）；要逐项定位问题时用对应 action；`gate` 是唯一会因页面质量 `isError` 的 action |

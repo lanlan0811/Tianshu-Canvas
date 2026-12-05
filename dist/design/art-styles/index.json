@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "notice": "以下为独立整理的装饰风格（art styles），与任何品牌或权利方无隶属或背书关系。装饰风格只做纹理、构图与构件装饰，不改变 token 外观（颜色/字体/圆角/阴影仍由已锁定的 token 风格决定）。",
+  "artStyles": [
+    {
+      "id": "pixel",
+      "name": "像素风",
+      "tagline": "硬边像素网格、阶梯阴影、CRT 扫描线",
+      "description": "用硬边网格、零模糊的阶梯阴影、像素角标与扫描线把界面压到低分辨率的质感：适合复古游戏、工具面板与强调「数字化」的产品页。",
+      "rootAttr": "data-ts-as-pixel",
+      "classes": [
+        "ts-as-pixel-grid",
+        "ts-as-pixel-scanlines",
+        "ts-as-pixel-frame",
+        "ts-as-pixel-corner",
+        "ts-as-pixel-badge"
+      ],
+      "swatches": [
+        "#ffffff",
+        "#e6e9df",
+        "#0f766e",
+        "#1f2a26"
+      ]
+    },
+    {
+      "id": "constructivist",
+      "name": "构成主义",
+      "tagline": "粗黑分割线、斜切色块、大字重几何",
+      "description": "以粗黑分割线、斜切色块、超大标题与圆/三角构件构成版面：适合宣言式落地页、活动页与需要强视觉冲击的品牌页。",
+      "rootAttr": "data-ts-as-constructivist",
+      "classes": [
+        "ts-as-constructivist-rule",
+        "ts-as-constructivist-slash",
+        "ts-as-constructivist-title",
+        "ts-as-constructivist-circle",
+        "ts-as-constructivist-triangle",
+        "ts-as-constructivist-block",
+        "ts-as-constructivist-stripes"
+      ],
+      "swatches": [
+        "#fafbf7",
+        "#0f766e",
+        "#1f2a26",
+        "#a52f24"
+      ]
+    },
+    {
+      "id": "contour",
+      "name": "等高线",
+      "tagline": "地形纹理、分层色阶、细密描边",
+      "description": "用重复渐变叠出等高线与地形色阶，配细密双线描边与环形标记：适合地图、数据与自然主题，也适合需要「精密感」的专业工具。",
+      "rootAttr": "data-ts-as-contour",
+      "classes": [
+        "ts-as-contour-lines",
+        "ts-as-contour-terrace",
+        "ts-as-contour-card",
+        "ts-as-contour-ring",
+        "ts-as-contour-scale"
+      ],
+      "swatches": [
+        "#fafbf7",
+        "#dcece7",
+        "#7cb3a7",
+        "#3f3d34"
+      ]
+    },
+    {
+      "id": "industrial",
+      "name": "工业",
+      "tagline": "警示斜纹、铆钉底板、等宽铭牌",
+      "description": "警示斜纹、铆钉与网格底板、等宽标注与硬边框标签：适合设备面板、工程工具与强调可靠性的企业产品页。",
+      "rootAttr": "data-ts-as-industrial",
+      "classes": [
+        "ts-as-industrial-hazard",
+        "ts-as-industrial-rivets",
+        "ts-as-industrial-mesh",
+        "ts-as-industrial-label",
+        "ts-as-industrial-tag",
+        "ts-as-industrial-panel"
+      ],
+      "swatches": [
+        "#f0f2ea",
+        "#f7efd9",
+        "#8a6410",
+        "#3f3d34"
+      ]
+    },
+    {
+      "id": "abstract",
+      "name": "抽象艺术",
+      "tagline": "自由色块、超大圆弧、叠色混合",
+      "description": "不对称色块、超大圆与开口弧、multiply 叠色与自由构图：适合创意工作室、展览与需要情绪表达的品牌页。",
+      "rootAttr": "data-ts-as-abstract",
+      "classes": [
+        "ts-as-abstract-blob",
+        "ts-as-abstract-circle",
+        "ts-as-abstract-arc",
+        "ts-as-abstract-overlay",
+        "ts-as-abstract-canvas",
+        "ts-as-abstract-ribbon"
+      ],
+      "swatches": [
+        "#fafbf7",
+        "#dcece7",
+        "#7cb3a7",
+        "#8a6410"
+      ]
+    }
+  ]
+}

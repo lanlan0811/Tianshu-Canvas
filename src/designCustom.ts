@@ -207,6 +207,8 @@ export function compileCustomStyle(cwd: string, id: string, builtinDir: string, 
     componentClasses: contract.componentClasses,
     interactionClasses: contract.interactionClasses,
     interactionIds: contract.interactionIds,
+    motionClasses: contract.motionClasses,
+    motionIds: contract.motionIds,
   })
 
   const templates = shared.templates
@@ -224,9 +226,16 @@ export function compileCustomStyle(cwd: string, id: string, builtinDir: string, 
       components: contract.componentCount,
       templates: Object.keys(templates).length,
       interactions: Object.keys(shared.interactions.catalog).length,
+      motions: Object.keys(shared.motions.catalog).length,
     },
     templates: Object.entries(templates).map(([tid, t]) => ({ id: tid, name: t.name, device: t.device })),
     interactions: Object.values(shared.interactions.catalog).map((it) => ({
+      id: it.id,
+      name: it.name,
+      category: it.category,
+      requiresScript: it.requiresScript,
+    })),
+    motions: Object.values(shared.motions.catalog).map((it) => ({
       id: it.id,
       name: it.name,
       category: it.category,
@@ -257,6 +266,9 @@ interface SharedContract {
   /** 交互库独有类与交互 id（自定义风格复用，不扩展）。 */
   interactionClasses: string[]
   interactionIds: string[]
+  /** 动效库独有类与动效 id（与交互库分开，天然可复用）。 */
+  motionClasses: string[]
+  motionIds: string[]
   /** 组件数量（= 内置 catalog 的 counts.components，与类名数量不同）。 */
   componentCount: number
 }
@@ -284,6 +296,8 @@ function sharedContract(builtinDir: string): SharedContract {
     iconNames: Object.keys(icons.icons),
     interactionClasses: manifest.interactionClasses ?? [],
     interactionIds: manifest.interactionIds ?? [],
+    motionClasses: manifest.motionClasses ?? [],
+    motionIds: manifest.motionIds ?? [],
     componentCount: index.styles[0]?.counts?.components ?? 0,
   }
   sharedContractCache.set(builtinDir, value)
@@ -378,6 +392,8 @@ export function createCustomStyle(
           componentClasses: contract.componentClasses,
           interactionClasses: contract.interactionClasses,
           interactionIds: contract.interactionIds,
+          motionClasses: contract.motionClasses,
+          motionIds: contract.motionIds,
         })
       : null
   if (manifest) {

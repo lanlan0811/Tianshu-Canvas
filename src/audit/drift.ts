@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { readTextInWorkspace, writeFileInWorkspace } from '../paths.js'
 import { InvalidInputError } from '../ids.js'
 import type { DesignManifest } from '../design.js'
+import { artClassList } from '../artStyles.js'
 import { loadComponentContract } from '../design/components.js'
 import { STATE_MARKERS, selectorTexts } from '../../scripts/design/design-validate.mjs'
 import { collectUsage } from './contract.js'
@@ -150,7 +151,7 @@ export function buildSnapshot(input: {
     schemaVersion: 2,
     styleId: input.styleId,
     vars: [...(input.manifest?.vars ?? [...vars])].sort(),
-    declaredClasses: [...(input.manifest?.componentClasses ?? [...classes])].sort(),
+    declaredClasses: [...(input.manifest?.componentClasses ?? [...classes]), ...artClassList()].sort(),
     usedVars: [...usedVars].sort(),
     classes: [...classes].sort(),
     icons: [...icons].sort(),
