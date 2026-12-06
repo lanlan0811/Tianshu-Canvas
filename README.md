@@ -17,7 +17,7 @@
 
 > 画布内核为 [React Flow](https://github.com/xyflow/xyflow)（`@xyflow/react`，MIT）。
 
-> **Tianshu-Canvas 官网**：<https://tianshu-canvas.lanaiw.top>
+> **Tianshu-Canvas 官网**：<https://lanlan0811.github.io/Tianshu-Canvas/>
 
 ## 安装
 
