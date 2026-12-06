@@ -13,6 +13,7 @@ permissions:
   pages: write
   id-token: write
 
+# 同一时间只允许一次发布；新的推送取消排队中的旧任务。
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -22,13 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      # GitHub Pages 必须先由仓库管理员在 Settings → Pages 开启（Source = GitHub Actions）。
-      # GITHUB_TOKEN 没有开通 Pages 的权限，因此这里只检测并给出可执行的提示，
-      # 未开启时跳过发布，避免每次推送都失败。
+      # GitHub 不允许 GITHUB_TOKEN 首次创建 Pages 站点（会返回 Resource not accessible by integration），
+      # 首次必须在 Settings → Pages 把 Source 选为 GitHub Actions。这里先检测：
+      # 未开启时给出可执行提示并跳过发布，避免每次推送都失败；开启后走与 dsh-lan-canvas 相同的发布链路。
       - name: Check Pages availability
         id: pages
         env:
@@ -48,7 +50,11 @@ jobs:
       - name: Configure Pages
         if: steps.pages.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
+        with:
+          # Pages 已开启时，这一步把构建源切到 GitHub Actions（与 dsh-lan-canvas 的配置一致）。
+          enablement: true
 
+      # 官网是纯静态站（无构建、无依赖），直接把目录作为站点根上传。
       - name: Upload site artifact
         if: steps.pages.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
@@ -59,3 +65,21 @@ jobs:
         if: steps.pages.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      # GitHub Pages 服务端偶尔返回 "Deployment failed, try again later."，
+      # 等一会儿再试一次；第一步用 continue-on-error，避免重试成功仍被判失败。
+      - name: Wait before retry
+        if: steps.pages.outputs.enabled == 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 20
+
+      - name: Retry deploy
+        if: steps.pages.outputs.enabled == 'true' && steps.deployment.outcome == 'failure'
+        id: deployment-retry
+        uses: actions/deploy-pages@v4
+
+      - name: Fail when both deploy attempts failed
+        if: steps.pages.outputs.enabled == 'true' && steps.deployment.outcome == 'failure' && steps.deployment-retry.outcome == 'failure'
+        run: |
+          echo "::error::GitHub Pages 两次部署都失败，请到 Actions 查看日志后重跑。"
+          exit 1
