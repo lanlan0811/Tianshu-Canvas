@@ -64,7 +64,16 @@ jobs:
         run: npm test
 
       - name: Official website E2E
-        run: node --test --test-concurrency=1 official-website/tests/website.e2e.test.mjs
+        shell: bash
+        run: |
+          set +e
+          node --test --test-concurrency=1 official-website/tests/website.e2e.test.mjs 2>&1 | tee website-e2e.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            detail=$(tail -n 40 website-e2e.log | tr '\n' ' ' | cut -c1-4000)
+            echo "::error title=Website E2E failed::$detail"
+            exit "$status"
+          fi
 
       - name: Verify codegen compiles (adapter stubs)
         run: npm run verify:codegen

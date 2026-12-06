@@ -85,12 +85,17 @@ after(async () => {
   await writeFile(resolve(output, 'console.json'), JSON.stringify(consoleRecords, null, 2))
 })
 
-async function pageAt(width = 1440, height = 1000, reducedMotion = true) {
+async function pageAt(width = 1440, height = 1000, reducedMotion = true, initScript) {
   const context = await browser.createBrowserContext()
-  await context.overridePermissions(url, ['clipboard-read', 'clipboard-write'])
+  try {
+    await context.overridePermissions(url, ['clipboard-read', 'clipboard-write'])
+  } catch {
+    // 某些无头环境没有系统剪贴板；用例会注入 writeText 桩，不依赖真实剪贴板。
+  }
   const page = await context.newPage()
   await page.setViewport({ width, height })
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: reducedMotion ? 'reduce' : 'no-preference' }])
+  if (initScript) await page.evaluateOnNewDocument(initScript)
   page.on('pageerror', (error) => consoleRecords.push({ width, kind: 'pageerror', message: error.message }))
   page.on('console', (msg) => {
     if (['error', 'warn'].includes(msg.type())) consoleRecords.push({ width, kind: msg.type(), message: msg.text() })
@@ -239,11 +244,23 @@ test('design CI reports issues, replays repair and updates the gate', async () =
 })
 
 test('install command copy shows feedback and FAQ stays single-open', async () => {
-  const page = await pageAt()
+  const page = await pageAt(1440, 1000, true, () => {
+    window.__copied = []
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText(text) {
+          window.__copied.push(text)
+          return Promise.resolve()
+        }
+      }
+    })
+  })
   await scrollToSelector(page, '#install')
   await page.click('.install-code button')
-  await wait(120)
+  await wait(200)
   assert.equal(await page.$eval('.install-code button', (el) => el.getAttribute('aria-label')), '已复制')
+  assert.deepEqual(await page.evaluate(() => window.__copied), ['天枢 / 插件中心 / 官方插件 / 画布设计'])
   await wait(1700)
   assert.equal(await page.$eval('.install-code button', (el) => el.getAttribute('aria-label')), '复制安装路径')
 
