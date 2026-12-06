@@ -265,6 +265,7 @@ test('install command copy shows feedback and FAQ stays single-open', async () =
   assert.equal(await page.$eval('.install-code button', (el) => el.getAttribute('aria-label')), '复制安装路径')
 
   await page.click('.faq-item:nth-child(2) summary')
+  await page.waitForFunction(() => document.querySelectorAll('.faq-item[open]').length === 1, { timeout: 2000 })
   assert.equal(await page.$eval('.faq-item:nth-child(2)', (el) => el.open), true)
   assert.equal(await page.$$eval('.faq-item[open]', (els) => els.length), 1)
   await page.close()

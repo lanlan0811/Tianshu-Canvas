@@ -712,6 +712,15 @@
   const initFaq = () => {
     const items = $$('.faq-item')
     items.forEach((item) => {
+      // details 的 toggle 事件是异步派发的，点击时同步关掉其他项，
+      // 避免快速点击或断言时出现两个面板同时展开。
+      const summary = $('summary', item)
+      if (summary) {
+        summary.addEventListener('click', () => {
+          if (item.open) return
+          items.forEach((other) => { if (other !== item) other.open = false })
+        })
+      }
       item.addEventListener('toggle', () => {
         if (!item.open) return
         items.forEach((other) => { if (other !== item) other.open = false })
