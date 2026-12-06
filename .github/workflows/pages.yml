@@ -26,16 +26,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # GitHub Pages 必须先由仓库管理员在 Settings → Pages 开启（Source = GitHub Actions）。
+      # GITHUB_TOKEN 没有开通 Pages 的权限，因此这里只检测并给出可执行的提示，
+      # 未开启时跳过发布，避免每次推送都失败。
+      - name: Check Pages availability
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages")
+          if [ "$status" = "200" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::GitHub Pages 尚未启用：请在仓库 Settings → Pages → Build and deployment 把 Source 设为 GitHub Actions，然后重新运行本工作流。"
+          fi
+
       - name: Configure Pages
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload site artifact
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: official-website
 
       - name: Deploy to GitHub Pages
+        if: steps.pages.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

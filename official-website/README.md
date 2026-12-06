@@ -36,6 +36,8 @@ official-website/
 2. **Build and deployment → Source** 选择 **GitHub Actions**
 3. 再次推送或手动运行 `Deploy official website` 工作流
 
+工作流会先检测 Pages 是否已开启：未开启时在运行摘要里给出警告并跳过发布（不视为失败），开启后会自动上传并部署。
+
 默认地址是 `https://<owner>.github.io/Tianshu-Canvas/`（项目站）。所有资源都使用相对路径，放在子路径下不需要改代码。
 
 绑定自定义域名：在 Pages 设置里填写域名并配置 DNS；如果希望域名随仓库走，可以在本目录添加 `CNAME` 文件。
