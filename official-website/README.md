@@ -36,9 +36,7 @@ official-website/
 2. **Build and deployment → Source** 选择 **GitHub Actions**
 3. 再次推送或手动运行 `Deploy official website` 工作流
 
-工作流与 `dsh-lan-canvas` 的官网发布方式一致：先检测 Pages 是否已开启，未开启时在运行摘要里给出警告并跳过发布（不视为失败）；开启后自动上传并部署，部署失败会等待 20 秒重试一次，两次都失败才报错。
-
-GitHub 不允许 `GITHUB_TOKEN` 首次创建 Pages 站点，所以第一次仍需要在 **Settings → Pages** 手动把 Source 选为 **GitHub Actions**；之后推送到 `main` 就会自动发布。
+之后推送到 `main` 就会自动上传并部署；部署失败会等待 20 秒重试一次，两次都失败才报错。发布链路与 `dsh-lan-canvas` 的官网一致。
 
 默认地址是 `https://<owner>.github.io/Tianshu-Canvas/`（项目站）。所有资源都使用相对路径，放在子路径下不需要改代码。
 

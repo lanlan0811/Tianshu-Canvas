@@ -28,41 +28,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # GitHub 不允许 GITHUB_TOKEN 首次创建 Pages 站点（会返回 Resource not accessible by integration），
-      # 首次必须在 Settings → Pages 把 Source 选为 GitHub Actions。这里先检测：
-      # 未开启时给出可执行提示并跳过发布，避免每次推送都失败；开启后走与 dsh-lan-canvas 相同的发布链路。
-      - name: Check Pages availability
-        id: pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          status=$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/pages")
-          if [ "$status" = "200" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::GitHub Pages 尚未启用：请在仓库 Settings → Pages → Build and deployment 把 Source 设为 GitHub Actions，然后重新运行本工作流。"
-          fi
-
       - name: Configure Pages
-        if: steps.pages.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
         with:
-          # Pages 已开启时，这一步把构建源切到 GitHub Actions（与 dsh-lan-canvas 的配置一致）。
+          # 首次运行时自动把仓库的 Pages 源切换为 GitHub Actions
           enablement: true
 
       # 官网是纯静态站（无构建、无依赖），直接把目录作为站点根上传。
       - name: Upload site artifact
-        if: steps.pages.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: official-website
 
       - name: Deploy to GitHub Pages
-        if: steps.pages.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
         continue-on-error: true
@@ -70,16 +48,16 @@ jobs:
       # GitHub Pages 服务端偶尔返回 "Deployment failed, try again later."，
       # 等一会儿再试一次；第一步用 continue-on-error，避免重试成功仍被判失败。
       - name: Wait before retry
-        if: steps.pages.outputs.enabled == 'true' && steps.deployment.outcome == 'failure'
+        if: steps.deployment.outcome == 'failure'
         run: sleep 20
 
       - name: Retry deploy
-        if: steps.pages.outputs.enabled == 'true' && steps.deployment.outcome == 'failure'
         id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Fail when both deploy attempts failed
-        if: steps.pages.outputs.enabled == 'true' && steps.deployment.outcome == 'failure' && steps.deployment-retry.outcome == 'failure'
+        if: steps.deployment.outcome == 'failure' && steps.deployment-retry.outcome == 'failure'
         run: |
           echo "::error::GitHub Pages 两次部署都失败，请到 Actions 查看日志后重跑。"
           exit 1
