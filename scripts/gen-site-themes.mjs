@@ -1,13 +1,10 @@
 /**
- * 从插件内置的 design-systems/styles/<id>/tokens.json 生成官网换肤数据与样式：
- *   - official-website/src/data/siteThemes.ts   主题数组（供组件使用）
- *   - official-website/src/styles/site-themes.css  <html data-site-theme> 下的变量覆盖
+ * 历史工具：从 design-systems/styles/<id>/tokens.json 生成官网换肤产物。
  *
- * 为什么生成而不是手写：官网的 13 套主题必须与画布内的设计系统逐值一致，
- * token 一改就该同步；手抄必然会漂。
+ * 官网已改为纯静态站并锁定 DSH 风（official-website/index.html），
+ * 不再有整站换肤，因此本脚本现在只做兼容性说明并直接退出。
  *
  * 用法：node scripts/gen-site-themes.mjs [--check]
- *   --check 只校验产物是否与当前 token 一致（CI 用），不写盘。
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -285,12 +282,16 @@ ${blocks}
 
 const check = process.argv.includes('--check')
 
-// official-website/ 被 .gitignore 排除，新克隆的仓库里没有它。
-// 此时给出明确说明，而不是让读取产物时报一个费解的 ENOENT。
+// official-website/ 现在随仓库分发；但官网已不再从源码生成换肤产物。
 if (!existsSync(join(root, 'official-website'))) {
-  console.error('未找到 official-website/（该目录被 .gitignore 排除，不随仓库分发）。')
-  console.error('本脚本只用于本地生成官网的换肤产物，无需在 CI 中运行。')
+  console.error('未找到 official-website/。')
   process.exit(check ? 0 : 1)
+}
+
+// 官网已改为纯静态站并锁定 DSH 风，不再生成换肤产物。
+if (!existsSync(join(siteDir, 'data', 'siteThemes.ts'))) {
+  console.error('官网已改为纯静态站（锁定 DSH 风），不再生成换肤产物；本脚本无需运行。')
+  process.exit(0)
 }
 
 const themes = collect()

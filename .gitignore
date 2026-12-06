@@ -55,8 +55,7 @@ CLAUDE.md
 .tianshu-canvas/
 .dsh-canvas/
 
-# 画布官网（不可修改，不能读取）
-official-website/
+# 画布官网（纯静态站点，随仓库分发，由 GitHub Pages 部署）
 
 # Frameworks / bundlers
 .vite/

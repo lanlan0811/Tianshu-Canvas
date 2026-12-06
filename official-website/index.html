@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tianshu-Canvas · 画布设计 — 把想法放进无限画布</title>
+  <meta
+    name="description"
+    content="天枢官方插件：把前端设计原型写入可平移缩放的无限画布。真实 HTML、可视化改稿、风格锁定、元素批注与 Design CI，一键导出多页站与生产代码。"
+  />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Tianshu-Canvas" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="Tianshu-Canvas · 画布设计" />
+  <meta property="og:description" content="把前端设计原型写入无限画布：真实 HTML、风格锁定、批注改稿、Design CI 与一键导出。" />
+  <meta property="og:image" content="assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Tianshu-Canvas：无限画布、设计检查、一键导出代码" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Tianshu-Canvas",
+      "alternateName": "天枢 · 画布设计",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Windows",
+      "description": "把前端设计原型写入可平移缩放的无限画布。每个原型是画布节点，节点内以 iframe 渲染真实 HTML。",
+      "softwareVersion": "1.2.0",
+      "isAccessibleForFree": true,
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "codeRepository": "https://github.com/lanlan0811/Tianshu-Canvas"
+    }
+  </script>
+
+  <script>
+    document.documentElement.classList.replace('no-js', 'js')
+  </script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <!-- 线性图标：统一 24 网格、1.6 描边，不使用 emoji -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-mark" viewBox="0 0 16 16">
+      <path d="M3 4.5h10M8 4.5V13M3 9h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24">
+      <path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-external-link" viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="M8.5 12.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M8 5.5l10 6.5-10 6.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="M8 10V8a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.6" />
+    </symbol>
+    <symbol id="i-server" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <rect x="4" y="14" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="M8 7h.01M8 17h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="M12 11v5M12 8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+    </symbol>
+    <symbol id="i-code" viewBox="0 0 24 24">
+      <path d="M9 8l-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <path d="M12 4l8 4-8 4-8-4 8-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+      <path d="M4 12l8 4 8-4M4 16l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+      <path d="M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.6" />
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 4v10M7 10l5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-package" viewBox="0 0 24 24">
+      <path d="M4 8l8-4 8 4v8l-8 4-8-4V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+      <path d="M4 8l8 4 8-4M12 12v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="1.6" />
+    </symbol>
+  </svg>
+
+  <header class="site-header" data-header>
+    <div class="site-header__inner">
+      <a class="brand" href="#top" aria-label="Tianshu-Canvas 首页">
+        <span class="brand__mark" aria-hidden="true"><svg class="icon"><use href="#i-mark" /></svg></span>
+        <span class="brand__name">Tianshu-Canvas</span>
+        <span class="brand__sub">画布设计</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#capabilities">能力</a>
+        <a href="#workflow">工作流</a>
+        <a href="#design-system">设计系统</a>
+        <a href="#design-ci">Design CI</a>
+        <a href="#official">官方上架</a>
+        <a href="#install">安装</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <a class="ts-btn ts-btn--secondary ts-btn--sm" href="https://github.com/lanlan0811/Tianshu-Canvas" target="_blank" rel="noopener noreferrer">
+          GitHub<svg class="icon" aria-hidden="true"><use href="#i-external-link" /></svg>
+        </a>
+        <a class="ts-btn ts-btn--primary ts-btn--sm" href="#install">安装插件</a>
+        <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
+    <nav aria-label="移动端导航">
+      <a href="#capabilities">能力<svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+      <a href="#workflow">工作流<svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+      <a href="#design-system">设计系统<svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+      <a href="#design-ci">Design CI<svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+      <a href="#official">官方上架<svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+      <a href="#install">安装<svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+      <a href="#faq">FAQ<svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+    </nav>
+    <div class="mobile-menu__actions">
+      <a class="ts-btn ts-btn--primary" href="#install">安装方式</a>
+      <a class="ts-btn ts-btn--secondary" href="https://github.com/lanlan0811/Tianshu-Canvas" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#i-external-link" /></svg></a>
+    </div>
+  </div>
+  <div class="menu-scrim" data-menu-scrim hidden></div>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow hero__eyebrow reveal">
+            <span>A DESIGN WORKSPACE</span><span class="eyebrow__line"></span><b>01</b>
+          </p>
+          <h1 class="hero__title reveal" id="hero-title">让想法<br /><span>在画布上</span><br />发生。</h1>
+          <p class="hero__lead reveal">
+            天枢（Tianshu）插件：把前端设计原型写入可平移缩放的无限画布。真实 HTML、可视化改稿与设计系统，把一句话的灵感推进为可交付的前端方案。
+          </p>
+          <div class="hero__actions reveal">
+            <a class="ts-btn ts-btn--primary ts-btn--lg" href="#install">查看安装方式<svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+            <a class="ts-btn ts-btn--secondary ts-btn--lg" href="https://github.com/lanlan0811/Tianshu-Canvas" target="_blank" rel="noopener noreferrer">GitHub 仓库<svg class="icon" aria-hidden="true"><use href="#i-external-link" /></svg></a>
+          </div>
+          <p class="hero__note reveal"><i aria-hidden="true"></i>已上架天枢官方插件中心 · 免费 · Apache-2.0</p>
+          <ul class="hero__stats reveal" aria-label="产品概览">
+            <li><b>13</b><span>套内置设计风格</span></li>
+            <li><b>26</b><span>种声明式交互</span></li>
+            <li><b>4</b><span>类 Design CI 检查</span></li>
+            <li><b>0</b><span>遥测与后台请求</span></li>
+          </ul>
+        </div>
+
+        <div class="hero__visual reveal" aria-label="产品界面示意：会话生成页面、风格锁定与 Design CI">
+          <div class="hero__glow" aria-hidden="true"></div>
+          <div class="hero__wire hero__wire--a" aria-hidden="true"></div>
+          <div class="hero__wire hero__wire--b" aria-hidden="true"></div>
+
+          <div class="hero-card hero-card--main">
+            <header><span>天枢 · 会话</span><b>画布设计</b><span>v1.2.0</span></header>
+            <p class="hero-prompt">做一版官网首屏，锁定 DSH 风，主行动是安装插件。</p>
+            <div class="hero-tools">
+              <span class="hero-tool"><i aria-hidden="true"></i>canvas_open</span>
+              <span class="hero-tool"><i aria-hidden="true"></i>canvas_upsert_page ×3</span>
+              <span class="hero-tool"><i aria-hidden="true"></i>check_style</span>
+            </div>
+            <div class="hero-thumbs">
+              <figure class="hero-thumb hero-thumb--sel">
+                <div class="hero-thumb__bar"><i></i><i></i><i></i></div>
+                <div class="hero-thumb__body"><span class="hero-thumb__h"></span><span class="hero-thumb__l"></span><div class="hero-thumb__g"><i></i><i></i><i></i></div></div>
+              </figure>
+              <figure class="hero-thumb">
+                <div class="hero-thumb__bar"><i></i><i></i><i></i></div>
+                <div class="hero-thumb__body"><span class="hero-thumb__h hero-thumb__h--short"></span><span class="hero-thumb__l"></span><div class="hero-thumb__g"><i></i><i></i><i></i></div></div>
+              </figure>
+              <figure class="hero-thumb hero-thumb--phone">
+                <div class="hero-thumb__bar"><i></i><i></i><i></i></div>
+                <div class="hero-thumb__body"><span class="hero-thumb__h"></span><span class="hero-thumb__l"></span><div class="hero-thumb__g"><i></i><i></i></div></div>
+              </figure>
+            </div>
+            <footer><span>已写入画布 · 3 个节点</span><b>导出多页站</b></footer>
+          </div>
+
+          <div class="hero-card hero-card--style">
+            <span class="hero-card__eyebrow">Style locked</span>
+            <p class="hero-card__name">DSH 风</p>
+            <p class="hero-card__meta">dark · 42 tokens</p>
+            <div class="hero-swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="hero-card hero-card--ci">
+            <div class="hero-card__row">
+              <span class="hero-card__eyebrow">Design CI</span>
+              <span class="hero-card__pass">4 / 4 pass</span>
+            </div>
+            <ul class="hero-ci">
+              <li>contract<span>0 issue</span></li>
+              <li>a11y<span>0 issue</span></li>
+              <li>visual<span>0.00%</span></li>
+              <li>drift<span>0 diff</span></li>
+            </ul>
+          </div>
+
+          <div class="hero-pin" aria-label="3 条批注"><span>3</span></div>
+        </div>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__track">
+          <span>真实 HTML</span><i></i><span>无限画布</span><i></i><span>风格锁定</span><i></i><span>元素批注</span><i></i><span>Design CI</span><i></i><span>一键导出</span><i></i><span>多页站</span><i></i><span>codegen</span><i></i>
+          <span>真实 HTML</span><i></i><span>无限画布</span><i></i><span>风格锁定</span><i></i><span>元素批注</span><i></i><span>Design CI</span><i></i><span>一键导出</span><i></i><span>多页站</span><i></i><span>codegen</span><i></i>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="capabilities" aria-labelledby="capabilities-title">
+      <div class="container">
+        <header class="section-head section-head--split reveal">
+          <div>
+            <p class="eyebrow"><b>01</b><span>CAPABILITIES</span></p>
+            <h2 id="capabilities-title">从一句话，到可交付的前端方案</h2>
+          </div>
+          <p class="section-lead">画布不是截图墙。页面、交互、设计系统与交付链路都落在同一块工作台上。下面这块画布可以拖：拖节点、拖空白平移、Ctrl/⌘ + 滚轮缩放，点节点看细节。</p>
+        </header>
+
+        <div class="cap-workspace reveal" data-cap-canvas>
+          <div class="cap-viewport" data-cap-viewport tabindex="0" aria-label="能力画布：六项能力以节点呈现，可拖动与缩放">
+            <div class="cap-layer" data-cap-layer>
+              <svg class="cap-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line data-cap-edge="0"></line>
+                <line data-cap-edge="1"></line>
+                <line data-cap-edge="2"></line>
+                <line data-cap-edge="3"></line>
+                <line data-cap-edge="4"></line>
+                <line data-cap-edge="5"></line>
+              </svg>
+
+              <button class="cap-node" type="button" data-cap-index="0" data-x="50" data-y="15"
+                data-title="无限画布" data-desc="平移、缩放、页面节点与连线编排。一屏之内看清页面关系，而不是在聊天记录里来回翻找。" data-meta="nodes · links · minimap">
+                <span class="cap-node__icon"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg></span>
+                <span>无限画布</span>
+              </button>
+              <button class="cap-node" type="button" data-cap-index="1" data-x="78" data-y="33"
+                data-title="真实 HTML 原型" data-desc="每个节点是 iframe 中的真实页面，不是静态截图；支持真实链接互跳与声明式交互。" data-meta="iframe · self-contained · CSP">
+                <span class="cap-node__icon"><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg></span>
+                <span>真实 HTML 原型</span>
+              </button>
+              <button class="cap-node" type="button" data-cap-index="2" data-x="78" data-y="67"
+                data-title="风格锁定" data-desc="13 套内置风格随时切换，也可创建、反抽取或导入自己的设计系统，所有页面共享一套 token。" data-meta="tokens · 13 styles · dark">
+                <span class="cap-node__icon"><svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg></span>
+                <span>风格锁定</span>
+              </button>
+              <button class="cap-node" type="button" data-cap-index="3" data-x="50" data-y="85"
+                data-title="可视化改稿" data-desc="选中元素即可改样式与文案，修改回写原型源文件；元素批注逐条销账，改完不留尾巴。" data-meta="select · write-back · comments">
+                <span class="cap-node__icon"><svg class="icon" aria-hidden="true"><use href="#i-edit" /></svg></span>
+                <span>可视化改稿</span>
+              </button>
+              <button class="cap-node" type="button" data-cap-index="4" data-x="22" data-y="67"
+                data-title="Design CI" data-desc="交付前跑设计契约、可访问性、视觉回归与漂移检查，把「能不能进生产」变成可执行的门禁。" data-meta="contract · a11y · visual · drift">
+                <span class="cap-node__icon"><svg class="icon" aria-hidden="true"><use href="#i-check-circle" /></svg></span>
+                <span>Design CI</span>
+              </button>
+              <button class="cap-node" type="button" data-cap-index="5" data-x="22" data-y="33"
+                data-title="一键导出" data-desc="导出多页静态站、画布截图 PNG、原型 ZIP，或按目标生成 React / CSS / Tailwind / shadcn / AntD 代码。" data-meta="site · png · codegen">
+                <span class="cap-node__icon"><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg></span>
+                <span>一键导出</span>
+              </button>
+            </div>
+
+            <aside class="cap-inspector" data-cap-inspector aria-live="polite">
+              <div class="cap-inspector__head">
+                <span data-cap-inspector-icon class="cap-node__icon"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg></span>
+                <span class="cap-inspector__label">选中节点</span>
+              </div>
+              <h3 data-cap-title>无限画布</h3>
+              <p data-cap-desc>平移、缩放、页面节点与连线编排。一屏之内看清页面关系，而不是在聊天记录里来回翻找。</p>
+              <code data-cap-meta>nodes · links · minimap</code>
+            </aside>
+
+            <div class="cap-toolbar" role="group" aria-label="画布缩放">
+              <button type="button" data-cap-zoom="-1" aria-label="缩小">−</button>
+              <span data-cap-zoom-label aria-live="polite">100%</span>
+              <button type="button" data-cap-zoom="1" aria-label="放大">+</button>
+              <button type="button" class="cap-toolbar__reset" data-cap-reset aria-label="复位画布"><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg></button>
+            </div>
+            <p class="cap-hint">拖动节点 · 拖空白平移 · Ctrl/⌘ + 滚轮缩放</p>
+          </div>
+        </div>
+
+        <ul class="cap-grid">
+          <li class="reveal"><article><span class="cap-tile"><svg class="icon" aria-hidden="true"><use href="#i-grid" /></svg></span><h3>无限画布</h3><p>平移、缩放、页面节点与连线编排。一屏之内看清页面关系。</p><code>nodes · links · minimap</code></article></li>
+          <li class="reveal"><article><span class="cap-tile"><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg></span><h3>真实 HTML 原型</h3><p>iframe 中的真实页面，不是静态截图；支持真实链接互跳与声明式交互。</p><code>iframe · self-contained · CSP</code></article></li>
+          <li class="reveal"><article><span class="cap-tile"><svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg></span><h3>风格锁定</h3><p>13 套内置风格随时切换，也可创建、反抽取或导入自己的设计系统。</p><code>tokens · 13 styles · dark</code></article></li>
+          <li class="reveal"><article><span class="cap-tile"><svg class="icon" aria-hidden="true"><use href="#i-edit" /></svg></span><h3>可视化改稿</h3><p>选中元素改样式与文案，修改回写源文件；批注逐条销账。</p><code>select · write-back · comments</code></article></li>
+          <li class="reveal"><article><span class="cap-tile"><svg class="icon" aria-hidden="true"><use href="#i-check-circle" /></svg></span><h3>Design CI</h3><p>契约、可访问性、视觉回归与漂移检查，把上线门禁变成可执行命令。</p><code>contract · a11y · visual · drift</code></article></li>
+          <li class="reveal"><article><span class="cap-tile"><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg></span><h3>一键导出</h3><p>多页静态站、画布 PNG、原型 ZIP，或按目标技术栈生成生产代码。</p><code>site · png · codegen</code></article></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="workflow" aria-labelledby="workflow-title">
+      <div class="container">
+        <header class="section-head section-head--split reveal">
+          <div>
+            <p class="eyebrow"><b>02</b><span>WORKFLOW</span></p>
+            <h2 id="workflow-title">四条命令，走完设计闭环</h2>
+          </div>
+          <p class="section-lead">用自然语言提需求，剩下的交给画布与工具链。打开画布、写页面、迭代、交付，点任一步查看演示。</p>
+        </header>
+
+        <div class="flow reveal" data-flow>
+          <ol class="flow-steps" aria-label="设计闭环步骤">
+            <li>
+              <button type="button" data-flow-step="0" aria-current="step">
+                <span class="flow-steps__num">01</span>
+                <span class="flow-steps__body"><b>打开画布</b><small>启动或复用本地画布服务，返回浏览器地址。不用记工具名，先把工作台摆出来。</small><code>canvas_open</code></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-flow-step="1">
+                <span class="flow-steps__num">02</span>
+                <span class="flow-steps__body"><b>写页面</b><small>用自然语言描述需求，AI 生成自包含 HTML，并直接写入画布节点。</small><code>canvas_upsert_page</code></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-flow-step="2">
+                <span class="flow-steps__num">03</span>
+                <span class="flow-steps__body"><b>迭代</b><small>在画布上选中、批注、连线；AI 读取批注后定点改稿，改完标记已解决。</small><code>canvas_comments</code></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-flow-step="3">
+                <span class="flow-steps__num">04</span>
+                <span class="flow-steps__body"><b>交付</b><small>打成多页静态站，导出 ZIP / PNG，或按目标技术栈生成生产代码。</small><code>画布顶栏 · 导出</code></span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="flow-stage">
+            <div class="flow-stage__bar">
+              <span class="flow-stage__cmd"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><span data-flow-command>canvas_open</span></span>
+              <span class="flow-stage__meta">
+                <span data-flow-count>01 / 04</span>
+                <button type="button" class="flow-replay" data-flow-replay><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg>重播</button>
+              </span>
+            </div>
+
+            <div class="flow-screen">
+              <div class="flow-demo" data-flow-demo="0">
+                <div class="mini-canvas" data-mini-canvas>
+                  <svg class="mini-canvas__wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <line data-mini-wire="0"></line>
+                    <line data-mini-wire="1"></line>
+                    <line data-mini-wire="2"></line>
+                  </svg>
+                  <button type="button" class="mini-node" data-mini-node="0" data-x="26" data-y="30">页面 A</button>
+                  <button type="button" class="mini-node" data-mini-node="1" data-x="62" data-y="26">页面 B</button>
+                  <button type="button" class="mini-node" data-mini-node="2" data-x="40" data-y="70">页面 C</button>
+                  <button type="button" class="mini-reset" data-mini-reset><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg>复位</button>
+                </div>
+                <p class="flow-tip">拖动节点试试 —— 连线会跟着走</p>
+              </div>
+
+              <div class="flow-demo" data-flow-demo="1" hidden>
+                <div class="code-stage">
+                  <div class="code-lines" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="code-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right" /></svg></div>
+                  <div class="page-skeleton" aria-hidden="true">
+                    <span class="page-skeleton__nav"></span>
+                    <span class="page-skeleton__hero"></span>
+                    <span class="page-skeleton__line" style="width: 86%"></span>
+                    <span class="page-skeleton__line" style="width: 72%"></span>
+                    <div class="page-skeleton__grid"><span></span><span></span><span></span></div>
+                    <span class="page-skeleton__cta"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flow-demo" data-flow-demo="2" hidden>
+                <div class="pin-stage">
+                  <div class="page-skeleton page-skeleton--doc" aria-hidden="true">
+                    <span class="page-skeleton__line" style="width: 64%"></span>
+                    <span class="page-skeleton__line" style="width: 88%"></span>
+                    <span class="page-skeleton__line" style="width: 78%"></span>
+                    <span class="page-skeleton__line" style="width: 90%"></span>
+                    <span class="page-skeleton__line" style="width: 52%"></span>
+                  </div>
+                  <button type="button" class="flow-pin" data-flow-pin="0" style="left: 74%; top: 20%">1</button>
+                  <button type="button" class="flow-pin" data-flow-pin="1" style="left: 30%; top: 56%">2</button>
+                  <button type="button" class="flow-pin" data-flow-pin="2" style="left: 68%; top: 78%">3</button>
+                </div>
+                <p class="flow-tip">点批注标记解决 —— 已解决 <b data-pin-count>0</b> / 3 <button type="button" class="flow-tip__reset" data-pin-reset>重置</button></p>
+              </div>
+
+              <div class="flow-demo" data-flow-demo="3" hidden>
+                <div class="ship-stage">
+                  <div class="ship-stack" aria-hidden="true">
+                    <span class="ship-sheet ship-sheet--3"></span>
+                    <span class="ship-sheet ship-sheet--2"></span>
+                    <span class="ship-sheet ship-sheet--1"><b>index.html</b></span>
+                  </div>
+                  <div class="ship-tree">
+                    <span class="ship-tree__row ship-tree__row--root">index.html</span>
+                    <span class="ship-tree__row">pages/</span>
+                    <span class="ship-tree__row ship-tree__row--sub">page-a.html</span>
+                    <span class="ship-tree__row ship-tree__row--sub">page-b.html</span>
+                    <span class="ship-tree__row ship-tree__row--sub">page-c.html</span>
+                    <span class="ship-tree__row">assets/</span>
+                    <span class="ship-tree__row ship-tree__row--sub">tokens.css</span>
+                    <span class="ship-tree__row ship-tree__row--sub">components.css</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="flow-hint" data-flow-hint>自动巡游中 · 点按任一步接管</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="design-system" aria-labelledby="design-system-title">
+      <div class="container ds-grid">
+        <div class="ds-copy reveal">
+          <p class="eyebrow"><b>03</b><span>DESIGN SYSTEM</span></p>
+          <h2 id="design-system-title">风格可以不同。<br />秩序始终一致。</h2>
+          <p class="section-lead">锁定风格后，页面只允许使用 <code>--ts-*</code> 变量；裸色值、越界间距、目录外图标都会被 <code>canvas_check_style</code> 检查出来。</p>
+
+          <p class="ds-caption">13 套内置风格 · 当前项目锁定 <strong>DSH 风</strong></p>
+          <ul class="chips" aria-label="内置设计风格">
+            <li><span class="chip chip--active" aria-current="true">DSH 风</span></li>
+            <li><span class="chip">苹果风</span></li>
+            <li><span class="chip">谷歌风</span></li>
+            <li><span class="chip">Claude 风</span></li>
+            <li><span class="chip">Gemini 风</span></li>
+            <li><span class="chip">天枢原创</span></li>
+            <li><span class="chip">NERV 风</span></li>
+            <li><span class="chip">极简风</span></li>
+            <li><span class="chip">天枢·砚</span></li>
+            <li><span class="chip">天枢·雾</span></li>
+            <li><span class="chip">天枢·麦</span></li>
+            <li><span class="chip">天枢·霞光</span></li>
+            <li><span class="chip">芭比风</span></li>
+          </ul>
+
+          <ul class="ds-points">
+            <li><b>create</b><span>按校验规则生成浅色 + 深色两套 token，自动检查对比度、尺度递增与变量覆盖。</span></li>
+            <li><b>extract</b><span>从现有 HTML / CSS / URL 反抽取，明确区分「观测到」与「推断出」。</span></li>
+            <li><b>import</b><span>自动探测 shadcn / Tailwind 或 Ant Design 主题，读真实仓库变量而不是默认种子。</span></li>
+            <li><b>export</b><span>导出可移植品牌包：单 JSON，含 token、使用记忆与 checksum，可复现。</span></li>
+          </ul>
+        </div>
+
+        <div class="ds-specimen reveal" data-specimen>
+          <div class="specimen__head"><span>DEEPSEEK-HARNESS / DSH 风</span><span>DARK THEME</span></div>
+
+          <div class="specimen__tabs" role="tablist" aria-label="设计系统样张">
+            <button type="button" role="tab" id="spec-tab-colors" aria-controls="spec-colors" aria-selected="true" data-spec-tab="colors">色彩</button>
+            <button type="button" role="tab" id="spec-tab-type" aria-controls="spec-type" aria-selected="false" data-spec-tab="type">字体</button>
+            <button type="button" role="tab" id="spec-tab-components" aria-controls="spec-components" aria-selected="false" data-spec-tab="components">组件</button>
+          </div>
+
+          <div class="specimen__panel" id="spec-colors" role="tabpanel" aria-labelledby="spec-tab-colors" data-spec-panel="colors">
+            <ul class="swatches">
+              <li><i style="background: var(--ts-color-bg-canvas)" aria-hidden="true"></i><span>canvas</span><code>#0A0A0A</code></li>
+              <li><i style="background: var(--ts-color-bg-surface)" aria-hidden="true"></i><span>surface</span><code>#141414</code></li>
+              <li><i style="background: var(--ts-color-bg-raised)" aria-hidden="true"></i><span>raised</span><code>#1D1F24</code></li>
+              <li><i style="background: var(--ts-color-border-default)" aria-hidden="true"></i><span>border</span><code>#2A2C31</code></li>
+              <li><i style="background: var(--ts-color-brand-500)" aria-hidden="true"></i><span>brand</span><code>#4D6BFE</code></li>
+              <li><i style="background: var(--ts-color-text-link)" aria-hidden="true"></i><span>link</span><code>#6799FE</code></li>
+              <li><i style="background: var(--ts-color-text-primary)" aria-hidden="true"></i><span>text</span><code>#FFFFFF</code></li>
+              <li><i style="background: var(--ts-color-text-muted)" aria-hidden="true"></i><span>muted</span><code>#9AA1AC</code></li>
+            </ul>
+          </div>
+
+          <div class="specimen__panel" id="spec-type" role="tabpanel" aria-labelledby="spec-tab-type" data-spec-panel="type" hidden>
+            <div class="type-sample">
+              <span class="type-sample__aa">Aa</span>
+              <div><b>Montserrat · DM Sans</b><small>Display / Sans / Mono</small></div>
+            </div>
+            <ul class="type-scale">
+              <li><span>48</span><b style="font-size: 32px">画布</b><code>--ts-fs-4xl</code></li>
+              <li><span>28</span><b style="font-size: 24px">设计</b><code>--ts-fs-2xl</code></li>
+              <li><span>16</span><b style="font-size: 16px">原型</b><code>--ts-fs-lg</code></li>
+              <li><span>12</span><b style="font-size: 12px">标注</b><code>--ts-fs-sm</code></li>
+            </ul>
+          </div>
+
+          <div class="specimen__panel" id="spec-components" role="tabpanel" aria-labelledby="spec-tab-components" data-spec-panel="components" hidden>
+            <div class="specimen-row"><span>button</span><span class="specimen-buttons"><span class="ts-btn ts-btn--primary ts-btn--sm">Primary</span><span class="ts-btn ts-btn--secondary ts-btn--sm">Secondary</span></span></div>
+            <div class="specimen-row"><span>badge</span><span class="ts-badge ts-badge--success">已锁定</span></div>
+            <div class="specimen-row"><span>input</span><span class="specimen-input">搜索画布<kbd>⌘K</kbd></span></div>
+            <div class="specimen-row"><span>progress</span><span class="specimen-progress"><i style="width: 64%"></i></span></div>
+          </div>
+
+          <div class="specimen__foot"><span>TOKENS / 42</span><span>--ts-*</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="design-ci" aria-labelledby="design-ci-title">
+      <div class="container">
+        <header class="section-head section-head--split reveal">
+          <div>
+            <p class="eyebrow"><b>04</b><span>DESIGN CI</span></p>
+            <h2 id="design-ci-title">交付前的最后一道门禁</h2>
+          </div>
+          <p class="section-lead"><code>canvas_audit</code> 把「这套设计能不能进生产」拆成可执行的检查项，只报告问题，不替你决策。以下为交互示例，不是本项目的实际审计报告。</p>
+        </header>
+
+        <div class="dc reveal" data-dc>
+          <ol class="dc-list" aria-label="Design CI 检查项">
+            <li>
+              <button type="button" class="dc-item" data-dc-check="0" aria-current="step">
+                <span class="dc-item__row"><b>contract</b><span class="dc-item__state" data-dc-state="0">2</span></span>
+                <span class="dc-item__detail">源码级设计契约：token 使用、裸色值、间距越界、图标来源、组件类。</span>
+                <span class="dc-tag">纯静态</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="dc-item" data-dc-check="1">
+                <span class="dc-item__row"><b>a11y</b><span class="dc-item__state" data-dc-state="1">3</span></span>
+                <span class="dc-item__detail">可访问性：对比度、可访问名、表单标签、焦点可见性、目标尺寸、标题层级。</span>
+                <span class="dc-tag">需要浏览器</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="dc-item" data-dc-check="2">
+                <span class="dc-item__row"><b>baseline / visual</b><span class="dc-item__state" data-dc-state="2">2</span></span>
+                <span class="dc-item__detail">视觉回归：逐页截图基线，与当前版本逐像素比较，输出偏离度与变化区域。</span>
+                <span class="dc-tag">需要浏览器</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="dc-item" data-dc-check="3">
+                <span class="dc-item__row"><b>drift</b><span class="dc-item__state" data-dc-state="3">2</span></span>
+                <span class="dc-item__detail">设计漂移：与上次快照比较，输出新增、移除、未使用、越界四类差集。</span>
+                <span class="dc-tag">纯静态</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="dc-stage">
+            <div class="dc-stage__bar">
+              <span class="dc-stage__title"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg>canvas_audit · <b data-dc-action>contract</b></span>
+              <button type="button" class="dc-replay" data-dc-replay><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg>重新审计</button>
+            </div>
+
+            <div class="dc-compare">
+              <figure class="dc-pane">
+                <figcaption><i class="dc-dot dc-dot--bad" aria-hidden="true"></i>修复前</figcaption>
+                <div class="dc-page" data-dc-before>
+                  <div class="dc-page__nav"><span class="dc-brand"></span><span class="dc-links"><i></i><i></i></span></div>
+                  <span class="dc-h1"></span>
+                  <span class="dc-lead" data-dc-lead></span>
+                  <div class="dc-row"><span class="dc-btn"></span><span class="dc-input" data-dc-input></span></div>
+                  <div class="dc-art" data-dc-art></div>
+                  <div class="dc-swatches"><i data-dc-swatch></i><i></i><i></i></div>
+                  <span class="dc-pin" data-dc-pin="0">1</span>
+                  <span class="dc-pin" data-dc-pin="1" hidden>2</span>
+                  <span class="dc-pin" data-dc-pin="2" hidden>3</span>
+                </div>
+              </figure>
+              <figure class="dc-pane">
+                <figcaption><i class="dc-dot dc-dot--ok" aria-hidden="true"></i>修复后</figcaption>
+                <div class="dc-page dc-page--ok">
+                  <div class="dc-page__nav"><span class="dc-brand"></span><span class="dc-links"><i></i><i></i></span></div>
+                  <span class="dc-h1"></span>
+                  <span class="dc-lead"></span>
+                  <div class="dc-row"><span class="dc-btn"></span><span class="dc-input"></span></div>
+                  <div class="dc-art"></div>
+                  <div class="dc-swatches"><i></i><i></i><i></i></div>
+                  <span class="dc-pass" data-dc-pass><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg></span>
+                </div>
+              </figure>
+            </div>
+
+            <div class="dc-log" data-dc-log aria-live="polite"></div>
+
+            <div class="dc-gate" data-dc-gate>
+              <span class="dc-gate__label" data-dc-gate-label>门禁未通过</span>
+              <span class="dc-gate__counts">
+                <span class="dc-count dc-count--error"><b data-dc-error>1</b> error</span>
+                <span class="dc-count dc-count--warning"><b data-dc-warning>6</b> warning</span>
+                <span class="dc-count dc-count--info"><b data-dc-info>2</b> info</span>
+              </span>
+              <span class="dc-gate__total" data-dc-total>9 项待处理</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="ci-note"><svg class="icon" aria-hidden="true"><use href="#i-info" /></svg><span>contract 只报告不阻塞；需要落盘时，可生成可独立运行的 <code>*.audit.test.mjs</code>。</span></p>
+      </div>
+    </section>
+
+    <section class="section" id="official" aria-labelledby="official-title">
+      <div class="container">
+        <div class="launch">
+          <div class="launch__copy reveal">
+            <p class="eyebrow"><b>05</b><span>OFFICIAL RELEASE</span></p>
+            <h2 id="official-title">画布设计，正式上架<br />天枢官方插件中心</h2>
+            <p class="section-lead">值得庆祝的一步：画布设计已通过免费官方审核，进入天枢官方插件中心。现在打开插件中心、搜索「画布设计」即可安装——不用再配置 Git 地址或本地路径。谢谢每一位试用、反馈和一起打磨细节的朋友。</p>
+            <ul class="launch__meta">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle" /></svg>免费官方审核</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-package" /></svg>官方插件中心</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Apache-2.0</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-globe" /></svg>零遥测 · 本地优先</li>
+            </ul>
+            <div class="launch__actions">
+              <a class="ts-btn ts-btn--primary" href="#install">查看安装方式<svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+              <a class="ts-btn ts-btn--secondary" href="https://github.com/lanlan0811/Tianshu-Canvas" target="_blank" rel="noopener noreferrer">GitHub 仓库<svg class="icon" aria-hidden="true"><use href="#i-external-link" /></svg></a>
+            </div>
+            <p class="launch__note"><svg class="icon" aria-hidden="true"><use href="#i-info" /></svg><span>已安装旧版？在插件中心更新后新建会话即可生效；工具名称、参数与项目数据格式保持不变。</span></p>
+          </div>
+
+          <figure class="launch__visual reveal">
+            <div class="plugin-mock">
+              <div class="plugin-mock__bar">
+                <span class="plugin-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>天枢 · 插件中心</span>
+                <span class="plugin-status"><svg class="icon" aria-hidden="true"><use href="#i-check-circle" /></svg>已上架</span>
+              </div>
+              <div class="plugin-mock__body">
+                <div class="plugin-tabs" aria-hidden="true"><span class="is-active">官方插件</span><span>社区插件</span><span>已安装</span></div>
+                <div class="plugin-search" aria-hidden="true"><svg class="icon"><use href="#i-search" /></svg><span>画布设计</span><kbd>Enter</kbd></div>
+                <div class="plugin-result">
+                  <span class="plugin-icon" aria-hidden="true"><svg class="icon"><use href="#i-mark" /></svg></span>
+                  <div class="plugin-result__body">
+                    <p>画布设计<svg class="icon" aria-hidden="true"><use href="#i-check-circle" /></svg></p>
+                    <small>无限画布设计工作台 · 前端原型与设计系统</small>
+                  </div>
+                  <span class="plugin-install">安装</span>
+                </div>
+                <dl class="plugin-facts">
+                  <div><dt>版本</dt><dd>v1.2.0</dd></div>
+                  <div><dt>许可</dt><dd>Apache-2.0</dd></div>
+                  <div><dt>通道</dt><dd>免费官方审核</dd></div>
+                </dl>
+              </div>
+            </div>
+            <figcaption>天枢官方插件中心示意</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="container">
+        <header class="section-head section-head--split reveal">
+          <div>
+            <p class="eyebrow"><b>06</b><span>INSTALL</span></p>
+            <h2 id="install-title">安装与开始</h2>
+          </div>
+          <p class="section-lead">已在<strong>天枢官方插件中心</strong>上架：打开插件中心 → 官方插件 → 搜索「画布设计」直接安装。也仍支持 Git 地址或本地路径两种方式。</p>
+        </header>
+
+        <div class="install-path reveal" aria-label="安装路径">
+          <span>天枢</span><i>/</i><span>插件中心</span><i>/</i><span>官方插件</span><i>/</i><b>画布设计</b>
+        </div>
+
+        <div class="install-grid">
+          <article class="install-card reveal">
+            <span class="install-card__index">方式 A · 推荐</span>
+            <h3>天枢官方插件中心</h3>
+            <p>打开天枢 → 插件中心 → 官方插件，搜索「画布设计」，直接安装并新建会话。</p>
+            <div class="install-code">
+              <code>天枢 / 插件中心 / 官方插件 / 画布设计</code>
+              <button type="button" data-copy="天枢 / 插件中心 / 官方插件 / 画布设计" aria-label="复制安装路径"><svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg></button>
+            </div>
+          </article>
+          <article class="install-card reveal">
+            <span class="install-card__index">方式 B</span>
+            <h3>Git URL</h3>
+            <p>填写本仓库地址，可选分支或标签；读取清单并审阅后确认安装。</p>
+            <div class="install-code">
+              <code>https://github.com/lanlan0811/Tianshu-Canvas.git</code>
+              <button type="button" data-copy="https://github.com/lanlan0811/Tianshu-Canvas.git" aria-label="复制 Git 地址"><svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg></button>
+            </div>
+          </article>
+          <article class="install-card reveal">
+            <span class="install-card__index">方式 C</span>
+            <h3>本地路径</h3>
+            <p>填写仓库根目录的绝对路径；审阅清单后直接安装，适合离线或改稿调试。</p>
+            <div class="install-code">
+              <code>D:\plugins\Tianshu-Canvas</code>
+              <button type="button" data-copy="D:\plugins\Tianshu-Canvas" aria-label="复制本地路径"><svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg></button>
+            </div>
+          </article>
+        </div>
+
+        <div class="install-note reveal">
+          <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
+          <span><strong>安装后需新建会话才生效。</strong>仓库根目录就是插件根，<code>tianshu.plugin.json</code> 位于根目录。</span>
+        </div>
+
+        <ul class="install-specs reveal">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-server" /></svg>Node ≥ 24.22.1 &lt; 27</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-globe" /></svg>Windows x64 发行包</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-lock" /></svg>Apache-2.0</li>
+        </ul>
+
+        <div class="install-actions reveal">
+          <a class="ts-btn ts-btn--primary" href="https://github.com/lanlan0811/Tianshu-Canvas" target="_blank" rel="noopener noreferrer">GitHub 仓库<svg class="icon" aria-hidden="true"><use href="#i-external-link" /></svg></a>
+          <a class="ts-btn ts-btn--secondary" href="https://github.com/huiliyi37/Tianshu-harness" target="_blank" rel="noopener noreferrer">天枢 Harness<svg class="icon" aria-hidden="true"><use href="#i-external-link" /></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <header class="section-head reveal">
+          <p class="eyebrow"><b>07</b><span>FAQ</span></p>
+          <h2 id="faq-title">常见问题</h2>
+          <p class="section-lead">关于联网、数据位置、导出产物与运行环境的几个高频问题。</p>
+        </header>
+
+        <div class="faq-list reveal">
+          <details class="faq-item" open>
+            <summary><span>这个插件会联网或上报数据吗？</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down" /></svg></summary>
+            <p>不会。插件不上报任何遥测、统计数据或崩溃信息，也不连接插件作者的任何服务器。只有你显式要求抓取某个 URL 时才会产生出站请求，并会做 SSRF 校验、逐跳重定向检查与 DNS rebinding 防护。</p>
+          </details>
+          <details class="faq-item">
+            <summary><span>原型是真实的页面吗？</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down" /></svg></summary>
+            <p>是。每个页面都是 iframe 中渲染的真实 HTML，支持真实链接互跳与 26 种声明式交互。画布 CSP 会拦截外链资源，因此原型要求自包含；需要真实图片或字体时可显式开启 inline_assets，把资源内联为 data: URI。</p>
+          </details>
+          <details class="faq-item">
+            <summary><span>设计数据存在哪里？</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down" /></svg></summary>
+            <p>存在工作区的 .tianshu-canvas/ 目录：project.json 记录节点、视口、风格锁定与元素批注，pages/ 存放每个原型的 HTML。数据可随项目版本化，设计系统、品牌记忆与审计基线也在同一目录下。</p>
+          </details>
+          <details class="faq-item">
+            <summary><span>能导出哪些产物？</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down" /></svg></summary>
+            <p>可以导出多页静态站（index.html + pages/ 真实互链 + 共享 assets）、原型 ZIP、画布截图 PNG；canvas_style 的 codegen 还能生成 React / TSX、CSS 变量、Tailwind、shadcn、Ant Design，或多端主题文件与 design-spec.md。</p>
+          </details>
+          <details class="faq-item">
+            <summary><span>支持哪些运行环境？</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down" /></svg></summary>
+            <p>插件发行包面向 Windows x64；开发与运行要求 Node ≥ 24.22.1 且 &lt; 27。PNG 截图导出需要本机安装 Chrome 或 Edge，也可用 TIANSHU_CANVAS_BROWSER 指定浏览器路径。</p>
+          </details>
+          <details class="faq-item">
+            <summary><span>和其他 AI 设计工具有什么不同？</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down" /></svg></summary>
+            <p>设计写入无限画布，而不是停留在单个聊天窗口；改稿会回写原型源文件；页面之间可连线编排并导出多页站；同时具备设计契约、可访问性与视觉回归等 Design CI 能力。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="回到顶部">
+            <span class="brand__mark" aria-hidden="true"><svg class="icon"><use href="#i-mark" /></svg></span>
+            <span class="brand__name">Tianshu-Canvas</span>
+          </a>
+          <p>天枢官方插件中心已上架：把前端设计原型写入可平移缩放的无限画布。开源、本地优先、零遥测。</p>
+          <span class="footer-status"><i aria-hidden="true"></i>官方插件中心 · v1.2.0</span>
+        </div>
+        <nav class="footer-col" aria-label="产品">
+          <p class="footer-col__title">产品</p>
+          <ul>
+            <li><a href="#capabilities">能力</a></li>
+            <li><a href="#workflow">工作流</a></li>
+            <li><a href="#design-system">设计系统</a></li>
+            <li><a href="#design-ci">Design CI</a></li>
+            <li><a href="#official">官方上架</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="资源">
+          <p class="footer-col__title">资源</p>
+          <ul>
+            <li><a href="https://github.com/lanlan0811/Tianshu-Canvas" target="_blank" rel="noopener noreferrer">GitHub 仓库<svg class="icon" aria-hidden="true"><use href="#i-external-link" /></svg></a></li>
+            <li><a href="https://github.com/huiliyi37/Tianshu-harness" target="_blank" rel="noopener noreferrer">天枢 Harness<svg class="icon" aria-hidden="true"><use href="#i-external-link" /></svg></a></li>
+            <li><a href="#install">安装方式</a></li>
+            <li><a href="#faq">常见问题</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="许可">
+          <p class="footer-col__title">许可</p>
+          <ul>
+            <li><a href="https://github.com/lanlan0811/Tianshu-Canvas/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a></li>
+            <li><a href="https://github.com/lanlan0811/Tianshu-Canvas/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer">第三方声明</a></li>
+            <li><a href="https://github.com/lanlan0811/Tianshu-Canvas/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Tianshu-Canvas · 静态站点</span>
+        <span>零遥测 · 本地优先 · v1.2.0</span>
+        <a class="footer-top-link" href="#top">回到顶部<svg class="icon" aria-hidden="true"><use href="#i-arrow-up" /></svg></a>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="assets/app.js"></script>
+</body>
+</html>

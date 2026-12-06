@@ -63,6 +63,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Official website E2E
+        run: node --test --test-concurrency=1 official-website/tests/website.e2e.test.mjs
+
       - name: Verify codegen compiles (adapter stubs)
         run: npm run verify:codegen
 
